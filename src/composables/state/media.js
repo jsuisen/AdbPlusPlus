@@ -18,3 +18,5 @@ export const mediaPreviewOpen = ref(false)
 export const mediaPreviewSrc = ref('')
 export const mediaPreviewLive = ref(false)
 export const mediaPreviewInterval = ref(500)
+// 媒体预览抓帧中：驱动展示区「处理中/加载中」占位动画；与并发闸门同源，收帧/失败在 finally 统一收尾
+export const mediaPreviewLoading = ref(false)

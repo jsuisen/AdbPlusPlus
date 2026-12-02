@@ -1,7 +1,7 @@
 // 由 split_app2.cjs 自动拆分生成（media）；网络抓包事件处理器也归本域（netcap 事件的消费方是抓包状态）
 import { ref, reactive, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { t } from '@/i18n'
-import {api, captureList, captureOpen, capturing, cfg, lastMsg, mediaPreviewOpen, mediaPreviewSrc, mediaPreviewLive, mediaPreviewInterval, recording, screenshotting, selectedSerial, showResult, ymdhms} from './state'
+import {api, captureList, captureOpen, capturing, cfg, lastMsg, mediaPreviewOpen, mediaPreviewSrc, mediaPreviewLive, mediaPreviewLoading, mediaPreviewInterval, recording, screenshotting, selectedSerial, showResult, ymdhms} from './state'
 import { sanitizeSerial } from './shared'
 import { toast } from './useUi'
 import { runTask } from './useTask'
@@ -138,13 +138,11 @@ function toggleScreenshotTimer() {
   lastMsg.value = t('status.shotStartedPrefix') + interval + t('status.shotStartedSuffix') + dir
 }
 
-// 媒体预览：上一帧未完成时跳过本次 tick，避免实时刷新并发堆积
-let previewTimer = null
-let previewBusy = false
-
+// 媒体预览：上一帧未完成时跳过本次 tick，避免实时刷新并发堆积。
+// let previewBusy = false   // 已迁移为响应式 mediaPreviewLoading（并发闸门 + 占位动画同源），保留注释以便溯源
 async function refreshMediaPreview() {
-  if (previewBusy || !selectedSerial.value) return
-  previewBusy = true
+  if (mediaPreviewLoading.value || !selectedSerial.value) return
+  mediaPreviewLoading.value = true
   try {
     mediaPreviewSrc.value = await api.invoke('media:screenshotMemory', { serial: selectedSerial.value })
   } catch (e) {
@@ -152,7 +150,8 @@ async function refreshMediaPreview() {
     stopMediaPreviewLive()
     toast(t('toast.previewFailed') + (e && e.message ? e.message : ''))
   } finally {
-    previewBusy = false
+    // 收帧或失败统一收尾：动画隐藏；失败时 mediaPreviewSrc 未赋值 → 仍是上一帧（首帧失败则显示「尚无截图」）
+    mediaPreviewLoading.value = false
   }
 }
 

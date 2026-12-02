@@ -497,6 +497,7 @@ export default {
   'preview.export': 'Export screenshot (choose path)',
   'preview.copy': 'Copy image to clipboard',
   'preview.empty': 'No screenshot yet',
+  'preview.loading': 'Processing…',
   'preview.hint': 'Preview frames stay in memory and are never saved automatically; right-click to export.',
   'toast.previewFailed': 'Preview screenshot failed: ',
   'toast.previewSaved': 'Preview screenshot saved to: ',

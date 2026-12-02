@@ -497,6 +497,7 @@ export default {
   'preview.export': '截图导出（选择路径）',
   'preview.copy': '复制图片到剪贴板',
   'preview.empty': '尚无截图',
+  'preview.loading': '处理中…',
   'preview.hint': '预览截图仅在内存中显示，不会自动保存；右键可导出到磁盘',
   'toast.previewFailed': '预览截图失败：',
   'toast.previewSaved': '预览截图已保存至：',
