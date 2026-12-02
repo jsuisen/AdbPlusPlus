@@ -173,6 +173,18 @@ async function exportMediaPreview() {
   }
 }
 
+// 预览右键「复制图片」/ 悬停图片 Ctrl+C：把当前内存帧（PNG data URL）交给主进程写系统剪贴板，全程不落盘
+async function copyMediaPreview() {
+  const dataUrl = mediaPreviewSrc.value
+  if (!dataUrl) { toast(t('preview.empty')); return }
+  try {
+    await api.invoke('media:copyPreview', { dataUrl })
+    toast(t('toast.previewCopied'))
+  } catch (e) {
+    toast(t('toast.previewCopyFailed') + (e && e.message ? e.message : ''))
+  }
+}
+
 function restartMediaPreviewTimer() {
   if (previewTimer) { clearInterval(previewTimer); previewTimer = null }
   const ms = Number(mediaPreviewInterval.value)
@@ -277,6 +289,6 @@ async function copyCapturePath(item) {
 let screenshotTimer = null
 export function useMedia() {
 
-  return { clearCaptureStatus, closeMediaPreview, copyCapturePath, deleteCapture, doScreenshotToDir, exportMediaPreview, onNetcapError, onNetcapStarted, onNetcapStopped, openCaptureManager, openMediaPreview, pullCapture, refreshCaptures, refreshMediaPreview, screenshotToPath, setMediaPreviewInterval, setMediaPreviewLive, shotName, startCapture, startRec, stopCapture, stopMediaPreviewLive, stopRec, takeScreenshot, toggleScreenshotTimer }
+  return { clearCaptureStatus, closeMediaPreview, copyMediaPreview, copyCapturePath, deleteCapture, doScreenshotToDir, exportMediaPreview, onNetcapError, onNetcapStarted, onNetcapStopped, openCaptureManager, openMediaPreview, pullCapture, refreshCaptures, refreshMediaPreview, screenshotToPath, setMediaPreviewInterval, setMediaPreviewLive, shotName, startCapture, startRec, stopCapture, stopMediaPreviewLive, stopRec, takeScreenshot, toggleScreenshotTimer }
 }
-export { clearCaptureStatus, closeMediaPreview, copyCapturePath, deleteCapture, doScreenshotToDir, exportMediaPreview, onNetcapError, onNetcapStarted, onNetcapStopped, openCaptureManager, openMediaPreview, pullCapture, refreshCaptures, refreshMediaPreview, screenshotToPath, setMediaPreviewInterval, setMediaPreviewLive, shotName, startCapture, startRec, stopCapture, stopMediaPreviewLive, stopRec, takeScreenshot, toggleScreenshotTimer }
+export { clearCaptureStatus, closeMediaPreview, copyMediaPreview, copyCapturePath, deleteCapture, doScreenshotToDir, exportMediaPreview, onNetcapError, onNetcapStarted, onNetcapStopped, openCaptureManager, openMediaPreview, pullCapture, refreshCaptures, refreshMediaPreview, screenshotToPath, setMediaPreviewInterval, setMediaPreviewLive, shotName, startCapture, startRec, stopCapture, stopMediaPreviewLive, stopRec, takeScreenshot, toggleScreenshotTimer }
