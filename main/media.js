@@ -1,7 +1,7 @@
 // 媒体能力：截图（screencap）、录屏（screenrecord）。
 // 录屏走「设备落盘 -> 停止 -> pull 到本机」流程，规避流式 h264 需要 ffmpeg 的复杂度。
 import { ipcMain } from 'electron'
-import { MEDIA_SCREENSHOT, MEDIA_SCREENSHOT_TO_DIR, MEDIA_SCREENSHOT_MEMORY, MEDIA_RECORD_START, MEDIA_RECORD_STOP } from '../shared/ipc-channels.js'
+import { MEDIA_SCREENSHOT, MEDIA_SCREENSHOT_TO_DIR, MEDIA_SCREENSHOT_MEMORY, MEDIA_EXPORT_PREVIEW, MEDIA_RECORD_START, MEDIA_RECORD_STOP } from '../shared/ipc-channels.js'
 import { spawn } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -41,6 +41,15 @@ export function registerMediaIpc() {
     })
     if (code !== 0) throw new Error('screencap 失败，exit=' + code)
     return 'data:image/png;base64,' + Buffer.concat(chunks).toString('base64')
+  })
+
+  // 预览右键「截图导出」：把渲染侧当前内存帧（PNG data URL）写到用户选定路径。仅此用户主动动作落盘；预览展示全程不写文件
+  ipcMain.handle(MEDIA_EXPORT_PREVIEW, async (_e, { dataUrl, outPath }) => {
+    if (!dataUrl || !outPath) throw new Error('dataUrl 与 outPath 必填')
+    const m = /^data:image\/png;base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl)
+    if (!m) throw new Error('预览帧数据不是合法的 PNG data URL')
+    await fs.promises.writeFile(outPath, Buffer.from(m[1], 'base64'))
+    return outPath
   })
 
   // 截图到指定目录（按文件名落盘，连续截图用）：主进程建目录、拼完整路径、screencap 直写文件
