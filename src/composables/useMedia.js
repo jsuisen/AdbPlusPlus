@@ -139,6 +139,7 @@ function toggleScreenshotTimer() {
 }
 
 // 媒体预览：上一帧未完成时跳过本次 tick，避免实时刷新并发堆积。
+let previewTimer = null
 // let previewBusy = false   // 已迁移为响应式 mediaPreviewLoading（并发闸门 + 占位动画同源），保留注释以便溯源
 async function refreshMediaPreview() {
   if (mediaPreviewLoading.value || !selectedSerial.value) return
