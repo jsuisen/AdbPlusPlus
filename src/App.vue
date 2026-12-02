@@ -27,6 +27,7 @@ import ContentColorWindow from './components/modals/ContentColorWindow.vue'
 import CmdOutputModal from './components/modals/CmdOutputModal.vue'
 import SettingsModal from './components/modals/SettingsModal.vue'
 import CaptureManagerModal from './components/modals/CaptureManagerModal.vue'
+import MediaPreviewModal from './components/modals/MediaPreviewModal.vue'
 import OfflineLogModal from './components/modals/OfflineLogModal.vue'
 import ConnectModal from './components/modals/ConnectModal.vue'
 import DeviceCtxMenu from './components/DeviceCtxMenu.vue'
@@ -712,6 +713,8 @@ const { openUpdateDialog } = useUpdate()
 
     <!-- 抓包管理弹窗 -->
     <CaptureManagerModal />
+    <!-- 媒体操作-预览弹窗：内存截图，不落盘 -->
+    <MediaPreviewModal />
 
     <!-- 离线日志管理弹窗 -->
     <OfflineLogModal />

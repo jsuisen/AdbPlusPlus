@@ -42,6 +42,7 @@ export const devGroups = [
     { labelKey: 'action.actBroadcast', act: 'actBroadcast', modal: true, icon: 'radio' }
   ]},
   { key: 'media', titleKey: 'group.media', items: [
+    { labelKey: 'action.mediaPreview', act: 'mediaPreview', modal: true, icon: 'eye' },
     { labelKey: 'action.screenshot', act: 'screenshot', icon: 'camera' },
     { labelKey: 'action.screenshotToPath', act: 'screenshotToPath', icon: 'save' },
     { labelKey: 'action.screenshotTimer', act: 'screenshotTimer', icon: 'timer' },

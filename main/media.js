@@ -1,7 +1,7 @@
 // 媒体能力：截图（screencap）、录屏（screenrecord）。
 // 录屏走「设备落盘 -> 停止 -> pull 到本机」流程，规避流式 h264 需要 ffmpeg 的复杂度。
 import { ipcMain } from 'electron'
-import { MEDIA_SCREENSHOT, MEDIA_SCREENSHOT_TO_DIR, MEDIA_RECORD_START, MEDIA_RECORD_STOP } from '../shared/ipc-channels.js'
+import { MEDIA_SCREENSHOT, MEDIA_SCREENSHOT_TO_DIR, MEDIA_SCREENSHOT_MEMORY, MEDIA_RECORD_START, MEDIA_RECORD_STOP } from '../shared/ipc-channels.js'
 import { spawn } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -26,6 +26,21 @@ export function registerMediaIpc() {
     if (code !== 0) throw new Error('screencap 失败，exit=' + code)
     fs.writeFileSync(outPath, Buffer.concat(chunks))
     return outPath
+  })
+
+  // 预览专用：adb exec-out screencap -p -> PNG Buffer -> base64 data URL，全程内存不落盘
+  ipcMain.handle(MEDIA_SCREENSHOT_MEMORY, async (_e, { serial }) => {
+    if (!serial) throw new Error('serial 必填')
+    const p = spawn(resolveTool('adb.exe'), ['-s', serial, 'exec-out', 'screencap', '-p'], { windowsHide: true })
+    const chunks = []
+    p.stdout.on('data', (d) => chunks.push(d))
+    // 必须监听 error：adb.exe 缺失时 spawn 会 emit 'error'，无监听器会抛未捕获异常拖垮主进程
+    const code = await new Promise((resolve, reject) => {
+      p.on('error', reject)
+      p.on('close', resolve)
+    })
+    if (code !== 0) throw new Error('screencap 失败，exit=' + code)
+    return 'data:image/png;base64,' + Buffer.concat(chunks).toString('base64')
   })
 
   // 截图到指定目录（按文件名落盘，连续截图用）：主进程建目录、拼完整路径、screencap 直写文件

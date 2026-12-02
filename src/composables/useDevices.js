@@ -7,7 +7,7 @@ import { toast } from './useUi'
 import { runTask } from './useTask'
 import { openActModal } from './useDeviceinfo'
 import { openCmdModal, openInputModal, openInstallModal, openUninstallModal, resetFileForm } from './useActions'
-import { clearCaptureStatus, openCaptureManager, refreshCaptures, screenshotToPath, startCapture, startRec, stopCapture, stopRec, takeScreenshot, toggleScreenshotTimer } from './useMedia'
+import { clearCaptureStatus, openCaptureManager, openMediaPreview, refreshCaptures, screenshotToPath, startCapture, startRec, stopCapture, stopRec, takeScreenshot, toggleScreenshotTimer } from './useMedia'
 import { clearOfflineLogStatus, openOfflineLogManager, refreshOfflineLogs } from './useOfflineLog'
 import { installApk, parseInstalled, parseLocal } from './useApk'
 import { normalizeAutoReconnectInterval, saveCfg } from './useConfig'
@@ -378,6 +378,7 @@ async function runAction(item) {
     case 'screenshot': return takeScreenshot()
     case 'screenshotToPath': return screenshotToPath()
     case 'screenshotTimer': return toggleScreenshotTimer()
+    case 'mediaPreview': return openMediaPreview()
     case 'recordStart': return recording.value ? stopRec() : startRec()
     case 'inputText': { openInputModal('text'); return }
     case 'inputKey': { keyModalOpen.value = true; return }

@@ -12,3 +12,9 @@ export const capturing = reactive({})
 export const captureList = reactive({})
 
 export const captureOpen = ref(false)
+
+// 媒体预览：data URL 只在内存中流转；live / interval 驱动定时器，关闭即停表
+export const mediaPreviewOpen = ref(false)
+export const mediaPreviewSrc = ref('')
+export const mediaPreviewLive = ref(false)
+export const mediaPreviewInterval = ref(500)

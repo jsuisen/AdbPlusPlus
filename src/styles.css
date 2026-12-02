@@ -447,6 +447,15 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .modal-body { padding: 12px 14px; overflow: auto; }
 .modal-body p { margin: 0 0 8px; }
 .modal-foot { padding: 10px 14px; border-top: 1px solid var(--border); text-align: right; }
+
+/* 媒体预览弹窗：工具栏 + 内存截图展示区，配色沿用窗口主题变量 */
+.modal.preview-modal { width: 800px; }
+.toolbar.preview-toolbar { margin-bottom: 0; }
+.modal-body .preview-interval { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.modal-body .preview-interval input[type="checkbox"] { width: 16px; height: 16px; }
+.modal-body .preview-interval input[type="number"] { width: 88px; padding: 4px 6px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); color: var(--fg); }
+.preview-stage { margin-top: 10px; min-height: 160px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-alt); overflow: auto; }
+.preview-img { display: block; max-width: 100%; max-height: 60vh; object-fit: contain; }
 .connect-modal { width: 380px; }
 .apk-modal { width: 720px; }
 .apk-search { margin-bottom: 10px; display: flex; align-items: stretch; gap: 6px; }

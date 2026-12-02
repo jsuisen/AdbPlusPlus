@@ -1,7 +1,7 @@
 // 由 split_app2.cjs 自动拆分生成（media）；网络抓包事件处理器也归本域（netcap 事件的消费方是抓包状态）
 import { ref, reactive, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { t } from '@/i18n'
-import {api, captureList, captureOpen, capturing, cfg, lastMsg, recording, screenshotting, selectedSerial, showResult, ymdhms} from './state'
+import {api, captureList, captureOpen, capturing, cfg, lastMsg, mediaPreviewOpen, mediaPreviewSrc, mediaPreviewLive, mediaPreviewInterval, recording, screenshotting, selectedSerial, showResult, ymdhms} from './state'
 import { sanitizeSerial } from './shared'
 import { toast } from './useUi'
 import { runTask } from './useTask'
@@ -138,6 +138,52 @@ function toggleScreenshotTimer() {
   lastMsg.value = t('status.shotStartedPrefix') + interval + t('status.shotStartedSuffix') + dir
 }
 
+// 媒体预览：上一帧未完成时跳过本次 tick，避免实时刷新并发堆积
+let previewTimer = null
+let previewBusy = false
+
+async function refreshMediaPreview() {
+  if (previewBusy || !selectedSerial.value) return
+  previewBusy = true
+  try {
+    mediaPreviewSrc.value = await api.invoke('media:screenshotMemory', { serial: selectedSerial.value })
+  } catch (e) {
+    // 实时刷新下连续弹提示会刷屏：报错即停表，保留当前帧
+    stopMediaPreviewLive()
+    toast(t('toast.previewFailed') + (e && e.message ? e.message : ''))
+  } finally {
+    previewBusy = false
+  }
+}
+
+function restartMediaPreviewTimer() {
+  if (previewTimer) { clearInterval(previewTimer); previewTimer = null }
+  const ms = Number(mediaPreviewInterval.value)
+  // 未勾选 / 时间留空 / 低于 50ms 都不起定时器；间隔变化会重建定时器
+  if (!mediaPreviewLive.value || !mediaPreviewOpen.value || !mediaPreviewInterval.value || !Number.isFinite(ms) || ms < 50) return
+  previewTimer = setInterval(refreshMediaPreview, ms)
+}
+
+function setMediaPreviewLive(v) { mediaPreviewLive.value = !!v; restartMediaPreviewTimer() }
+
+function setMediaPreviewInterval(v) { mediaPreviewInterval.value = v; restartMediaPreviewTimer() }
+
+function stopMediaPreviewLive() {
+  mediaPreviewLive.value = false
+  if (previewTimer) { clearInterval(previewTimer); previewTimer = null }
+}
+
+function openMediaPreview() {
+  if (!selectedSerial.value) { toast(t('err.selectDeviceShort')); return }
+  mediaPreviewOpen.value = true
+  refreshMediaPreview()   // 打开先抓一帧
+}
+
+function closeMediaPreview() {
+  mediaPreviewOpen.value = false
+  stopMediaPreviewLive()
+}
+
 async function startCapture() {
   if (!selectedSerial.value) { toast(t('err.selectDeviceShort')); return }
   try {
@@ -214,6 +260,6 @@ async function copyCapturePath(item) {
 let screenshotTimer = null
 export function useMedia() {
 
-  return { clearCaptureStatus, copyCapturePath, deleteCapture, doScreenshotToDir, onNetcapError, onNetcapStarted, onNetcapStopped, openCaptureManager, pullCapture, refreshCaptures, screenshotToPath, shotName, startCapture, startRec, stopCapture, stopRec, takeScreenshot, toggleScreenshotTimer }
+  return { clearCaptureStatus, closeMediaPreview, copyCapturePath, deleteCapture, doScreenshotToDir, onNetcapError, onNetcapStarted, onNetcapStopped, openCaptureManager, openMediaPreview, pullCapture, refreshCaptures, refreshMediaPreview, screenshotToPath, setMediaPreviewInterval, setMediaPreviewLive, shotName, startCapture, startRec, stopCapture, stopMediaPreviewLive, stopRec, takeScreenshot, toggleScreenshotTimer }
 }
-export { clearCaptureStatus, copyCapturePath, deleteCapture, doScreenshotToDir, onNetcapError, onNetcapStarted, onNetcapStopped, openCaptureManager, pullCapture, refreshCaptures, screenshotToPath, shotName, startCapture, startRec, stopCapture, stopRec, takeScreenshot, toggleScreenshotTimer }
+export { clearCaptureStatus, closeMediaPreview, copyCapturePath, deleteCapture, doScreenshotToDir, onNetcapError, onNetcapStarted, onNetcapStopped, openCaptureManager, openMediaPreview, pullCapture, refreshCaptures, refreshMediaPreview, screenshotToPath, setMediaPreviewInterval, setMediaPreviewLive, shotName, startCapture, startRec, stopCapture, stopMediaPreviewLive, stopRec, takeScreenshot, toggleScreenshotTimer }
