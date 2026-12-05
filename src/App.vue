@@ -249,13 +249,23 @@ onBeforeUnmount(() => {
   if (sidebarDragCleanup) sidebarDragCleanup()
 })
 const { addCmd, closeCmdOutput, cmdTextColor, onCmdArgsInput, onCmdColor, removeCmd, runCmd } = useActions()
-const { exportDeviceInfo, exportGetprop, fetchGetprop, manualRefresh, runBugreport, runDumpsys, toggleDetect } = useDeviceinfo()
+const { exportDeviceInfo, exportGetprop, fetchDeviceInfo, fetchGetprop, manualRefresh, runBugreport, runDumpsys, toggleDetect } = useDeviceinfo()
 const { winClose, winMax, winMin, winTop } = useUi()
 const { logLineStyle, openColorWin } = useColorrules()
 useApp()
 const { bgImageSrc, bgVisible } = useBackground()
 const { refreshDeviceClock } = useDeviceClock()
 const { openUpdateDialog } = useUpdate()
+// getprop 自动刷新：与轮询列表 Tab 的「自动刷新 + 间隔」保持一致
+const getpropAuto = ref(false)
+const getpropInterval = ref(5)
+let getpropTimer = null
+watch([getpropAuto, getpropInterval], () => {
+  if (getpropTimer) { clearInterval(getpropTimer); getpropTimer = null }
+  if (!getpropAuto.value) return
+  getpropTimer = setInterval(() => { if (State.selectedSerial.value) fetchGetprop() }, Math.max(1, Number(getpropInterval.value) || 5) * 1000)
+})
+onBeforeUnmount(() => { if (getpropTimer) clearInterval(getpropTimer) })
 </script>
 
 <template>
@@ -507,6 +517,7 @@ const { openUpdateDialog } = useUpdate()
         </div>
         <div v-else-if="activeMainTab === 'info'" class="infoarea">
           <div class="info-toolbar">
+            <button :disabled="deviceInfoLoading || !selectedSerial" @click="fetchDeviceInfo()">{{ t('common.refresh') }}</button>
             <button :disabled="deviceInfoLoading || !Object.keys(deviceInfo).length" @click="exportDeviceInfo">{{ t('common.export') }}</button>
           </div>
           <div v-if="!selectedSerial" class="muted">{{ t('err.noDevice') }}，连接设备后显示设备信息</div>
@@ -620,6 +631,8 @@ const { openUpdateDialog } = useUpdate()
             <input class="list-filter" v-model="getpropFilter" :placeholder="t('getprop.filterPlaceholder', { n: getpropList.length })" />
             <button :disabled="getpropLoading" @click="fetchGetprop()">{{ t('common.refresh') }}</button>
             <button :disabled="getpropLoading || !getpropList.length" @click="exportGetprop">{{ t('common.export') }}</button>
+            <label class="auto-chk"><input type="checkbox" v-model="getpropAuto" /> {{ t('polling.auto') }}</label>
+            <label class="auto-int">{{ t('polling.interval') }}<input type="number" min="1" v-model="getpropInterval" class="auto-int-input" :disabled="!getpropAuto" /></label>
           </div>
           <div v-if="getpropLoading" class="muted">{{ t('getprop.loading') }}</div>
           <div v-else class="info-block">
