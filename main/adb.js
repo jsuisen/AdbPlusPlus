@@ -414,11 +414,13 @@ export function registerAdbIpc() {
     // android_id
     const aid = await one(['shell', 'settings', 'get', 'secure', 'android_id'])
     out.androidId = aid.trim() || '—'
-    // stbid / oid：厂商定制属性，getprop 中启发式抓取（找不到返回 —）
+    // stbid / oid：厂商定制属性，getprop 中启发式抓取。
+    // 查不到时明确标注「设备不支持」，而不是甩一个无解释的「—」。
     const gp = await one(['shell', 'getprop'])
     const gmap = getpropMap(gp)
-    out.stbId = pickProp(gmap, ['persist.sys.stbid', 'ro.stb.stbid', 'ro.stbid', 'vendor.stb.stbid', 'stb.stbid'], (k) => /stbid/i.test(k)) || '—'
-    out.oid = pickProp(gmap, ['persist.sys.oid', 'ro.stb.oid', 'ro.operator.oid', 'vendor.oid', 'operator.oid', 'oid'], (k) => /oid/i.test(k) && !/android|build/i.test(k)) || '—'
+    const unsupported = mt('info.notSupported')
+    out.stbId = pickProp(gmap, ['persist.sys.stbid', 'ro.stb.stbid', 'ro.stbid', 'vendor.stb.stbid', 'stb.stbid'], (k) => /stbid/i.test(k)) || unsupported
+    out.oid = pickProp(gmap, ['persist.sys.oid', 'ro.stb.oid', 'ro.operator.oid', 'vendor.oid', 'operator.oid', 'oid'], (k) => /oid/i.test(k) && !/android|build/i.test(k)) || unsupported
     return out
   })
 
