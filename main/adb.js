@@ -7,6 +7,7 @@ import { ipcMain } from 'electron'
 import { run } from './tools.js'
 import { mt } from './i18n.js'
 import { assertIdent, assertNum, shellLiteral, safeServiceTokens } from './adb-safety.js'
+import { decodeUnicodeEscapes } from '../shared/text.js'
 
 // 资源占用采集脚本（静态文件，运行时读取后整体作为 `adb shell` 的脚本参数下发；不含任何来自渲染进程的用户输入，无命令注入风险）
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -63,8 +64,10 @@ const parseServices = (txt) => {
 // 不依赖 ActivityRecord 字面量：扫描整段文本提取所有 pkg/.Activity，兼容不同 Android 版本/厂商格式；
 // 从前台标记行（mResumedActivity / ResumedActivity / mFocusedActivity / mFocusedApp / mCurrentFocus）识别真正前台项。
 // 真实组件包名必含点，过滤掉 id/action_mode_bar_stub 之类的视图资源 id 误匹配。
-const parseActivities = (txt) => {
-  const rePkg = /([a-zA-Z0-9_.]+)\/(\.[a-zA-Z0-9_.]+|[a-zA-Z0-9_.]+)/g
+const parseActivities = (raw) => {
+  // dumpsys 把非 ASCII 类名写成 \uXXXX；先反转义，并允许组件名含 Unicode 字符。
+  const txt = decodeUnicodeEscapes(raw)
+  const rePkg = /([a-zA-Z0-9_.]+)\/(\.[a-zA-Z0-9_\u0080-\uFFFF]+|[a-zA-Z0-9_\u0080-\uFFFF]+)/g
   const isComp = (pkg) => pkg.includes('.') && pkg !== 'id' && pkg !== 'android'
   let resumed = ''
   for (const ln of txt.split(/\r?\n/)) {
@@ -411,7 +414,7 @@ export function registerAdbIpc() {
     const dataLine = df.split(/\r?\n/).find((l) => /\/data(\s|$)/.test(l)) || df.split(/\r?\n/).find((l) => /\/storage/.test(l)) || ''
     out.storage = dfParse(dataLine)
     const fa = await one(['shell', 'dumpsys', 'window', '|', 'grep', 'mCurrentFocus'])
-    const fm = /mCurrentFocus=([^\s}]+)/.exec(fa); out.foregroundActivity = fm ? fm[1] : '—'
+    const fm = /mCurrentFocus=([^\s}]+)/.exec(decodeUnicodeEscapes(fa)); out.foregroundActivity = fm ? fm[1] : '—'
     // 多网卡 MAC（/sys/class/net/<nic>/address）
     const macRaw = await one(['shell', 'for n in $(ls /sys/class/net); do a=$(cat /sys/class/net/$n/address 2>/dev/null); [ -n "$a" ] && echo "$n=$a"; done'])
     out.macs = macRaw.split(/\r?\n/).map((s) => s.trim()).filter(Boolean)
