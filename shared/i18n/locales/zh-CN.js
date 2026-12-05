@@ -146,6 +146,8 @@ export default {
   'info.mac': 'MAC（多网卡）',
   'info.dumpsys': 'dumpsys 查询',
   'info.dumpsysPlaceholder': 'service，如 meminfo / battery / activity / window',
+  'info.bugreport': '导出 bugreport',
+  'info.bugreportHint': '导出完整系统诊断报告，耗时较长且文件较大',
   'common.run': '执行',
   'list.activityLoading': '获取前台 Activity 列表中…',
   'list.service': '运行中 Service',

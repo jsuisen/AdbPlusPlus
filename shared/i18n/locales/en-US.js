@@ -145,6 +145,8 @@ export default {
   'info.mac': 'MAC (multi-NIC)',
   'info.dumpsys': 'dumpsys query',
   'info.dumpsysPlaceholder': 'service, e.g. meminfo / battery / activity / window',
+  'info.bugreport': 'Export bugreport',
+  'info.bugreportHint': 'Export a full system bug report; may take a while and produce a large file',
   'common.run': 'Run',
   'list.activityLoading': 'Loading foreground activities…',
   'list.service': 'Running Services',

@@ -538,8 +538,8 @@ const { openUpdateDialog } = useUpdate()
               <div class="info-label">{{ t('info.dumpsys') }}</div>
               <div class="row">
                 <input v-model="dumpsysService" :placeholder="t('info.dumpsysPlaceholder')" style="flex:1" />
-                <button class="primary" @click="runDumpsys">{{ t('common.run') }}</button>
-                <button @click="runBugreport">bugreport</button>
+                <button @click="runDumpsys">{{ t('common.run') }}</button>
+                <button :title="t('info.bugreportHint')" @click="runBugreport">{{ t('info.bugreport') }}</button>
               </div>
               <pre v-if="dumpsysOut" class="dumpsys-out">{{ dumpsysOut }}</pre>
             </div>
