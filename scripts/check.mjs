@@ -349,7 +349,9 @@ const walk = (dir) => fs.readdirSync(dir).flatMap(f => {
   // 漏同步外置包，导致切到该语言时回退英文。此前门禁只查合法性不查覆盖，故补此条。
   {
     const { parseXmlLangPack, parseJsonLangPack, validateEntries } = await import('../shared/i18n/langpack.js')
-    const uiKeys = Object.keys(base).filter(k => !k.startsWith('keycode.'))
+    // 全部内置 key（含 keycode.*）都必须被外置包覆盖。
+    // 曾因 BASE_DICT 漏含 keycode 导致 7 个包 289 条 keycode 词条被静默丢弃、门禁又排除了 keycode 而未报警。
+    const uiKeys = Object.keys(base)
     const problems = []
     for (const f of fs.readdirSync('.')) {
       if (!/\.xml$|\.lang\.json$/.test(f) || !fs.statSync(f).isFile()) continue

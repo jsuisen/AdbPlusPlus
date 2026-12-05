@@ -21,7 +21,8 @@ function prefixKeys(dict, prefix) {
 }
 
 // 校验基准：内置 zh-CN 全量（含 keycode），外部包永远不能扩充 key 空间。
-export const BASE_DICT = flatten(zhCN)
+// 必须与 builtinDict 同构（带 keycode. 前缀），否则外部包的 keycode.* 词条会被当未知 key 丢弃。
+export const BASE_DICT = builtinDict(zhCN, keycodeZh)
 
 function builtinDict(localeModule, keycodeModule) {
   return { ...flatten(localeModule), ...prefixKeys(flatten(keycodeModule), 'keycode.') }
