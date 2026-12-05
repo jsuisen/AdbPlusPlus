@@ -310,6 +310,11 @@ const { openUpdateDialog } = useUpdate()
               </div>
               <span>{{ t('sidebar.deviceMgmt') }}</span>
             </div>
+            <!-- 行为标记图例：与侧栏按钮右侧图标一致，避免用户困惑 -->
+            <div class="dev-legend" title="按钮右侧标记：弹窗=需先填参数，叹号=高危操作">
+              <span class="lg-item"><span class="lg-ico" v-html="MODE_ICONS.modal" />弹窗</span>
+              <span class="lg-item"><span class="lg-ico danger" v-html="MODE_ICONS.danger" />高危</span>
+            </div>
             <div class="dev-list">
               <div v-if="!devices.length" class="dev-empty muted">{{ t('sidebar.noDevices') }}</div>
               <div v-for="d in devices" :key="d.serial" class="dev-item" :class="{ active: d.serial === selectedSerial }" @click="selectDevice(d.serial)" @contextmenu.prevent="openDeviceMenu(d, $event)">
