@@ -288,7 +288,8 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .modal-body .fmt-row input { width: auto; }
 .fmt-example { margin-top: 6px; border-top: 1px dashed var(--border); padding-top: 10px; }
 .fmt-example-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-.fmt-example-input { width: 100%; font-family: "Cascadia Code", Consolas, monospace; font-size: 12px; }
+/* 示例预览按内容换行，单行 input 会截断长日志格式 */
+.fmt-example-input { width: 100%; box-sizing: border-box; font-family: "Cascadia Code", Consolas, monospace; font-size: 12px; white-space: pre-wrap; word-break: break-all; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 4px; padding: 6px 8px; }
 
 /* 命令输出弹窗 */
 .cmd-cmd { font-family: monospace; font-size: 12px; color: var(--muted); margin-bottom: 8px; white-space: pre-wrap; word-break: break-all; }
@@ -481,7 +482,9 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .apk-search .apk-filter { flex: 1 1 auto; min-width: 0; box-sizing: border-box; padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; color: var(--fg); background: var(--surface); }
 .apk-search .qf-clear { flex: 0 0 auto; width: 32px; border: 1px solid var(--border); background: var(--surface); border-radius: 4px; cursor: pointer; font-size: 16px; line-height: 1; color: var(--muted); }
 .apk-search .qf-clear:hover { color: var(--text); background: var(--surface-alt); }
-.key-modal { width: 600px; }
+/* 模拟按键弹窗按内容收缩：浏览态紧凑，管理态（含输入框列表）才需要宽一些 */
+.key-modal { width: max-content; min-width: 340px; max-width: 600px; }
+.key-modal.key-modal-edit { width: 720px; }
 /* 键值速查弹窗：宽一些以容纳三列表格 */
 .keyref-modal { width: 680px; }
 .kr-toolbar { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }

@@ -14,7 +14,7 @@ const {
 
 <template>
   <div v-if="keyModalOpen" class="modal-mask" @click.self="maskClose(() => keyModalOpen = false)">
-    <div class="modal key-modal">
+    <div class="modal key-modal" :class="{ 'key-modal-edit': keyManaging }">
       <div class="modal-head">
         {{ t('action.inputKey') }}
         <div class="modal-head-acts">
