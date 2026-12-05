@@ -15,6 +15,22 @@ files:
 extraResources:
   - from: resources
     to: resources
+  # 七种外置语言包：主进程扫描目录是 exe 同级（configDir），必须原样放在根部，
+  # 否则切到 ja-JP/fr-FR 等语言时找不到包，补的词条全部失效。
+  - from: zh-TW.xml
+    to: ../zh-TW.xml
+  - from: ja-JP.xml
+    to: ../ja-JP.xml
+  - from: fr-FR.xml
+    to: ../fr-FR.xml
+  - from: es-ES.xml
+    to: ../es-ES.xml
+  - from: ko-KR.xml
+    to: ../ko-KR.xml
+  - from: ru-RU.xml
+    to: ../ru-RU.xml
+  - from: ur-PK.xml
+    to: ../ur-PK.xml
 win:
   target:
     - nsis
