@@ -1,5 +1,5 @@
 // Bootstrap：创建窗口、注册各模块 IPC。所有子进程调用收口在主进程。
-import { app, BrowserWindow, Menu, ipcMain, nativeTheme } from 'electron'
+import { app, BrowserWindow, Menu, ipcMain, nativeTheme, shell } from 'electron'
 import { WINDOW_MINIMIZE, WINDOW_TOGGLE_MAX, WINDOW_CLOSE, WINDOW_IS_ALWAYS_ON_TOP, WINDOW_SET_THEME, WINDOW_TOGGLE_ALWAYS_ON_TOP, WINDOW_IS_MAXIMIZED, WINDOW_ZOOM_IN, WINDOW_ZOOM_OUT, WINDOW_MAXIMIZE_STATE, APP_META, APP_CHECK_UPDATE, APP_UPDATE_AVAILABLE } from '../shared/ipc-channels.js'
 import { checkForUpdates } from './versioncheck.js'
 import path from 'node:path'
@@ -53,6 +53,13 @@ function createWindow() {
   } else {
     win.loadFile(path.join(__dirname, '..', 'dist', 'index.html'))
   }
+
+  // 外部链接（关于页邮箱/GitHub 等）交给系统浏览器，不在应用窗口内打开。
+  // 只放行 http(s) 与 mailto，其余协议一律拒绝，避免渲染层借此触发本地协议处理器。
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^(https?:\/\/|mailto:)/i.test(url)) shell.openExternal(url).catch(() => {})
+    return { action: 'deny' }
+  })
 
   registerLogcatIpc(win)   // 需要 win 引用推送实时行
   registerDeviceTrackerIpc(win)   // 长驻跟踪设备连接事件，变化时推送渲染进程刷新

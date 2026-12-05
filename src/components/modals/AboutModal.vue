@@ -34,8 +34,8 @@ onMounted(async () => {
         <p>Chrome: {{ meta ? meta.chrome : '…' }}</p>
         <p>Node.js: {{ meta ? meta.node : '…' }}</p>
         <p>Vue 3 + Vite</p>
-        <p class="muted">✉️saysawgames@qq.com</p>
-        <p class="muted">🏠{{ REPO_URL }}</p>
+        <p class="muted"><a href="mailto:saysawgames@qq.com" target="_blank" rel="noopener noreferrer">✉️saysawgames@qq.com</a></p>
+        <p class="muted"><a :href="REPO_URL" target="_blank" rel="noopener noreferrer">🏠{{ REPO_URL }}</a></p>
       </div>
       <div class="modal-foot"><button @click="manualCheck">{{ t('about.checkUpdate') }}</button><button class="primary" @click="aboutOpen = false">{{ t('common.close') }}</button></div>
     </div>
@@ -65,4 +65,7 @@ onMounted(async () => {
 .about-modal .modal-foot { position: relative; z-index: 1; }
 /* 正文留出右侧图片宽度，避免文字与图片重叠过多导致不可读（重叠处文字仍在上层） */
 .about-modal .modal-body { padding-right: 220px; }
+/* 邮箱与仓库链接：在未读文本中给出可点击 affordance */
+.about-modal .modal-body a { color: var(--primary); text-decoration: none; }
+.about-modal .modal-body a:hover { text-decoration: underline; }
 </style>
