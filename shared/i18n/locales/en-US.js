@@ -796,4 +796,9 @@ export default {
   'settings.offlineLogLocalDirDesc': 'Downloaded logs go here; if blank, {dir}/offline-logs is used.',
   'settings.offlineLogRoot': 'Run logcat as root',
   'settings.offlineLogRootDesc': 'Enable when the plain shell cannot read/write protected directories; su -c applies only to logcat.',
+  'sidebar.modalLegend': 'Modal',
+  'sidebar.dangerLegend': 'Danger',
+  'sidebar.legendHint': 'Button badges: modal = needs parameters, ! = dangerous operation',
+  'info.noDeviceHint': 'No device selected. Connect a device to show info.',
+  'monkey.warning': 'Stress test sends random events continuously and may crash apps or lose data. Run only on a test device.',
 }

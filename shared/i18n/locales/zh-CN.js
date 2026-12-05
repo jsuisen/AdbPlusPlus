@@ -797,4 +797,9 @@ export default {
   'settings.offlineLogLocalDirDesc': '点「下载」时 log 拉到本机该目录；为空则落到 {dir}/offline-logs。',
   'settings.offlineLogRoot': '以 root 运行 logcat',
   'settings.offlineLogRootDesc': '普通 shell 无权限读写受保护目录时勾选；通过 su -c 仅给 logcat 提权。',
+  'sidebar.modalLegend': '弹窗',
+  'sidebar.dangerLegend': '高危',
+  'sidebar.legendHint': '按钮右侧标记：弹窗=需先填参数，叹号=高危操作',
+  'info.noDeviceHint': '未选择设备，连接设备后显示设备信息',
+  'monkey.warning': '压力测试会向设备连续发送随机事件，可能导致应用异常或数据丢失，请确认仅在测试设备上执行。',
 }

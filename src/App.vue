@@ -321,9 +321,9 @@ onBeforeUnmount(() => { if (getpropTimer) clearInterval(getpropTimer) })
               <span>{{ t('sidebar.deviceMgmt') }}</span>
             </div>
             <!-- 行为标记图例：与侧栏按钮右侧图标一致，避免用户困惑 -->
-            <div class="dev-legend" title="按钮右侧标记：弹窗=需先填参数，叹号=高危操作">
-              <span class="lg-item"><span class="lg-ico" v-html="MODE_ICONS.modal" />弹窗</span>
-              <span class="lg-item"><span class="lg-ico danger" v-html="MODE_ICONS.danger" />高危</span>
+            <div class="dev-legend" :title="t('sidebar.legendHint')">
+              <span class="lg-item"><span class="lg-ico" v-html="MODE_ICONS.modal" />{{ t('sidebar.modalLegend') }}</span>
+              <span class="lg-item"><span class="lg-ico danger" v-html="MODE_ICONS.danger" />{{ t('sidebar.dangerLegend') }}</span>
             </div>
             <div class="dev-list">
               <div v-if="!devices.length" class="dev-empty muted">{{ t('sidebar.noDevices') }}</div>
@@ -520,7 +520,7 @@ onBeforeUnmount(() => { if (getpropTimer) clearInterval(getpropTimer) })
             <button :disabled="deviceInfoLoading || !selectedSerial" @click="fetchDeviceInfo()">{{ t('common.refresh') }}</button>
             <button :disabled="deviceInfoLoading || !Object.keys(deviceInfo).length" @click="exportDeviceInfo">{{ t('common.export') }}</button>
           </div>
-          <div v-if="!selectedSerial" class="muted">{{ t('err.noDevice') }}，连接设备后显示设备信息</div>
+          <div v-if="!selectedSerial" class="muted">{{ t('info.noDeviceHint') }}</div>
           <template v-else>
           <div v-if="deviceInfoLoading" class="muted">{{ t('info.loading') }}</div>
           <template v-else>

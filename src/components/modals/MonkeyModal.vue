@@ -19,7 +19,7 @@ const confirmed = ref(false)
         <label>{{ t('monkey.seed') }}<input v-model="monkeySeed" :placeholder="t('monkey.seedHint')" style="width:100%" /></label>
         <label>{{ t('monkey.throttle') }}<input v-model="monkeyThrottle" :placeholder="t('monkey.countHint')" style="width:100%" /></label>
         <label>{{ t('monkey.count') }}<input v-model="monkeyCount" placeholder="1000" style="width:100%" /></label>
-        <label class="danger-confirm"><input type="checkbox" v-model="confirmed" /><span class="danger-text">压力测试会向设备连续发送随机事件，可能导致应用异常或数据丢失，请确认仅在测试设备上执行。</span></label>
+        <label class="danger-confirm"><input type="checkbox" v-model="confirmed" /><span class="danger-text">{{ t('monkey.warning') }}</span></label>
       </div>
       <div class="modal-foot">
         <button class="ghost" @click="closeMonkeyModal">{{ t('common.cancel') }}</button>
