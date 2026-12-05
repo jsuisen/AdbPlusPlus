@@ -18,7 +18,7 @@ export const refreshing = ref(false)
 // 侧边栏「应用包名」，应用操作的目标包
 export const appPkg = ref('')
 
-export const groupOpen = reactive({ app: true, pkgops: true, media: true, netcap: true, input: true, perm: true, file: true, other: true })
+export const groupOpen = reactive({ app: true, pkgops: true, media: true, netcap: false, input: false, perm: false, file: false, other: true })
 
 // icon 为 action-icons.js 中的线性 SVG 名称；modal 表示点击后先弹窗填参数；danger 表示高危（优先级高于 modal）。
 // 三者共同决定按钮右侧的行为标记：直接执行 / 弹窗 / 高危。
