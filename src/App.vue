@@ -579,7 +579,7 @@ onBeforeUnmount(() => { if (getpropTimer) clearInterval(getpropTimer) })
           :label="t('list.service')" :loading-text="t('list.serviceLoading')" :empty-text="t('list.service')"
           :count="serviceList.length" :matched="serviceListFiltered.length" :serial="selectedSerial"
           @toggle="toggleDetect('service')" @refresh="manualRefresh('service')">
-          <div v-for="s in serviceListFiltered" :key="s" class="svc-item">{{ s }}</div>
+          <div v-for="s in serviceListFiltered" :key="s" class="svc-item" :title="s">{{ s }}</div>
           <div v-if="!serviceListFiltered.length" class="muted">{{ t('common.none') }}</div>
         </PollingListTab>
         <PollingListTab v-else-if="activeMainTab === 'process'"

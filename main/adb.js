@@ -8,6 +8,7 @@ import { run } from './tools.js'
 import { mt } from './i18n.js'
 import { assertIdent, assertNum, shellLiteral, safeServiceTokens } from './adb-safety.js'
 import { decodeUnicodeEscapes } from '../shared/text.js'
+import { parseServiceComponents } from '../shared/adb-parse.js'
 
 // 资源占用采集脚本（静态文件，运行时读取后整体作为 `adb shell` 的脚本参数下发；不含任何来自渲染进程的用户输入，无命令注入风险）
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -51,15 +52,7 @@ const dfParse = (line) => {
   return toGb(f[3]) + ' / ' + toGb(f[1])
 }
 // dumpsys activity services 输出中提取 ServiceRecord 的 包名/类名（去重，不限制数量）
-const parseServices = (txt) => {
-  const set = new Set()
-  for (const ln of txt.split(/\r?\n/)) {
-    if (!ln.includes('ServiceRecord')) continue
-    const m = /(\b[\w.]+)\/(\.?\w[\w$]*)/.exec(ln)
-    if (m) set.add(m[1] + '/' + m[2])
-  }
-  return [...set]
-}
+const parseServices = parseServiceComponents
 // dumpsys activity activities / top 输出中提取前台 Activity（pkg/.Activity），去重。
 // 不依赖 ActivityRecord 字面量：扫描整段文本提取所有 pkg/.Activity，兼容不同 Android 版本/厂商格式；
 // 从前台标记行（mResumedActivity / ResumedActivity / mFocusedActivity / mFocusedApp / mCurrentFocus）识别真正前台项。
