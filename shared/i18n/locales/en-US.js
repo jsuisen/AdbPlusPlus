@@ -177,6 +177,7 @@ export default {
   'quickbar.group': 'Group',
   'common.color': 'Color',
   'common.delete': 'Delete',
+  'status.deviceCount': 'Devices: ',
   'status.disconnected': 'Disconnected',
   'status.current': 'Current:',
   'status.newVersion': 'New version v',

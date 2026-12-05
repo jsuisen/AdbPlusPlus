@@ -517,6 +517,7 @@
   <string name="status.captureStarted">کیپچر شروع: </string>
   <string name="status.collapseQuickbar">فوری بٹن بار سمیٹیں</string>
   <string name="status.current">موجودہ:</string>
+  <string name="status.deviceCount">آلات: </string>
   <string name="status.disconnected">منقطع</string>
   <string name="status.expandQuickbar">فوری بٹن بار پھیلائیں</string>
   <string name="status.newVersion">نیا ورژن v</string>

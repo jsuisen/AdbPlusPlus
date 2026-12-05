@@ -178,6 +178,7 @@ export default {
   'quickbar.group': '分组',
   'common.color': '颜色',
   'common.delete': '删除',
+  'status.deviceCount': '设备数：',
   'status.disconnected': '未连接',
   'status.current': '当前：',
   'status.newVersion': '发现新版本 v',

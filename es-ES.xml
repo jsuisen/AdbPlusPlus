@@ -517,6 +517,7 @@ Archivo: </string>
   <string name="status.captureStarted">Captura iniciada: </string>
   <string name="status.collapseQuickbar">Contraer la barra de botones rápidos</string>
   <string name="status.current">Actual:</string>
+  <string name="status.deviceCount">Dispositivos: </string>
   <string name="status.disconnected">Desconectado</string>
   <string name="status.expandQuickbar">Expandir la barra de botones rápidos</string>
   <string name="status.newVersion">Nueva versión v</string>
