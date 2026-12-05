@@ -343,6 +343,27 @@ const walk = (dir) => fs.readdirSync(dir).flatMap(f => {
     const bad = cases.filter(([loc, expect]) => localeFromSystem(loc) !== expect).map(([loc]) => loc)
     ok('i18n 系统语言探测规则', bad.length === 0, bad.join(' | '))
   }
+
+  // 8.10 外置语言包覆盖率：每个内嵌包必须覆盖全部非 keycode 内置 key。
+  // 历史教训：多个功能提交（媒体预览/bugreport/stbid 等）新增 key 只改内置字典、
+  // 漏同步外置包，导致切到该语言时回退英文。此前门禁只查合法性不查覆盖，故补此条。
+  {
+    const { parseXmlLangPack, parseJsonLangPack, validateEntries } = await import('../shared/i18n/langpack.js')
+    const uiKeys = Object.keys(base).filter(k => !k.startsWith('keycode.'))
+    const problems = []
+    for (const f of fs.readdirSync('.')) {
+      if (!/\.xml$|\.lang\.json$/.test(f) || !fs.statSync(f).isFile()) continue
+      let entries
+      try {
+        const text = read(f)
+        const p = /\.json/.test(f) ? parseJsonLangPack(text) : parseXmlLangPack(text)
+        entries = validateEntries(p.entries, base, f).accepted
+      } catch (e) { problems.push(`${f}: ${e.message}`); continue }
+      const missing = uiKeys.filter(k => !Object.prototype.hasOwnProperty.call(entries, k))
+      if (missing.length) problems.push(`${f}: 缺 ${missing.length} 条[${missing.slice(0, 3).join(',')}]`)
+    }
+    ok('i18n 外置语言包覆盖全部内置词条', problems.length === 0, problems.slice(0, 7).join(' | '))
+  }
 }
 
 console.log(fail === 0 ? 'CHECK-OK 全部通过' : `CHECK-FAIL ${fail} 项`)
