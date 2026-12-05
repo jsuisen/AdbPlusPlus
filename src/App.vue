@@ -318,7 +318,7 @@ const { openUpdateDialog } = useUpdate()
                   <span v-if="deviceAlias[d.serial]" class="dev-status" :class="{ off: d.status !== 'device' }" :title="d.status">{{ d.serial }}</span>
                 </div>
                 <div class="dev-acts" @click.stop>
-                  <button class="dev-disc" :title="t('sidebar.disconnect')" @click="disconnectDevice(d.serial)">{{ t('common.close') }}</button>
+                  <button class="dev-disc" :title="t('sidebar.disconnect')" @click="disconnectDevice(d.serial)">{{ t('sidebar.disconnect') }}</button>
                   <button class="dev-reconn" :title="t('sidebar.reconnectHint')" @click="reconnectDevice(d.serial)">{{ t('sidebar.reconnect') }}</button>
                 </div>
               </div>
