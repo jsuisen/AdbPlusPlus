@@ -35,6 +35,11 @@ win:
   target:
     - nsis
   icon: resources/icon.ico
+  # 关闭 electron-builder 内置 rcedit：它在 exe 刚生成时并发写版本资源，
+  # 首次常失败并打印误导性的红色 ⨯（虽会重试成功）。改由 scripts/afterPack.cjs
+  # 在打包后单独写入，既保留版本信息又让日志干净。
+  signAndEditExecutable: false
+afterPack: scripts/afterPack.cjs
 nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true
