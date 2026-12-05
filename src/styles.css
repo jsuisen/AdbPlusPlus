@@ -229,6 +229,8 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .lg-ico { display: inline-flex; width: 11px; height: 11px; color: var(--primary); }
 .lg-ico.danger { color: var(--danger); }
 .lg-ico svg { display: block; width: 11px; height: 11px; }
+.danger-confirm { display: flex; align-items: flex-start; gap: 6px; margin-top: 6px; padding: 6px 8px; background: var(--danger-bg); border: 1px solid var(--danger); border-radius: 4px; }
+.danger-text { color: var(--danger); font-size: 12px; line-height: 1.4; }
 .sbtn { font-size: 12px; padding: 2px 6px; text-align: left; display: flex; align-items: center; gap: 6px; }
 .sbtn-ico { display: inline-flex; flex: 0 0 14px; width: 14px; height: 14px; color: var(--muted); }
 .sbtn-ico svg { display: block; width: 14px; height: 14px; }

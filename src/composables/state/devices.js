@@ -33,7 +33,7 @@ export const devGroups = [
     { labelKey: 'action.appClear', act: 'appClear', needPkg: true, icon: 'clear' },
     { labelKey: 'action.appClearRestart', act: 'appClearRestart', needPkg: true, icon: 'clearRestart' },
     { labelKey: 'action.uninstall', act: 'appUninstall', needPkg: true, danger: true, modal: true, icon: 'trash' },
-    { labelKey: 'action.monkey', act: 'monkey', needPkg: true, modal: true, icon: 'flask' }
+    { labelKey: 'action.monkey', act: 'monkey', needPkg: true, danger: true, modal: true, icon: 'flask' }
   ]},
   { key: 'app', titleKey: 'group.app', items: [
     { labelKey: 'action.actActivity', act: 'actActivity', modal: true, icon: 'window' },
