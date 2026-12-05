@@ -33,7 +33,7 @@ function onCancelClick() {
 <template>
   <div v-if="connectOpen" class="modal-mask" @click.self="onMaskClick">
     <div class="modal connect-modal">
-      <div class="modal-head">{{ t('menu.connectDevice') }} <button class="modal-x" @click="onCancelClick">×</button></div>
+      <div class="modal-head">{{ t('menu.connectDevice') }} <button class="modal-x" :aria-label="t('common.close')" :title="t('common.close')" @click="onCancelClick">×</button></div>
       <div class="modal-body connect-body">
         <label class="cf-row"><span>IP</span><input v-model="connectIp" :disabled="connecting" :placeholder="t('connect.ipPlaceholder')" /></label>
         <label class="cf-row"><span>{{ t('connect.port') }}</span><input v-model="connectPort" :disabled="connecting" :placeholder="t('connect.portHint')" /></label>

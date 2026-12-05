@@ -13,7 +13,7 @@ const { apkModalView, apkFilter, pkgs, pkgsFiltered, apkInfo, apkMsg } = State
     <div class="modal apk-modal">
       <div class="modal-head">
         {{ apkModalView === 'list' ? t('apk.selectInstalled') : t('apk.result') }}
-        <button class="modal-x" @click="closeApkModal">×</button>
+        <button class="modal-x" :aria-label="t('common.close')" :title="t('common.close')" @click="closeApkModal">×</button>
       </div>
       <div class="modal-body">
         <div v-if="apkModalView === 'list'" class="apk-search">

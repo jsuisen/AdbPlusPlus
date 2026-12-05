@@ -18,7 +18,7 @@ const {
     <div class="modal input-modal">
       <div class="modal-head">
         {{ t(INPUT_TYPES[inputModalType].titleKey) }}
-        <button class="modal-x" @click="inputModalOpen = false">×</button>
+        <button class="modal-x" :aria-label="t('common.close')" :title="t('common.close')" @click="inputModalOpen = false">×</button>
       </div>
       <div class="modal-body">
         <div class="qb-head">

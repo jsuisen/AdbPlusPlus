@@ -109,7 +109,7 @@ async function exportLangTemplate() {
     <div class="modal settings-modal">
       <div class="modal-head">
         {{ t('menu.settings') }}
-        <button class="modal-x" @click="settingsOpen = false">×</button>
+        <button class="modal-x" :aria-label="t('common.close')" :title="t('common.close')" @click="settingsOpen = false">×</button>
       </div>
       <div class="settings-body">
         <div class="settings-tabs">

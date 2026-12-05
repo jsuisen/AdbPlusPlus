@@ -13,7 +13,7 @@ const { fmtModalOpen, fmtDraft, exampleText } = State
     <div class="modal">
       <div class="modal-head">
         {{ t('fmt.title') }}
-        <button class="modal-x" @click="cancelFmt">×</button>
+        <button class="modal-x" :aria-label="t('common.close')" :title="t('common.close')" @click="cancelFmt">×</button>
       </div>
       <div class="modal-body">
         <label class="fmt-row"><input type="checkbox" v-model="fmtDraft.date" /> {{ t('fmt.date') }}</label>

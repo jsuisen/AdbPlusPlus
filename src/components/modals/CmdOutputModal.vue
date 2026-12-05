@@ -13,7 +13,7 @@ const { cmdModalOpen, cmdModal } = State
     <div class="modal">
       <div class="modal-head">
         {{ t('modal.cmdOutput') }}
-        <button class="modal-x" @click="cmdModalOpen = false">×</button>
+        <button class="modal-x" :aria-label="t('common.close')" :title="t('common.close')" @click="cmdModalOpen = false">×</button>
       </div>
       <div class="modal-body">
         <div class="cmd-cmd">{{ cmdModal.cmd }}</div>

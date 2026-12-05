@@ -23,7 +23,7 @@ const {
         <div class="modal-head-acts">
           <button class="ghost" @click="loadActCfg">{{ t('common.load') }}</button>
           <button class="ghost" @click="saveActCfg">{{ t('common.save') }}</button>
-          <button class="modal-x" @click="closeActModal">×</button>
+          <button class="modal-x" :aria-label="t('common.close')" :title="t('common.close')" @click="closeActModal">×</button>
         </div>
       </div>
       <div class="modal-body">

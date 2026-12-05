@@ -13,7 +13,7 @@ const { colorModalOpen, colorModalEditId, colorDraft, colorDraftErr } = State
     <div class="modal color-rule-modal">
       <div class="modal-head">
         {{ colorModalEditId != null ? t('color.editRule') : t('color.addRule') }}
-        <button class="modal-x" @click="colorModalOpen = false">×</button>
+        <button class="modal-x" :aria-label="t('common.close')" :title="t('common.close')" @click="colorModalOpen = false">×</button>
       </div>
       <div class="modal-body">
         <div class="cr-row"><span class="cr-label">{{ t('modal.colorKeyword') }}</span><input type="text" v-model="colorDraft.keyword" :placeholder="t('color.keyword')" spellcheck="false" /></div>

@@ -11,7 +11,7 @@ const { fileModalOpen, fileModalMode, fileLocal, fileRemote } = State
 <template>
   <div v-if="fileModalOpen" class="modal-mask" @click.self="maskClose(() => fileModalOpen = false)">
     <div class="modal">
-      <div class="modal-head">{{ fileModalMode === 'push' ? t('file.pushTitle') : t('file.pullTitle') }}<button class="modal-x" @click="fileModalOpen = false">×</button></div>
+      <div class="modal-head">{{ fileModalMode === 'push' ? t('file.pushTitle') : t('file.pullTitle') }}<button class="modal-x" :aria-label="t('common.close')" :title="t('common.close')" @click="fileModalOpen = false">×</button></div>
       <div class="modal-body">
         <template v-if="fileModalMode === 'push'">
           <label>{{ t('file.local') }}

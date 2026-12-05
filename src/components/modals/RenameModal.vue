@@ -10,7 +10,7 @@ const { renameOpen, renameValue } = State
 <template>
   <div v-if="renameOpen" class="modal-mask" @click.self="renameOpen = false">
     <div class="modal connect-modal">
-      <div class="modal-head">{{ t('rename.title') }} <button class="modal-x" @click="renameOpen = false">×</button></div>
+      <div class="modal-head">{{ t('rename.title') }} <button class="modal-x" :aria-label="t('common.close')" :title="t('common.close')" @click="renameOpen = false">×</button></div>
       <div class="modal-body connect-body">
         <label class="cf-row"><span>{{ t('common.alias') }}</span><input v-model="renameValue" :placeholder="t('rename.name')" /></label>
       </div>

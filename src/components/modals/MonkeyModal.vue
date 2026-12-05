@@ -11,7 +11,7 @@ const { monkeyModalOpen, monkeyPkg, monkeySeed, monkeyThrottle, monkeyCount } = 
 <template>
   <div v-if="monkeyModalOpen" class="modal-mask" @click.self="maskClose(closeMonkeyModal)">
     <div class="modal">
-      <div class="modal-head">{{ t('monkey.title') }}<button class="modal-x" @click="closeMonkeyModal">×</button></div>
+      <div class="modal-head">{{ t('monkey.title') }}<button class="modal-x" :aria-label="t('common.close')" :title="t('common.close')" @click="closeMonkeyModal">×</button></div>
       <div class="modal-body">
         <label>{{ t('modal.package') }}<input v-model="monkeyPkg" placeholder="com.example.app" style="width:100%" /></label>
         <label>{{ t('monkey.seed') }}<input v-model="monkeySeed" :placeholder="t('monkey.seedHint')" style="width:100%" /></label>

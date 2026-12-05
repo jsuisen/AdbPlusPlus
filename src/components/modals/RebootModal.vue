@@ -12,7 +12,7 @@ const { rebootModalOpen, rebootMode } = State
 <template>
   <div v-if="rebootModalOpen" class="modal-mask" @click.self="maskClose(closeRebootModal)">
     <div class="modal">
-      <div class="modal-head">{{ t('action.reboot') }}<button class="modal-x" @click="closeRebootModal">×</button></div>
+      <div class="modal-head">{{ t('action.reboot') }}<button class="modal-x" :aria-label="t('common.close')" :title="t('common.close')" @click="closeRebootModal">×</button></div>
       <div class="modal-body">
         <label>{{ t('reboot.mode') }}
           <AppSelect v-model="rebootMode" style="width:100%"

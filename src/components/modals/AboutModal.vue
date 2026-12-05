@@ -25,7 +25,7 @@ onMounted(async () => {
       <img class="about-img" :src="alipayImg" alt="alipay" draggable="false" />
       <div class="modal-head">
         ADB++
-        <button class="modal-x" @click="aboutOpen = false">×</button>
+        <button class="modal-x" :aria-label="t('common.close')" :title="t('common.close')" @click="aboutOpen = false">×</button>
       </div>
       <div class="modal-body">
         <p>{{ t('about.desc') }}</p>
