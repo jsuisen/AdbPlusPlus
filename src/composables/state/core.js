@@ -5,7 +5,10 @@ export const api = window.api
 
 // 日志级别默认色拆两套。旧 DEFAULT_LOG_COLORS 保留为浅色别名，兼容既有 import。
 // I 级浅色为纯黑，深色底上不可读，故深色主题必须换浅色前景。
-export const DEFAULT_LOG_COLORS_LIGHT = { V: '#CFC4C6', D: '#CFC4C6', I: '#000000', W: '#FFC0C0', E: '#FF0000', F: '#FF0000' }
+// W 级旧默认 #FFC0C0（浅粉）在白底上对比度约 1.6:1，改为深琥珀 #9A5A00（约 5.5:1）。
+export const DEFAULT_LOG_COLORS_LIGHT = { V: '#CFC4C6', D: '#CFC4C6', I: '#000000', W: '#9A5A00', E: '#FF0000', F: '#FF0000' }
+// 仅供旧配置迁移识别：命中旧默认值才按新主题默认值覆盖，用户自选色不动。
+export const LEGACY_LOG_COLORS_LIGHT = { W: '#FFC0C0' }
 export const DEFAULT_LOG_COLORS_DARK = { V: '#9aa1ab', D: '#b0b7c0', I: '#e6e8eb', W: '#ffc266', E: '#ff6b6b', F: '#ff6b6b' }
 export const DEFAULT_LOG_COLORS = DEFAULT_LOG_COLORS_LIGHT
 

@@ -1,7 +1,7 @@
 // 由 split_app2.cjs 自动拆分生成（config）
 import { ref, reactive, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { t } from '@/i18n'
-import {DEFAULT_FILTER_HISTORY_MAX, DEFAULT_LOG_BG_COLORS, DEFAULT_LOG_BG_COLORS_DARK, DEFAULT_LOG_BG_COLORS_LIGHT, DEFAULT_LOG_BG_ON, DEFAULT_LOG_COLORS, DEFAULT_LOG_COLORS_DARK, DEFAULT_LOG_COLORS_LIGHT, DEFAULT_LOG_COLOR_BOLD, DEFAULT_MAX_RENDER, MAX_RENDER_HARD_CAP, NO_GROUP, normalizeSidebarWidth, activeLogSerial, api, appLogEnabled, appPkg, autoLog, autoLogMeta, cfg, currentFontLabel, deviceAlias, filterHistoryOpen, fontNames, fontPickerOpen, fontQuery, keyButtons, levelFilter, logBgColors, logBgOn, logColorBold, logColorRules, logColors, logFont, quickCommands, selectedSerial, settingsTab, swipeButtons, tagFilter, tapButtons, textButtons, textFilter, showResult} from './state'
+import {DEFAULT_FILTER_HISTORY_MAX, DEFAULT_LOG_BG_COLORS, DEFAULT_LOG_BG_COLORS_DARK, DEFAULT_LOG_BG_COLORS_LIGHT, DEFAULT_LOG_BG_ON, DEFAULT_LOG_COLORS, DEFAULT_LOG_COLORS_DARK, DEFAULT_LOG_COLORS_LIGHT, DEFAULT_LOG_COLOR_BOLD, LEGACY_LOG_COLORS_LIGHT, DEFAULT_MAX_RENDER, MAX_RENDER_HARD_CAP, NO_GROUP, normalizeSidebarWidth, activeLogSerial, api, appLogEnabled, appPkg, autoLog, autoLogMeta, cfg, currentFontLabel, deviceAlias, filterHistoryOpen, fontNames, fontPickerOpen, fontQuery, keyButtons, levelFilter, logBgColors, logBgOn, logColorBold, logColorRules, logColors, logFont, quickCommands, selectedSerial, settingsTab, swipeButtons, tagFilter, tapButtons, textButtons, textFilter, showResult} from './state'
 import { toast } from './useUi'
 import { runTask } from './useTask'
 
@@ -12,12 +12,13 @@ function setTab(name) { settingsTab.value = name }
 
 // 日志配色按主题迁移：只替换「仍等于任一主题默认值」的项，用户自定义色一律保留。
 // 这样浅色→深色不会把用户挑的颜色冲掉，深色保存的配置切回浅色也能复原默认。
-function pickThemeLogValues(src, theme, light, dark) {
+function pickThemeLogValues(src, theme, light, dark, legacy) {
   const target = theme === 'dark' ? dark : light
   const out = {}
   for (const k of Object.keys(target)) {
     const v = src && src[k]
-    out[k] = (v === undefined || v === light[k] || v === dark[k]) ? target[k] : v
+    const isLegacy = !!(legacy && legacy[k] && v === legacy[k])
+    out[k] = (v === undefined || v === light[k] || v === dark[k] || isLegacy) ? target[k] : v
   }
   return out
 }
@@ -51,7 +52,7 @@ function normalizeBgZones(raw) {
 // 主题解析后同步日志默认色。由 useApp 订阅 useTheme.onThemeResolved 调用（含 system 跟随变化）。
 export function syncLogColorsForTheme(resolved) {
   const t = resolved === 'dark' ? 'dark' : 'light'
-  Object.assign(logColors, pickThemeLogValues(logColors, t, DEFAULT_LOG_COLORS_LIGHT, DEFAULT_LOG_COLORS_DARK))
+  Object.assign(logColors, pickThemeLogValues(logColors, t, DEFAULT_LOG_COLORS_LIGHT, DEFAULT_LOG_COLORS_DARK, LEGACY_LOG_COLORS_LIGHT))
   Object.assign(logBgColors, pickThemeLogValues(logBgColors, t, DEFAULT_LOG_BG_COLORS_LIGHT, DEFAULT_LOG_BG_COLORS_DARK))
 }
 
@@ -315,7 +316,7 @@ function applyConfig(c, { applyDeviceState = true } = {}) {
     for (const item of list) if (item && item.group === LEGACY_DEFAULT_GROUP) item.group = NO_GROUP
   }
   const themeForLog = resolvedTheme(c.theme)
-  if (c.logColors) Object.assign(logColors, pickThemeLogValues(c.logColors, themeForLog, DEFAULT_LOG_COLORS_LIGHT, DEFAULT_LOG_COLORS_DARK))
+  if (c.logColors) Object.assign(logColors, pickThemeLogValues(c.logColors, themeForLog, DEFAULT_LOG_COLORS_LIGHT, DEFAULT_LOG_COLORS_DARK, LEGACY_LOG_COLORS_LIGHT))
   if (c.logColorBold) Object.assign(logColorBold, c.logColorBold)
   if (c.logBgColors) Object.assign(logBgColors, pickThemeLogValues(c.logBgColors, themeForLog, DEFAULT_LOG_BG_COLORS_LIGHT, DEFAULT_LOG_BG_COLORS_DARK))
   if (c.logBgOn) Object.assign(logBgOn, c.logBgOn)
