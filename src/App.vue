@@ -509,6 +509,8 @@ const { openUpdateDialog } = useUpdate()
           <div class="info-toolbar">
             <button :disabled="deviceInfoLoading || !Object.keys(deviceInfo).length" @click="exportDeviceInfo">{{ t('common.export') }}</button>
           </div>
+          <div v-if="!selectedSerial" class="muted">{{ t('err.noDevice') }}，连接设备后显示设备信息</div>
+          <template v-else>
           <div v-if="deviceInfoLoading" class="muted">{{ t('info.loading') }}</div>
           <template v-else>
             <div class="info-grid">
@@ -545,6 +547,7 @@ const { openUpdateDialog } = useUpdate()
               </div>
               <pre v-if="dumpsysOut" class="dumpsys-out">{{ dumpsysOut }}</pre>
             </div>
+          </template>
           </template>
         </div>
         <PollingListTab v-else-if="activeMainTab === 'activity'"
@@ -626,7 +629,7 @@ const { openUpdateDialog } = useUpdate()
                 <span class="prop-key">{{ p.key }}</span>
                 <span class="prop-val">{{ p.value || '—' }}</span>
               </div>
-              <div v-if="!getpropListFiltered.length" class="muted">{{ t('common.none') }}</div>
+              <div v-if="!getpropListFiltered.length" class="muted">{{ selectedSerial ? t('common.none') : t('err.noDevice') }}</div>
             </div>
           </div>
         </div>
