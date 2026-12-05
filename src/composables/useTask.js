@@ -46,7 +46,9 @@ function normalize(r) {
     text: String(r.text ?? ''),
     level: r.level || 'modal',
     dedupe: r.dedupe,
-    cooldownMs: r.cooldownMs
+    cooldownMs: r.cooldownMs,
+    image: r.image,
+    path: r.path
   }
 }
 
@@ -62,7 +64,7 @@ function notify(label, out) {
   if (level === 'silent') return
   if (level === 'status') { lastMsg.value = out.text; return }
   if (level === 'toast') { toast(out.text); return }
-  showResult(label, out.text, out.ok, { dedupe: out.dedupe, cooldownMs: out.cooldownMs })
+  showResult(label, out.text, out.ok, { dedupe: out.dedupe, cooldownMs: out.cooldownMs, image: out.image, path: out.path })
 }
 
 export function useTask() {

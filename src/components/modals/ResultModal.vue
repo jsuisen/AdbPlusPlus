@@ -6,7 +6,15 @@ import { maskClose } from '@/composables/useConfig'
 import { toast } from '@/composables/useUi'
 import { t } from '@/i18n'
 
-const { api, closeResult, resultOk, resultOpen, resultText, resultTitle } = State
+const { api, closeResult, resultImage, resultOk, resultOpen, resultPath, resultText, resultTitle } = State
+
+// 从落盘文件路径取所在目录，交主进程用系统文件管理器打开
+function openContainingFolder() {
+  const p = resultPath.value
+  if (!p) return
+  const dir = p.replace(/[\\/][^\\/]*$/, '')
+  api.invoke('file:openDir', { path: dir })
+}
 
 async function copyResult() {
   const text = (resultTitle.value || t('result.title')) + '\n' + (resultText.value || '')
@@ -35,9 +43,11 @@ async function copyResult() {
           <span class="result-name">{{ resultTitle }}</span>
         </div>
         <pre class="result-text">{{ resultText }}</pre>
+        <img v-if="resultImage" class="result-preview" :src="resultImage" :alt="resultTitle" />
         <div class="result-tip muted">{{ t('result.hint') }}</div>
       </div>
       <div class="modal-foot">
+        <button v-if="resultPath" @click="openContainingFolder">{{ t('result.openDir') }}</button>
         <button @click="copyResult">{{ t('result.copyText') }}</button>
         <button class="primary" @click="closeResult">{{ t('common.close') }}</button>
       </div>

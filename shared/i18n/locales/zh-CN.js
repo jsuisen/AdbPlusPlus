@@ -377,6 +377,7 @@ export default {
   'result.title': '操作结果',
   'result.hint': '正文可选中复制；点「复制文本」可复制完整结果。',
   'result.copyText': '复制文本',
+  'result.openDir': '打开所在目录',
   'settings.general': '通用',
   'settings.theme': '界面主题',
   'settings.themeSystem': '跟随系统',

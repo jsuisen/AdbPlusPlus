@@ -37,6 +37,14 @@ function onNetcapError(p) {
   toast(t('toast.captureError') + (p.text || ''))
 }
 
+// 截图结果的附件：缩略图 data URL + 落盘路径，供结果弹窗做预览与「打开所在目录」。
+// 读图失败不影响截图本身，静默降级为纯文本结果。
+async function shotAttachment(p) {
+  let image = ''
+  try { image = (await api.invoke('file:readImage', { path: p })) || '' } catch { /* 预览失败不影响主流程 */ }
+  return { image, path: p }
+}
+
 async function takeScreenshot() {
   if (!selectedSerial.value) { showResult(t('action.screenshot'), t('err.noDevice'), false); return }
   const outPath = await api.invoke('file:pickSave', {
@@ -51,7 +59,7 @@ async function takeScreenshot() {
     busyText: t('busy.screenshot'),
     task: async () => {
       const p = await api.invoke('media:screenshot', { serial: selectedSerial.value, outPath })
-      return { ok: true, text: t('toast.screenshotSaved') + p }
+      return { ok: true, text: t('toast.screenshotSaved') + p, ...(await shotAttachment(p)) }
     }
   })
 }
@@ -108,7 +116,8 @@ async function doScreenshotToDir(dir, quiet = false) {
     busy: !quiet,
     task: async () => {
       const p = await api.invoke('media:screenshotToDir', { serial, dir, name })
-      return { ok: true, text: (quiet ? t('status.shotSaved') : t('toast.screenshotSaved')) + p, level: quiet ? 'status' : 'modal' }
+      // 连拍（quiet）只写状态栏，不附带预览附件，避免高频读图拖慢定时流
+      return { ok: true, text: (quiet ? t('status.shotSaved') : t('toast.screenshotSaved')) + p, level: quiet ? 'status' : 'modal', ...(quiet ? {} : await shotAttachment(p)) }
     }
   })
   return ok !== false

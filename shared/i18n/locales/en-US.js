@@ -376,6 +376,7 @@ export default {
   'result.title': 'Operation result',
   'result.hint': 'Select text to copy; click "Copy text" for the full result.',
   'result.copyText': 'Copy text',
+  'result.openDir': 'Open containing folder',
   'settings.general': 'General',
   'settings.theme': 'Theme',
   'settings.themeSystem': 'Follow system',

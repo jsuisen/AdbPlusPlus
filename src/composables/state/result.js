@@ -12,6 +12,9 @@ export const resultOpen = ref(false)
 export const resultTitle = ref('')
 export const resultText = ref('')
 export const resultOk = ref(true)
+// 可选附件：截图等结果可带缩略图 data URL 与落盘路径，供结果弹窗做预览/定位
+export const resultImage = ref('')
+export const resultPath = ref('')
 
 // 普通数组即可：仅由 showResult/closeResult 同步读写，不进模板。
 const resultQueue = []
@@ -23,6 +26,8 @@ function pumpResult() {
   resultTitle.value = next.title
   resultText.value = next.text
   resultOk.value = next.ok
+  resultImage.value = next.image || ''
+  resultPath.value = next.path || ''
   resultOpen.value = true
 }
 
@@ -35,7 +40,7 @@ const lastShown = new Map()
  * @param {string} title 操作名（如「安装 APK」）
  * @param {string} text  结果正文，可选中复制；建议含命令、exit code、stdout/stderr
  * @param {boolean} ok   成功 / 失败，决定弹窗徽标与配色
- * @param {{dedupe?: string, cooldownMs?: number}} [opts] 高頻调用方的去重配置
+ * @param {{dedupe?: string, cooldownMs?: number, image?: string, path?: string}} [opts] 去重配置与可选缩略图/落盘路径
  */
 export function showResult(title, text, ok = true, opts = {}) {
   const body = String(text ?? '')
@@ -45,12 +50,14 @@ export function showResult(title, text, ok = true, opts = {}) {
     if (now - (lastShown.get(key) || 0) < (opts.cooldownMs || 15000)) return
     lastShown.set(key, now)
   }
-  resultQueue.push({ title: String(title || t('result.title')), text: body, ok: ok !== false })
+  resultQueue.push({ title: String(title || t('result.title')), text: body, ok: ok !== false, image: opts.image || '', path: opts.path || '' })
   pumpResult()
 }
 
 export function closeResult() {
   resultOpen.value = false
+  resultImage.value = ''
+  resultPath.value = ''
   pumpResult()   // 关闭当前后立即弹出下一条；队列空则保持关闭
 }
 

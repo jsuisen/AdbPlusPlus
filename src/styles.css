@@ -557,6 +557,8 @@ button.danger:disabled:hover,
 .result-fail .result-badge { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger); }
 .result-name { word-break: break-all; }
 .result-text { margin: 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-alt); color: var(--text); font-family: "Cascadia Code", Consolas, monospace; font-size: 12px; line-height: 1.5; white-space: pre-wrap; word-break: break-all; max-height: 45vh; overflow: auto; user-select: text; }
+/* 截图结果缩略图：限制高度避免大图撑破结果弹窗，保持等比 */
+.result-preview { display: block; max-width: 100%; max-height: 240px; object-fit: contain; margin-top: 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-alt); }
 .result-tip { margin-top: 8px; font-size: 12px; }
 
 /* ---------- 阻断式「进行中」遮罩（日志导出） ---------- */

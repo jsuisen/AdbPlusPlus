@@ -344,7 +344,9 @@ async function runAction(item) {
   const effLabel = (item.act === 'recordStart' && recording.value) ? t('action.stopRecord')
     : (item.act === 'screenshotTimer' && screenshotting.value) ? t('action.stopScreenshot')
     : (item.labelKey ? t(item.labelKey) : item.label)
-  toast(t('toast.clicked', { label: effLabel }))
+  // 截图类操作自己有完整的结果通知（成功弹窗含预览/路径）；「已点击：截图」这种回执
+  // 会先闪一下、用户取消保存对话框时又看不到任何结果，属于误导，故跳过。
+  if (!/^screenshot/.test(item.act)) toast(t('toast.clicked', { label: effLabel }))
   if (item.needPkg && !appPkg.value) { showResult(t('modal.deviceAction'), t('err.inputPkg'), false); return }
   switch (item.act) {
     case 'appStart': return devInvoke(t('action.appStart'), 'adb:appStart', { pkg: appPkg.value })
