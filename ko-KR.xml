@@ -517,6 +517,7 @@
   <string name="status.captureStarted">캡처 시작됨: </string>
   <string name="status.collapseQuickbar">빠른 버튼 영역 접기</string>
   <string name="status.current">현재:</string>
+  <string name="status.deviceCount">기기 수: </string>
   <string name="status.disconnected">연결 안 됨</string>
   <string name="status.expandQuickbar">빠른 버튼 영역 펼치기</string>
   <string name="status.newVersion">새 버전 v</string>

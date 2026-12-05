@@ -517,6 +517,7 @@
   <string name="status.captureStarted">Захват начат: </string>
   <string name="status.collapseQuickbar">Свернуть панель быстрых кнопок</string>
   <string name="status.current">Текущий:</string>
+  <string name="status.deviceCount">Устройства: </string>
   <string name="status.disconnected">Не подключено</string>
   <string name="status.expandQuickbar">Развернуть панель быстрых кнопок</string>
   <string name="status.newVersion">Новая версия v</string>

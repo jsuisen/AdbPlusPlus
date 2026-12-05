@@ -44,8 +44,7 @@ const { activeLogSerial, qfOpen, qfSearch, qfTags, qfAllChecked, qfTagsFiltered 
       <div class="modal-foot">
         <button @click="invertQf">{{ t('quickfilter.invert') }}</button>
         <button @click="resetQf">{{ t('common.reset') }}</button>
-        <button class="primary" @click="closeQuickFilter">{{ t('common.apply') }}</button>
-        <button @click="closeQuickFilter">{{ t('common.close') }}</button>
+        <button class="primary" @click="closeQuickFilter">{{ t('common.close') }}</button>
       </div>
     </div>
   </div>

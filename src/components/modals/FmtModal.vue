@@ -22,7 +22,7 @@ const { fmtModalOpen, fmtDraft, exampleText } = State
         <label class="fmt-row"><input type="checkbox" v-model="fmtDraft.tag" /> {{ t('fmt.tag') }}</label>
         <div class="fmt-example">
           <div class="fmt-example-label">{{ t('fmt.sample') }}</div>
-          <input class="fmt-example-input" :value="exampleText" readonly />
+          <div class="fmt-example-input">{{ exampleText }}</div>
         </div>
       </div>
       <div class="modal-foot">

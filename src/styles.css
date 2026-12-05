@@ -115,6 +115,23 @@ button.danger { background: var(--danger); color: var(--on-primary); border-colo
 .cap-ops { display: flex; flex-direction: row; gap: 6px; align-items: center; white-space: nowrap; }
 .cap-ops button { padding: 3px 8px; }
 button:disabled { opacity: .5; cursor: not-allowed; }
+/* 禁用态统一中性化：无设备时「开始截图/开始录屏」不再保留蓝/红底，与其它禁用按钮一致 */
+button:disabled,
+button.primary:disabled,
+button.danger:disabled,
+.sbtn.primary:disabled,
+.sbtn.danger:disabled {
+  background: var(--surface);
+  color: var(--muted);
+  border-color: var(--border);
+  box-shadow: none;
+}
+button:disabled:hover,
+button.primary:disabled:hover,
+button.danger:disabled:hover,
+.sbtn.primary:disabled:hover,
+.sbtn.danger:disabled:hover { background: var(--surface); }
+.sbtn:disabled .sbtn-ico { color: var(--muted); }
 
 .muted { color: var(--muted); }
 .kbd { font-family: monospace; background: var(--hover); padding: 1px 5px; border-radius: 3px; }
@@ -242,13 +259,6 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .sbtn.primary .sbtn-ico, .sbtn.danger .sbtn-ico { color: currentColor; }
 /* 红底只留给录屏/连拍的「停止」态；高危四项（卸载/撤销权限/重启/kill-server）走默认底色 + 红色叹号 */
 .sbtn.danger { color: var(--on-primary); background: var(--danger); border-color: var(--danger); }
-/* 禁用态统一灰化：primary/danger 按钮在无设备时不得保留高亮底色 */
-.sbtn.primary:disabled, .sbtn.danger:disabled {
-  color: var(--muted);
-  background: var(--surface-alt);
-  border-color: var(--border);
-}
-.sbtn.primary:disabled .sbtn-ico, .sbtn.danger:disabled .sbtn-ico { color: var(--muted); }
 
 /* 功能区 */
 .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
@@ -302,7 +312,8 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .modal-body .fmt-row input { width: auto; }
 .fmt-example { margin-top: 6px; border-top: 1px dashed var(--border); padding-top: 10px; }
 .fmt-example-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-.fmt-example-input { width: 100%; font-family: "Cascadia Code", Consolas, monospace; font-size: 12px; }
+/* 示例预览按内容换行，单行 input 会截断长日志格式 */
+.fmt-example-input { width: 100%; box-sizing: border-box; font-family: "Cascadia Code", Consolas, monospace; font-size: 12px; white-space: pre-wrap; word-break: break-all; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 4px; padding: 6px 8px; }
 
 /* 命令输出弹窗 */
 .cmd-cmd { font-family: monospace; font-size: 12px; color: var(--muted); margin-bottom: 8px; white-space: pre-wrap; word-break: break-all; }
@@ -495,7 +506,9 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .apk-search .apk-filter { flex: 1 1 auto; min-width: 0; box-sizing: border-box; padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; color: var(--fg); background: var(--surface); }
 .apk-search .qf-clear { flex: 0 0 auto; width: 32px; border: 1px solid var(--border); background: var(--surface); border-radius: 4px; cursor: pointer; font-size: 16px; line-height: 1; color: var(--muted); }
 .apk-search .qf-clear:hover { color: var(--text); background: var(--surface-alt); }
-.key-modal { width: 600px; }
+/* 模拟按键弹窗按内容收缩：浏览态紧凑，管理态（含输入框列表）才需要宽一些 */
+.key-modal { width: max-content; min-width: 340px; max-width: 600px; }
+.key-modal.key-modal-edit { width: 720px; }
 /* 键值速查弹窗：宽一些以容纳三列表格 */
 .keyref-modal { width: 680px; }
 .kr-toolbar { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
@@ -567,10 +580,12 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 /* 设备信息面板 */
 .infoarea { flex: 1; overflow: auto; padding: 12px; }
 .info-toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
-.info-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
-.info-card { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+/* 设备信息为只读数据：用描述列表样式，避免带边框卡片被误认为可编辑输入框 */
+.info-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px 20px; margin-bottom: 12px; }
+.info-card { background: transparent; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; padding: 6px 2px; }
+.info-card .info-label { margin-bottom: 2px; }
 .info-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-.info-val { font-size: 14px; font-weight: 600; word-break: break-all; }
+.info-val { font-size: 14px; font-weight: 400; word-break: break-all; }
 .info-block { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
 .info-code { font-family: monospace; font-size: 12px; word-break: break-all; background: var(--surface-alt); padding: 4px 6px; border-radius: 4px; display: inline-block; }
 /* 多网卡 MAC：每个网卡一行 */

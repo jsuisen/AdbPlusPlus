@@ -23,7 +23,7 @@ const confirmed = ref(false)
       </div>
       <div class="modal-foot">
         <button class="ghost" @click="closeMonkeyModal">{{ t('common.cancel') }}</button>
-        <button class="primary" :disabled="!confirmed" @click="runMonkey">{{ t('common.start') }}</button>
+        <button class="primary" :disabled="!confirmed" @click="runMonkey">{{ t('common.launch') }}</button>
       </div>
     </div>
   </div>

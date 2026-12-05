@@ -453,7 +453,7 @@ onBeforeUnmount(() => { if (getpropTimer) clearInterval(getpropTimer) })
               <input v-model="textFilter" :placeholder="t('log.textFilterPlaceholder')" @keydown.enter="commitFilterHistory('text')" @change="commitFilterHistory('text')" />
               <button v-if="textFilter" class="kw-clear" type="button" @click="clearKeywordFilter" :title="t('log.clearTextFilter')">×</button>
             </span>
-            <button :disabled="!currentRunning" :title="currentRunning ? t('log.quickFilterHint') : t('err.noDevice')" @click="openQuickFilter">{{ t('log.quickFilter') }}</button>
+            <button :disabled="!currentRunning" :title="currentRunning ? t('log.quickFilterHint') : t('err.selectDeviceAndStart')" @click="openQuickFilter">{{ t('log.quickFilter') }}</button>
             <span class="toolbar-gap"></span>
             <button @click="exportLogs">{{ t('common.export') }}</button>
             <button @click="browseLogDir" :title="t('log.browseHint')">{{ t('common.browse') }}</button>
@@ -468,7 +468,7 @@ onBeforeUnmount(() => { if (getpropTimer) clearInterval(getpropTimer) })
               <button :class="{ active: wrapLines }" @click="wrapLines = !wrapLines" :title="t('log.wrapHint')" :aria-label="t('log.wrap')"><span class="log-tool-ico" v-html="WrapIcon" /></button>
               <div class="log-side-sep"></div>
               <button @click="openFmt" :title="t('log.formatHint')" :aria-label="t('log.format')"><span class="log-tool-ico" v-html="FormatIcon" /></button>
-              <button :disabled="!currentRunning" @click="openColorWin" :title="currentRunning ? t('log.colorsHint') : t('err.noDevice')" :aria-label="t('log.colors')"><span class="log-tool-ico" v-html="ColorsIcon" /></button>
+              <button :disabled="!currentRunning" @click="openColorWin" :title="currentRunning ? t('log.colorsHint') : t('err.selectDeviceAndStart')" :aria-label="t('log.colors')"><span class="log-tool-ico" v-html="ColorsIcon" /></button>
               <div class="log-side-sep"></div>
               <button @click="openFindWindow" :title="t('log.searchHint')" :aria-label="t('log.search')"><span class="log-tool-ico" v-html="SearchIcon" /></button>
             </div>
@@ -553,8 +553,8 @@ onBeforeUnmount(() => { if (getpropTimer) clearInterval(getpropTimer) })
               <div class="info-label">{{ t('info.dumpsys') }}</div>
               <div class="row">
                 <input v-model="dumpsysService" :placeholder="t('info.dumpsysPlaceholder')" style="flex:1" />
-                <button class="primary" @click="runDumpsys">{{ t('common.run') }}</button>
-                <button @click="runBugreport">bugreport</button>
+                <button @click="runDumpsys">{{ t('common.run') }}</button>
+                <button :title="t('info.bugreportHint')" @click="runBugreport">{{ t('info.bugreport') }}</button>
               </div>
               <pre v-if="dumpsysOut" class="dumpsys-out">{{ dumpsysOut }}</pre>
             </div>

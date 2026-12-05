@@ -517,6 +517,7 @@
   <string name="status.captureStarted">抓包已開始：</string>
   <string name="status.collapseQuickbar">收起快捷按鈕區</string>
   <string name="status.current">目前：</string>
+  <string name="status.deviceCount">裝置數：</string>
   <string name="status.disconnected">未連接</string>
   <string name="status.expandQuickbar">展開快捷按鈕區</string>
   <string name="status.newVersion">發現新版本 v</string>
