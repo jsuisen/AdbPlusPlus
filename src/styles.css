@@ -115,6 +115,23 @@ button.danger { background: var(--danger); color: var(--on-primary); border-colo
 .cap-ops { display: flex; flex-direction: row; gap: 6px; align-items: center; white-space: nowrap; }
 .cap-ops button { padding: 3px 8px; }
 button:disabled { opacity: .5; cursor: not-allowed; }
+/* 禁用态统一中性化：无设备时「开始截图/开始录屏」不再保留蓝/红底，与其它禁用按钮一致 */
+button:disabled,
+button.primary:disabled,
+button.danger:disabled,
+.sbtn.primary:disabled,
+.sbtn.danger:disabled {
+  background: var(--surface);
+  color: var(--muted);
+  border-color: var(--border);
+  box-shadow: none;
+}
+button:disabled:hover,
+button.primary:disabled:hover,
+button.danger:disabled:hover,
+.sbtn.primary:disabled:hover,
+.sbtn.danger:disabled:hover { background: var(--surface); }
+.sbtn:disabled .sbtn-ico { color: var(--muted); }
 
 .muted { color: var(--muted); }
 .kbd { font-family: monospace; background: var(--hover); padding: 1px 5px; border-radius: 3px; }
