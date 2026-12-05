@@ -14,7 +14,7 @@ const { colorWinOpen, combinedColorRules, activeLogSerial } = State
     <div class="modal ccwin-modal">
       <div class="modal-head">
         {{ t('color.windowTitle', { dev: activeLogSerial || t('common.device') }) }}
-        <button class="modal-x" @click="colorWinOpen = false">×</button>
+        <button class="modal-x" :title="t('common.close')" :aria-label="t('common.close')" @click="colorWinOpen = false">×</button>
       </div>
       <div class="modal-body">
         <div class="contentcolor-head">

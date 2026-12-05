@@ -14,7 +14,7 @@ const { dismissToday, copyRepoUrl, closeDialog } = useUpdate()
     <div class="modal">
       <div class="modal-head">
         {{ t('update.title') }}
-        <button class="modal-x" @click="dismissToday">×</button>
+        <button class="modal-x" :title="t('common.close')" :aria-label="t('common.close')" @click="dismissToday">×</button>
       </div>
       <div class="modal-body">
         <p>{{ t('update.detail', { latest: updateInfo ? updateInfo.latest : '', current: updateInfo ? updateInfo.current : '' }) }}</p>

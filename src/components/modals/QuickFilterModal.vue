@@ -12,7 +12,7 @@ const { activeLogSerial, qfOpen, qfSearch, qfTags, qfAllChecked, qfTagsFiltered 
     <div class="modal qf-modal">
       <div class="modal-head">
         {{ t('quickfilter.title', { dev: activeLogSerial || t('common.device') }) }}
-        <button class="modal-x" @click="closeQuickFilter">×</button>
+        <button class="modal-x" :title="t('common.close')" :aria-label="t('common.close')" @click="closeQuickFilter">×</button>
       </div>
       <div class="modal-body">
         <div class="qf-search">
@@ -44,8 +44,7 @@ const { activeLogSerial, qfOpen, qfSearch, qfTags, qfAllChecked, qfTagsFiltered 
       <div class="modal-foot">
         <button @click="invertQf">{{ t('quickfilter.invert') }}</button>
         <button @click="resetQf">{{ t('common.reset') }}</button>
-        <button class="primary" @click="closeQuickFilter">{{ t('common.apply') }}</button>
-        <button @click="closeQuickFilter">{{ t('common.close') }}</button>
+        <button class="primary" @click="closeQuickFilter">{{ t('common.close') }}</button>
       </div>
     </div>
   </div>

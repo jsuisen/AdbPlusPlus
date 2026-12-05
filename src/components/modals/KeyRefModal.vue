@@ -14,7 +14,7 @@ const { keyRefOpen, keyRefSearch, filteredKeycodes } = State
       <div class="modal-head">
         {{ t('keyref.title') }}
         <div class="modal-head-acts">
-          <button class="modal-x" @click="keyRefOpen = false">×</button>
+          <button class="modal-x" :title="t('common.close')" :aria-label="t('common.close')" @click="keyRefOpen = false">×</button>
         </div>
       </div>
       <div class="modal-body">

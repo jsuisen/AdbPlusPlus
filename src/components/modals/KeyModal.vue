@@ -19,7 +19,7 @@ const {
         {{ t('action.inputKey') }}
         <div class="modal-head-acts">
           <button class="ghost" @click="keyRefOpen = true">{{ t('keyref.open') }}</button>
-          <button class="modal-x" @click="keyModalOpen = false">×</button>
+          <button class="modal-x" :title="t('common.close')" :aria-label="t('common.close')" @click="keyModalOpen = false">×</button>
         </div>
       </div>
       <div class="modal-body">

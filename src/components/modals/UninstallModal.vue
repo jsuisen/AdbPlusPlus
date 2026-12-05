@@ -11,7 +11,7 @@ const { uninstallModalOpen, uninstallKeep, appPkg } = State
 <template>
   <div v-if="uninstallModalOpen" class="modal-mask" @click.self="maskClose(() => uninstallModalOpen = false)">
     <div class="modal">
-      <div class="modal-head">{{ t('uninstall.title') }}<button class="modal-x" @click="uninstallModalOpen = false">×</button></div>
+      <div class="modal-head">{{ t('uninstall.title') }}<button class="modal-x" :title="t('common.close')" :aria-label="t('common.close')" @click="uninstallModalOpen = false">×</button></div>
       <div class="modal-body">
         <label>{{ t('modal.package') }}<input v-model="appPkg" placeholder="com.example.app" style="width:100%" /></label>
         <label class="chk"><input type="checkbox" v-model="uninstallKeep" /> {{ t('uninstall.keepData') }}</label>

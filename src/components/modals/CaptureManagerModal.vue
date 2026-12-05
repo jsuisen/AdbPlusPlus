@@ -11,7 +11,7 @@ const { captureOpen, capturing, captureList, cfg, selectedSerial } = State
 <template>
   <div v-if="captureOpen" class="modal-mask" @click.self="maskClose(() => captureOpen = false)">
     <div class="modal capture-modal">
-      <div class="modal-head">{{ t('capture.title', { s: selectedSerial }) }}<button class="modal-x" @click="captureOpen = false">×</button></div>
+      <div class="modal-head">{{ t('capture.title', { s: selectedSerial }) }}<button class="modal-x" :title="t('common.close')" :aria-label="t('common.close')" @click="captureOpen = false">×</button></div>
       <div class="modal-body capture-body">
         <div class="capture-actions">
           <button v-if="!capturing[selectedSerial]" class="primary" @click="startCapture">{{ t('action.captureToggle') }}</button>

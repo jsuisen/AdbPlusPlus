@@ -27,7 +27,7 @@ async function copyResult() {
     <div class="modal result-modal">
       <div class="modal-head">
         {{ t('result.title') }}
-        <button class="modal-x" @click="closeResult">×</button>
+        <button class="modal-x" :title="t('common.close')" :aria-label="t('common.close')" @click="closeResult">×</button>
       </div>
       <div class="modal-body">
         <div class="result-title" :class="resultOk ? 'result-ok' : 'result-fail'">

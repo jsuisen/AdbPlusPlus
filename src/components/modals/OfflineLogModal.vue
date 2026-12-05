@@ -14,7 +14,7 @@ const { offlineLogOpen, offlineLogBusy, offlineLogCapturing, offlineLogLastDownl
 <template>
   <div v-if="offlineLogOpen" class="modal-mask" @click.self="maskClose(() => { if (!offlineLogBusy) offlineLogOpen = false })">
     <div class="modal capture-modal offline-log-modal">
-      <div class="modal-head">{{ t('offlinelog.title', { s: selectedSerial }) }}<button class="modal-x" @click="offlineLogOpen = false">×</button></div>
+      <div class="modal-head">{{ t('offlinelog.title', { s: selectedSerial }) }}<button class="modal-x" :title="t('common.close')" :aria-label="t('common.close')" @click="offlineLogOpen = false">×</button></div>
       <div class="modal-body capture-body">
         <div class="capture-actions">
           <button v-if="!offlineLogCapturing[selectedSerial]" class="primary" @click="startOfflineLog">{{ t('offlinelog.start') }}</button>

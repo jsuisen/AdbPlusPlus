@@ -11,7 +11,7 @@ const { installModalOpen, installOpts } = State
 <template>
   <div v-if="installModalOpen" class="modal-mask" @click.self="maskClose(() => installModalOpen = false)">
     <div class="modal">
-      <div class="modal-head">{{ t('install.title') }}<button class="modal-x" @click="installModalOpen = false">×</button></div>
+      <div class="modal-head">{{ t('install.title') }}<button class="modal-x" :title="t('common.close')" :aria-label="t('common.close')" @click="installModalOpen = false">×</button></div>
       <div class="modal-body">
         <div class="chk-row">
           <label class="chk"><input type="checkbox" v-model="installOpts.d" /> {{ t('install.downgrade') }}</label>

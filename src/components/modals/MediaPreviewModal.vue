@@ -41,7 +41,7 @@ window.addEventListener('keydown', onPreviewKeydown)
 <template>
   <div v-if="mediaPreviewOpen" class="modal-mask" @click.self="maskClose(closeMediaPreview)">
     <div class="modal preview-modal">
-      <div class="modal-head">{{ t('preview.title', { s: selectedSerial }) }}<button class="modal-x" @click="closeMediaPreview">×</button></div>
+      <div class="modal-head">{{ t('preview.title', { s: selectedSerial }) }}<button class="modal-x" :title="t('common.close')" :aria-label="t('common.close')" @click="closeMediaPreview">×</button></div>
       <div class="modal-body preview-body">
         <div class="toolbar preview-toolbar">
           <label class="preview-interval">

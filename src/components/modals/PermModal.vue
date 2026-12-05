@@ -11,7 +11,7 @@ const { permModalOpen, permMode, permPkg, permName } = State
 <template>
   <div v-if="permModalOpen" class="modal-mask" @click.self="maskClose(closePermModal)">
     <div class="modal">
-      <div class="modal-head">{{ permMode === 'grant' ? t('perm.grant') : t('perm.revoke') }}<button class="modal-x" @click="closePermModal">×</button></div>
+      <div class="modal-head">{{ permMode === 'grant' ? t('perm.grant') : t('perm.revoke') }}<button class="modal-x" :title="t('common.close')" :aria-label="t('common.close')" @click="closePermModal">×</button></div>
       <div class="modal-body">
         <label>{{ t('modal.package') }}<input v-model="permPkg" placeholder="com.example.app" style="width:100%" /></label>
         <label>{{ t('perm.name') }}<input v-model="permName" placeholder="android.permission.CAMERA" style="width:100%" /></label>
