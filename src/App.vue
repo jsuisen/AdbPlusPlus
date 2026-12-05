@@ -438,7 +438,8 @@ const { openUpdateDialog } = useUpdate()
               <input v-model="textFilter" :placeholder="t('log.textFilterPlaceholder')" @keydown.enter="commitFilterHistory('text')" @change="commitFilterHistory('text')" />
               <button v-if="textFilter" class="kw-clear" type="button" @click="clearKeywordFilter" :title="t('log.clearTextFilter')">×</button>
             </span>
-            <button @click="openQuickFilter" :title="t('log.quickFilterHint')">{{ t('log.quickFilter') }}</button>
+            <button :disabled="!activeLogSerial" @click="openQuickFilter"
+                    :title="activeLogSerial ? t('log.quickFilterHint') : t('err.selectDeviceAndStart')">{{ t('log.quickFilter') }}</button>
             <span class="toolbar-gap"></span>
             <button @click="exportLogs">{{ t('common.export') }}</button>
             <button @click="browseLogDir" :title="t('log.browseHint')">{{ t('common.browse') }}</button>
@@ -453,7 +454,9 @@ const { openUpdateDialog } = useUpdate()
               <button :class="{ active: wrapLines }" @click="wrapLines = !wrapLines" :title="t('log.wrapHint')" :aria-label="t('log.wrap')"><span class="log-tool-ico" v-html="WrapIcon" /></button>
               <div class="log-side-sep"></div>
               <button @click="openFmt" :title="t('log.formatHint')" :aria-label="t('log.format')"><span class="log-tool-ico" v-html="FormatIcon" /></button>
-              <button @click="openColorWin" :title="t('log.colorsHint')" :aria-label="t('log.colors')"><span class="log-tool-ico" v-html="ColorsIcon" /></button>
+              <button :disabled="!activeLogSerial" @click="openColorWin"
+                      :title="activeLogSerial ? t('log.colorsHint') : t('err.selectDeviceAndStart')"
+                      :aria-label="t('log.colors')"><span class="log-tool-ico" v-html="ColorsIcon" /></button>
               <div class="log-side-sep"></div>
               <button @click="openFindWindow" :title="t('log.searchHint')" :aria-label="t('log.search')"><span class="log-tool-ico" v-html="SearchIcon" /></button>
             </div>
