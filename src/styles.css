@@ -553,10 +553,12 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 /* 设备信息面板 */
 .infoarea { flex: 1; overflow: auto; padding: 12px; }
 .info-toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
-.info-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
-.info-card { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+/* 设备信息为只读数据：用描述列表样式，避免带边框卡片被误认为可编辑输入框 */
+.info-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px 20px; margin-bottom: 12px; }
+.info-card { background: transparent; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; padding: 6px 2px; }
+.info-card .info-label { margin-bottom: 2px; }
 .info-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-.info-val { font-size: 14px; font-weight: 600; word-break: break-all; }
+.info-val { font-size: 14px; font-weight: 400; word-break: break-all; }
 .info-block { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
 .info-code { font-family: monospace; font-size: 12px; word-break: break-all; background: var(--surface-alt); padding: 4px 6px; border-radius: 4px; display: inline-block; }
 /* 多网卡 MAC：每个网卡一行 */
