@@ -637,6 +637,10 @@ onBeforeUnmount(() => { if (getpropTimer) clearInterval(getpropTimer) })
           <div v-if="getpropLoading" class="muted">{{ t('getprop.loading') }}</div>
           <div v-else class="info-block">
             <div class="info-label">{{ t('getprop.title', { n: getpropList.length, suffix: getpropFilter ? t('getprop.matched', { c: getpropListFiltered.length }) : '' }) }}</div>
+            <div class="prop-head">
+              <span class="prop-key">{{ t('getprop.colKey') }}</span>
+              <span class="prop-val">{{ t('getprop.colValue') }}</span>
+            </div>
             <div class="svc-list">
               <div v-for="p in getpropListFiltered" :key="p.key" class="prop-item">
                 <span class="prop-key">{{ p.key }}</span>

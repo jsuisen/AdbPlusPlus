@@ -191,6 +191,8 @@ export default {
   'getprop.filterPlaceholder': 'Filter key / value ({n} entries)',
   'getprop.title': 'System properties getprop ({n} entries{suffix})',
   'getprop.matched': ', {c} matched',
+  'getprop.colKey': 'KEY (property)',
+  'getprop.colValue': 'VALUE',
   'group.pkgops': 'Package operations',
   'group.app': 'App operations',
   'group.media': 'Media operations',

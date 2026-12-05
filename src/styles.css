@@ -597,6 +597,10 @@ button.danger:disabled:hover,
 /* 前台 Activity 标记：高亮真正处于 Resumed 状态的那个 */
 .fg-badge { flex: 0 0 auto; font-size: 11px; line-height: 1; color: var(--on-primary); background: #2f8a4f; padding: 2px 6px; border-radius: 4px; font-family: system-ui, sans-serif; }
 /* getprop 列表项：key 固定宽 + value 换行 */
+/* getprop 列表列头：与 .prop-item 同栅格，明确 key/value 两列语义 */
+.prop-head { display: flex; gap: 10px; align-items: baseline; font-size: 12px; color: var(--muted); padding: 0 6px 5px; border-bottom: 1px solid var(--border); margin-bottom: 4px; }
+.prop-head .prop-key { flex: 0 0 320px; }
+.prop-head .prop-val { flex: 1 1 auto; min-width: 0; }
 .prop-item { font-family: monospace; font-size: 12px; background: var(--surface-alt); padding: 3px 6px; border-radius: 4px; display: flex; gap: 10px; align-items: baseline; }
 .prop-item .prop-key { flex: 0 0 320px; color: var(--muted); word-break: break-all; }
 .prop-item .prop-val { flex: 1 1 auto; min-width: 0; word-break: break-all; }

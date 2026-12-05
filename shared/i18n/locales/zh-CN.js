@@ -192,6 +192,8 @@ export default {
   'getprop.filterPlaceholder': '过滤 key / value（共 {n} 条）',
   'getprop.title': '系统属性 getprop（共 {n} 条{suffix}）',
   'getprop.matched': '，匹配 {c} 条',
+  'getprop.colKey': 'KEY（属性名）',
+  'getprop.colValue': 'VALUE（属性值）',
   'group.pkgops': '包名操作',
   'group.app': '应用操作',
   'group.media': '媒体操作',
