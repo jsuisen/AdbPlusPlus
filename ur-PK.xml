@@ -717,4 +717,32 @@
   <string name="busy.bugreport">bugreport تیار کیا جا رہا ہے…</string>
   <string name="busy.export">برآمد کیا جا رہا ہے…</string>
   <string name="busy.save">محفوظ کیا جا رہا ہے…</string>
+  <!-- 補充：新增功能條目 -->
+  <string name="info.bugreport">bugreport برآمد کریں</string>
+  <string name="info.bugreportHint">مکمل سسٹم تشخیصی رپورٹ برآمد کریں؛ اس میں وقت لگ سکتا ہے اور فائل بڑی ہو سکتی ہے</string>
+  <string name="info.notSupported">آلہ پر معاونت نہیں</string>
+  <string name="getprop.colKey">KEY (خصوصیت)</string>
+  <string name="getprop.colValue">VALUE</string>
+  <string name="action.mediaPreview">پیش منظر</string>
+  <string name="result.openDir">موجودہ فولڈر کھولیں</string>
+  <string name="preview.title">میڈیا پیش منظر ({s})</string>
+  <string name="preview.live">براہِ راست پیش منظر</string>
+  <string name="preview.interval">تازہ کاری وقفہ</string>
+  <string name="preview.unit">ملی سیکنڈ</string>
+  <string name="preview.refresh">ابھی تازہ کریں</string>
+  <string name="preview.export">اسکرین شاٹ برآمد کریں (راستہ منتخب کریں)</string>
+  <string name="preview.copy">تصویر کو کلپ بورڈ میں کاپی کریں</string>
+  <string name="preview.empty">کوئی اسکرین شاٹ نہیں</string>
+  <string name="preview.loading">پروسیسنگ…</string>
+  <string name="preview.hint">پیش منظر تصاویر صرف میموری میں دکھائی جاتی ہیں اور خودکار محفوظ نہیں ہوتیں؛ ڈسک پر برآمد کرنے کے لیے دائیں کلک کریں</string>
+  <string name="toast.previewFailed">پیش منظر تصویر لینے میں ناکامی: </string>
+  <string name="toast.previewSaved">پیش منظر تصویر محفوظ: </string>
+  <string name="toast.previewExportFailed">پیش منظر برآمد میں ناکامی: </string>
+  <string name="toast.previewCopied">پیش منظر تصویر کلپ بورڈ میں کاپی ہو گئی</string>
+  <string name="toast.previewCopyFailed">پیش منظر تصویر کاپی میں ناکامی: </string>
+  <string name="sidebar.modalLegend">ڈائیلاگ</string>
+  <string name="sidebar.dangerLegend">خطرناک</string>
+  <string name="sidebar.legendHint">بٹنوں کے دائیں نشان: ڈائیلاگ = پہلے پیرامیٹر بھریں، ! = خطرناک عمل</string>
+  <string name="info.noDeviceHint">کوئی آلہ منتخب نہیں۔ معلومات دیکھنے کے لیے آلہ جوڑیں</string>
+  <string name="monkey.warning">پریشر ٹیسٹ آلے پر مسلسل بے ترتیب واقعات بھیجتا ہے، جس سے ایپ خراب یا ڈیٹا ضائع ہو سکتا ہے۔ صرف ٹیسٹ آلے پر چلائیں۔</string>
 </resources>

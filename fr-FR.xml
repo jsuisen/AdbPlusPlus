@@ -717,4 +717,32 @@ Fichier : </string>
   <string name="busy.bugreport">Génération du bugreport en cours…</string>
   <string name="busy.export">Exportation en cours…</string>
   <string name="busy.save">Enregistrement en cours…</string>
+  <!-- 補充：新增功能條目 -->
+  <string name="info.bugreport">Exporter le bugreport</string>
+  <string name="info.bugreportHint">Exporter un rapport système complet ; peut prendre du temps et produire un fichier volumineux</string>
+  <string name="info.notSupported">Non pris en charge sur l’appareil</string>
+  <string name="getprop.colKey">KEY (propriété)</string>
+  <string name="getprop.colValue">VALUE</string>
+  <string name="action.mediaPreview">Aperçu</string>
+  <string name="result.openDir">Ouvrir le dossier contenant</string>
+  <string name="preview.title">Aperçu média ({s})</string>
+  <string name="preview.live">Aperçu en direct</string>
+  <string name="preview.interval">Intervalle d’actualisation</string>
+  <string name="preview.unit">ms</string>
+  <string name="preview.refresh">Actualiser maintenant</string>
+  <string name="preview.export">Exporter la capture (choisir le chemin)</string>
+  <string name="preview.copy">Copier l’image dans le presse-papiers</string>
+  <string name="preview.empty">Aucune capture</string>
+  <string name="preview.loading">Traitement…</string>
+  <string name="preview.hint">Les captures d’aperçu restent en mémoire et ne sont jamais enregistrées automatiquement ; clic droit pour exporter sur le disque</string>
+  <string name="toast.previewFailed">Échec de la capture d’aperçu : </string>
+  <string name="toast.previewSaved">Aperçu enregistré dans : </string>
+  <string name="toast.previewExportFailed">Échec de l’export de l’aperçu : </string>
+  <string name="toast.previewCopied">Image d’aperçu copiée dans le presse-papiers</string>
+  <string name="toast.previewCopyFailed">Échec de la copie de l’image d’aperçu : </string>
+  <string name="sidebar.modalLegend">Fenêtre</string>
+  <string name="sidebar.dangerLegend">Danger</string>
+  <string name="sidebar.legendHint">Badges à droite des boutons : fenêtre = paramètres requis, ! = opération dangereuse</string>
+  <string name="info.noDeviceHint">Aucun appareil sélectionné. Connectez un appareil pour afficher ses informations</string>
+  <string name="monkey.warning">Le test de stress envoie des événements aléatoires en continu à l’appareil et peut provoquer des erreurs d’application ou une perte de données. À exécuter uniquement sur un appareil de test.</string>
 </resources>

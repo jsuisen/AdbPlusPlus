@@ -714,4 +714,32 @@
   <string name="busy.bugreport">bugreport を生成中…</string>
   <string name="busy.export">エクスポート中…</string>
   <string name="busy.save">保存中…</string>
+  <!-- 補充：新增功能條目 -->
+  <string name="info.bugreport">bugreport をエクスポート</string>
+  <string name="info.bugreportHint">完全なシステム診断レポートをエクスポートします。時間がかかり、ファイルが大きくなる場合があります</string>
+  <string name="info.notSupported">デバイスで非対応</string>
+  <string name="getprop.colKey">KEY（プロパティ名）</string>
+  <string name="getprop.colValue">VALUE（値）</string>
+  <string name="action.mediaPreview">プレビュー</string>
+  <string name="result.openDir">所在フォルダーを開く</string>
+  <string name="preview.title">メディア プレビュー（{s}）</string>
+  <string name="preview.live">ライブ プレビュー</string>
+  <string name="preview.interval">更新間隔</string>
+  <string name="preview.unit">ミリ秒</string>
+  <string name="preview.refresh">今すぐ更新</string>
+  <string name="preview.export">スクリーンショットをエクスポート（保存先選択）</string>
+  <string name="preview.copy">画像をクリップボードにコピー</string>
+  <string name="preview.empty">スクリーンショットがありません</string>
+  <string name="preview.loading">処理中…</string>
+  <string name="preview.hint">プレビュー画像はメモリ上にのみ表示され、自動保存されません。右クリックでディスクにエクスポートできます</string>
+  <string name="toast.previewFailed">プレビュー取得に失敗：</string>
+  <string name="toast.previewSaved">プレビュー画像を保存しました：</string>
+  <string name="toast.previewExportFailed">プレビュー画像のエクスポートに失敗：</string>
+  <string name="toast.previewCopied">プレビュー画像をクリップボードにコピーしました</string>
+  <string name="toast.previewCopyFailed">プレビュー画像のコピーに失敗：</string>
+  <string name="sidebar.modalLegend">ダイアログ</string>
+  <string name="sidebar.dangerLegend">危険</string>
+  <string name="sidebar.legendHint">ボタン右側のバッジ：ダイアログ=要先にパラメータ入力、！=危険な操作</string>
+  <string name="info.noDeviceHint">デバイスが選択されていません。接続するとデバイス情報を表示します</string>
+  <string name="monkey.warning">压力テストはデバイスにランダムイベントを連続送信するため、アプリの異常やデータ丢失の恐れがあります。テスト用デバイスでのみ実行してください。</string>
 </resources>

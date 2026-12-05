@@ -717,4 +717,32 @@
   <string name="busy.bugreport">正在產生 bugreport…</string>
   <string name="busy.export">正在匯出…</string>
   <string name="busy.save">正在儲存…</string>
+  <!-- 補充：新增功能條目 -->
+  <string name="info.bugreport">匯出 bugreport</string>
+  <string name="info.bugreportHint">匯出完整系統診斷報告，耗時較長且檔案較大</string>
+  <string name="info.notSupported">裝置不支援</string>
+  <string name="getprop.colKey">KEY（屬性名）</string>
+  <string name="getprop.colValue">VALUE（屬性值）</string>
+  <string name="action.mediaPreview">預覽</string>
+  <string name="result.openDir">開啟所在目錄</string>
+  <string name="preview.title">媒體預覽（{s}）</string>
+  <string name="preview.live">即時預覽</string>
+  <string name="preview.interval">重新整理時間</string>
+  <string name="preview.unit">毫秒</string>
+  <string name="preview.refresh">立即重新整理</string>
+  <string name="preview.export">截圖匯出（選擇路徑）</string>
+  <string name="preview.copy">複製圖片到剪貼簿</string>
+  <string name="preview.empty">尚無截圖</string>
+  <string name="preview.loading">處理中…</string>
+  <string name="preview.hint">預覽截圖僅在記憶體中顯示，不會自動儲存；右鍵可匯出到磁碟</string>
+  <string name="toast.previewFailed">預覽截圖失敗：</string>
+  <string name="toast.previewSaved">預覽截圖已儲存至：</string>
+  <string name="toast.previewExportFailed">預覽截圖匯出失敗：</string>
+  <string name="toast.previewCopied">預覽圖片已複製到剪貼簿</string>
+  <string name="toast.previewCopyFailed">預覽圖片複製失敗：</string>
+  <string name="sidebar.modalLegend">彈窗</string>
+  <string name="sidebar.dangerLegend">高風險</string>
+  <string name="sidebar.legendHint">按鈕右側標記：彈窗=需先填參數，驚嘆號=高風險操作</string>
+  <string name="info.noDeviceHint">未選擇裝置，連接裝置後顯示裝置資訊</string>
+  <string name="monkey.warning">壓力測試會向裝置連續傳送隨機事件，可能導致應用程式異常或資料遺失，請確認僅在測試裝置上執行。</string>
 </resources>

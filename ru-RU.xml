@@ -717,4 +717,32 @@
   <string name="busy.bugreport">Создание bugreport…</string>
   <string name="busy.export">Экспорт…</string>
   <string name="busy.save">Сохранение…</string>
+  <!-- 補充：新增功能條目 -->
+  <string name="info.bugreport">Экспорт bugreport</string>
+  <string name="info.bugreportHint">Экспорт полного диагностического отчета; может занять время и создать большой файл</string>
+  <string name="info.notSupported">Не поддерживается устройством</string>
+  <string name="getprop.colKey">KEY (свойство)</string>
+  <string name="getprop.colValue">VALUE</string>
+  <string name="action.mediaPreview">Предпросмотр</string>
+  <string name="result.openDir">Открыть containing folder</string>
+  <string name="preview.title">Медиапредпросмотр ({s})</string>
+  <string name="preview.live">Предпросмотр в реальном времени</string>
+  <string name="preview.interval">Интервал обновления</string>
+  <string name="preview.unit">мс</string>
+  <string name="preview.refresh">Обновить сейчас</string>
+  <string name="preview.export">Экспорт снимка (выбрать путь)</string>
+  <string name="preview.copy">Скопировать изображение в буфер обмена</string>
+  <string name="preview.empty">Нет снимков</string>
+  <string name="preview.loading">Обработка…</string>
+  <string name="preview.hint">Кадры предпросмотра хранятся только в памяти и не сохраняются автоматически; правый клик — экспорт на диск</string>
+  <string name="toast.previewFailed">Не удалось получить кадр предпросмотра: </string>
+  <string name="toast.previewSaved">Предпросмотр сохранен в: </string>
+  <string name="toast.previewExportFailed">Не удалось экспортировать предпросмотр: </string>
+  <string name="toast.previewCopied">Изображение скопировано в буфер обмена</string>
+  <string name="toast.previewCopyFailed">Не удалось скопировать изображение: </string>
+  <string name="sidebar.modalLegend">Диалог</string>
+  <string name="sidebar.dangerLegend">Опасно</string>
+  <string name="sidebar.legendHint">Значки справа от кнопок: диалог = нужны параметры, ! = опасная операция</string>
+  <string name="info.noDeviceHint">Устройство не выбрано. Подключите устройство, чтобы увидеть информацию</string>
+  <string name="monkey.warning">Стресс-тест непрерывно отправляет случайные события на устройство и может вызвать сбой приложений или потерю данных. Запускайте только на тестовом устройстве.</string>
 </resources>

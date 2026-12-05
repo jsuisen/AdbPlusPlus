@@ -717,4 +717,32 @@ Archivo: </string>
   <string name="busy.bugreport">Generando bugreport…</string>
   <string name="busy.export">Exportando…</string>
   <string name="busy.save">Guardando…</string>
+  <!-- 補充：新增功能條目 -->
+  <string name="info.bugreport">Exportar bugreport</string>
+  <string name="info.bugreportHint">Exportar un informe de diagnóstico completo; puede tardar y generar un archivo grande</string>
+  <string name="info.notSupported">No compatible con el dispositivo</string>
+  <string name="getprop.colKey">KEY (propiedad)</string>
+  <string name="getprop.colValue">VALUE</string>
+  <string name="action.mediaPreview">Vista previa</string>
+  <string name="result.openDir">Abrir carpeta contenedora</string>
+  <string name="preview.title">Vista previa multimedia ({s})</string>
+  <string name="preview.live">Vista previa en directo</string>
+  <string name="preview.interval">Intervalo de actualización</string>
+  <string name="preview.unit">ms</string>
+  <string name="preview.refresh">Actualizar ahora</string>
+  <string name="preview.export">Exportar captura (elegir ruta)</string>
+  <string name="preview.copy">Copiar imagen al portapapeles</string>
+  <string name="preview.empty">Sin capturas</string>
+  <string name="preview.loading">Procesando…</string>
+  <string name="preview.hint">Las capturas de vista previa solo se muestran en memoria y nunca se guardan automáticamente; clic derecho para exportar al disco</string>
+  <string name="toast.previewFailed">Error al capturar la vista previa: </string>
+  <string name="toast.previewSaved">Vista previa guardada en: </string>
+  <string name="toast.previewExportFailed">Error al exportar la vista previa: </string>
+  <string name="toast.previewCopied">Imagen de vista previa copiada al portapapeles</string>
+  <string name="toast.previewCopyFailed">Error al copiar la imagen de vista previa: </string>
+  <string name="sidebar.modalLegend">Diálogo</string>
+  <string name="sidebar.dangerLegend">Peligro</string>
+  <string name="sidebar.legendHint">Insignias a la derecha de los botones: diálogo = requiere parámetros, ! = operación peligrosa</string>
+  <string name="info.noDeviceHint">No hay dispositivo seleccionado. Conecta un dispositivo para ver su información</string>
+  <string name="monkey.warning">La prueba de estrés envía eventos aleatorios al dispositivo de forma continua y puede causar errores en las aplicaciones o pérdida de datos. Ejecútala solo en un dispositivo de prueba.</string>
 </resources>

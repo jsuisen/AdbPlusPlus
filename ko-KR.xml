@@ -717,4 +717,32 @@
   <string name="busy.bugreport">bugreport 생성 중…</string>
   <string name="busy.export">내보내는 중…</string>
   <string name="busy.save">저장 중…</string>
+  <!-- 補充：新增功能條目 -->
+  <string name="info.bugreport">bugreport 내보내기</string>
+  <string name="info.bugreportHint">전체 시스템 진단 보고서를 내보냅니다. 시간이 오래 걸리고 파일이 클 수 있습니다</string>
+  <string name="info.notSupported">기기에서 지원되지 않음</string>
+  <string name="getprop.colKey">KEY (속성 이름)</string>
+  <string name="getprop.colValue">VALUE</string>
+  <string name="action.mediaPreview">미리보기</string>
+  <string name="result.openDir">포함된 폴더 열기</string>
+  <string name="preview.title">미디어 미리보기 ({s})</string>
+  <string name="preview.live">실시간 미리보기</string>
+  <string name="preview.interval">새로고침 간격</string>
+  <string name="preview.unit">밀리초</string>
+  <string name="preview.refresh">지금 새로고침</string>
+  <string name="preview.export">스크린샷 내보내기 (경로 선택)</string>
+  <string name="preview.copy">이미지를 클립보드에 복사</string>
+  <string name="preview.empty">스크린샷 없음</string>
+  <string name="preview.loading">처리 중…</string>
+  <string name="preview.hint">미리보기 이미지는 메모리에만 표시되며 자동 저장되지 않습니다. 마우스 오른쪽 클릭으로 디스크에 내보낼 수 있습니다</string>
+  <string name="toast.previewFailed">미리보기 캡처 실패: </string>
+  <string name="toast.previewSaved">미리보기 이미지 저장 위치: </string>
+  <string name="toast.previewExportFailed">미리보기 내보내기 실패: </string>
+  <string name="toast.previewCopied">미리보기 이미지를 클립보드에 복사했습니다</string>
+  <string name="toast.previewCopyFailed">미리보기 이미지 복사 실패: </string>
+  <string name="sidebar.modalLegend">대화상자</string>
+  <string name="sidebar.dangerLegend">위험</string>
+  <string name="sidebar.legendHint">버튼 오른쪽 배지: 대화상자=매개변수 먼저 입력, !=위험한 작업</string>
+  <string name="info.noDeviceHint">기기가 선택되지 않았습니다. 기기를 연결하면 정보를 표시합니다</string>
+  <string name="monkey.warning">압력 테스트는 기기에 무작위 이벤트를 연속으로 전송하여 앱 오류나 데이터 손실을 유발할 수 있습니다. 테스트 기기에서만 실행하세요.</string>
 </resources>
