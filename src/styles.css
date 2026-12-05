@@ -235,6 +235,13 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .sbtn.primary .sbtn-ico, .sbtn.danger .sbtn-ico { color: currentColor; }
 /* 红底只留给录屏/连拍的「停止」态；高危四项（卸载/撤销权限/重启/kill-server）走默认底色 + 红色叹号 */
 .sbtn.danger { color: var(--on-primary); background: var(--danger); border-color: var(--danger); }
+/* 禁用态统一灰化：primary/danger 按钮在无设备时不得保留高亮底色 */
+.sbtn.primary:disabled, .sbtn.danger:disabled {
+  color: var(--muted);
+  background: var(--surface-alt);
+  border-color: var(--border);
+}
+.sbtn.primary:disabled .sbtn-ico, .sbtn.danger:disabled .sbtn-ico { color: var(--muted); }
 
 /* 功能区 */
 .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
