@@ -460,6 +460,9 @@ button.danger:disabled:hover,
 .apktbl th { background: var(--surface-alt); }
 .apktbl th:nth-child(1) { width: 40%; }
 .apktbl th:nth-child(3) { width: 60px; }
+/* 「包名」「设备路径」单元格点击复制到剪贴板：悬停提示可点击 */
+.apktbl td.apk-copy-cell { cursor: pointer; }
+.apktbl td.apk-copy-cell:hover { background: var(--surface-alt); }
 
 /* 弹窗 */
 .modal-mask { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; z-index: 50; }

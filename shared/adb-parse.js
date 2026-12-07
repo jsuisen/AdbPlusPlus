@@ -39,11 +39,19 @@ function componentFromLine(ln) {
 // 前台项从明确的前台标记行取；列表只收结构化 ActivityRecord 行，避免路径/UID 误匹配。
 export function parseActivities(raw) {
   const txt = decodeUnicodeEscapes(raw)
-  if (typeof txt !== 'string') return { resumed: '', list: [] }
+  if (typeof txt !== 'string') return { resumed: '', topResumedActivity: '', list: [] }
   const lines = txt.split(/\r?\n/)
-  const resumedMarker = /topResumedActivity|ResumedActivity|mResumedActivity|mFocusedActivity|mFocusedApp|mCurrentFocus/
-
+  // 前台项按可信度分层：topResumedActivity 是 Android 12+ 明确的「当前恢复」Activity，
+  // 优先于 mCurrentFocus / 覆盖层窗口（锁屏、SystemUI 弹层）和旧版 ResumedActivity。
+  // 单独暴露 topResumedActivity 供「锁定顶层包」使用；resumed 保持旧行为兼容其它调用方。
   let resumed = ''
+  let topResumedActivity = ''
+  for (const ln of lines) {
+    if (!/topResumedActivity/.test(ln)) continue
+    const c = componentFromLine(ln)
+    if (c) { topResumedActivity = c; break }
+  }
+  const resumedMarker = /ResumedActivity|mResumedActivity|mFocusedActivity|mFocusedApp|mCurrentFocus/
   for (const ln of lines) {
     if (!resumedMarker.test(ln)) continue
     const c = componentFromLine(ln)
@@ -58,12 +66,13 @@ export function parseActivities(raw) {
     if (c) set.add(c)
   }
   const list = [...set]
+  const best = topResumedActivity || resumed
   list.sort((a, b) => {
-    if (a === resumed) return -1
-    if (b === resumed) return 1
+    if (a === best) return -1
+    if (b === best) return 1
     return a.localeCompare(b)
   })
-  return { resumed, list }
+  return { resumed, topResumedActivity, list }
 }
 
 // dumpsys window 的 mCurrentFocus 行提取前台组件：Window{... pkg/.Comp ...}。

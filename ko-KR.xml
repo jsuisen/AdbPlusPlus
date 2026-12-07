@@ -318,6 +318,8 @@
   <string name="log.exportTitle">로그 내보내기</string>
   <string name="log.exporting">로그 내보내는 중…</string>
   <string name="log.filterByPkg">패키지명으로 필터</string>
+  <string name="log.lockTopPkg">상위 패키지 고정</string>
+  <string name="log.lockTopPkgHint">선택하면 패키지/프로세스 드롭다운이 포그라운드 앱을 따라갑니다. 2초마다 확인합니다</string>
   <string name="log.follow">맨 아래로 스크롤 / 최신 로그 따라가기</string>
   <string name="log.followHint">파란색=따라가는 중: 새 로그가 항상 맨 아래로 스크롤됨; 다시 누르면 해제; 로그 창에서 클릭하거나 위로 스크롤해도 해제됨</string>
   <string name="log.format">로그 표시 형식</string>

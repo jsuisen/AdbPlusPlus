@@ -318,6 +318,8 @@
   <string name="log.exportTitle">Экспорт лога</string>
   <string name="log.exporting">Экспорт логов…</string>
   <string name="log.filterByPkg">Фильтр по имени пакета</string>
+  <string name="log.lockTopPkg">Закрепить верхний пакет</string>
+  <string name="log.lockTopPkgHint">При включении список пакет/процесс следует за активным приложением; проверка каждые 2 секунды</string>
   <string name="log.follow">Прокрутить вниз / следовать за новыми</string>
   <string name="log.followHint">Синий цвет — слежение: новые логи всегда прокручиваются вниз; повторный щелчок выключает; щелчок или прокрутка вверх в окне логов также отключает слежение</string>
   <string name="log.format">Формат лога</string>

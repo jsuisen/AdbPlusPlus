@@ -1,7 +1,7 @@
 // 由 split_app2.cjs 自动拆分生成（logcat）
 import { ref, reactive, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { t } from '@/i18n'
-import {MAX_BUFFER, _noteSaveTimers, activeLogSerial, api, appLogEnabled, appPkg, autoLog, autoLogBufMap, autoLogMeta, autoscroll, beginBlockingBusy, cfg, ctxMenu, deviceLabel, displayLogs, editingNoteId, endBlockingBusy, ensureLogFilter, escapeRegExp, findBox, findCur, findDraft, findEl, findFocused, findHistory, findHitsByLine, findIndex, findMatches, findOpen, findPos, findSize, findSnap, findTargetInput, fmtDraft, fmtModalOpen, logEl, logErrMap, logFmt, logFont, logsMap, mergedView, wrapLines, nextLogId, nextNoteId, notesMap, pidPkgMap, procsMap, procsLoading, procFilterByPkg, qfOpen, qfTags, regexFilter, runningMap, scrollPosMap, selectedProc, tagFilter, textFilter, ymd, ymdhms, showResult} from './state'
+import {MAX_BUFFER, TOP_PKG_POLL_MS, _noteSaveTimers, activeLogSerial, api, appLogEnabled, appPkg, autoLog, autoLogBufMap, autoLogMeta, autoscroll, beginBlockingBusy, cfg, ctxMenu, deviceLabel, displayLogs, editingNoteId, endBlockingBusy, ensureLogFilter, escapeRegExp, findBox, findCur, findDraft, findEl, findFocused, findHistory, findHitsByLine, findIndex, findMatches, findOpen, findPos, findSize, findSnap, findTargetInput, fmtDraft, fmtModalOpen, lockTopPkg, logEl, logErrMap, logFmt, logFont, logsMap, mergedView, wrapLines, manualProcMap, nextLogId, nextNoteId, notesMap, pidPkgMap, procsMap, procsLoading, procFilterByPkg, qfOpen, qfTags, regexFilter, runningMap, scrollPosMap, selectedProc, tagFilter, textFilter, topPkgMap, ymd, ymdhms, showResult} from './state'
 import { escapeRegexTag, getCaretRect, sanitizeSerial, sortPkgs, unescapeRegexTag } from './shared'
 import { toast } from './useUi'
 import { saveCfg } from './useConfig'
@@ -234,6 +234,99 @@ function pidMapFor(serial) {
 
 function loadProcToPkg() {
   if (selectedProc.value) { appPkg.value = selectedProc.value; saveCfg() }
+}
+
+// ---------- 锁定顶层包：前台 App 包名 → 日志过滤条件（AS「Show only selected application」） ----------
+// 顶层包来自 adb:activities 的 resumed（pkg/.Activity）。按 AS Logcat 的语义，过滤是视图层谓词：
+// 勾选后顶层包直接进入 selectedProc（= _logFilter.pkg），下拉框与日志窗口用同一来源，保证一致；
+// 底层采集不停；选中项按 PID 严格过滤，仅当整个进程快照为空（首次拉取/失败）时降级保行避免空屏。
+// 用独立轮询而非只靠 proc:changed：切到已在后台运行过的 App 时进程列表不变，proc:changed 不会触发。
+let topPkgTimer = null
+let topPkgInFlight = new Set()
+// applyTopPkg 切模式 / 取消锁定还原模式时，抑制 byPkg watcher 的递归处理
+let suppressByPkgWatch = false
+
+// 把顶层包名落到日志过滤条件：优先同包名的具体进程，否则退化到同基础包名项（byPkg 模式可脱离快照）。
+// 无论哪种模式，selectedProc 就是下拉框当前显示值；找不到任何进程项时仍按包名过滤（byPkg 语义），
+// 而不是写空串让窗口退回「显示全部」——下拉与窗口必须一致。
+function applyTopPkg(serial, pkg) {
+  if (!pkg || !lockTopPkg.value || serial !== activeLogSerial.value) return
+  const base = pkg.split(':')[0]
+  const list = procsMap[serial] || []
+  const hit = list.find((p) => p.pkg === base || p.pkg === pkg) || list.find((p) => p.pkg.split(':')[0] === base)
+  const byPkg = procFilterByPkg.value
+  // 具体进程模式未拉到进程时，退化为按基础包名过滤：下拉项可能不在此刻的 procOptions 中，
+  // 但过滤目标仍是前台包（AS 同样按包名而非 pid 锁定应用），窗口不会出现其它包的日志。
+  if (!byPkg && !hit) {
+    // 抑制 byPkg watcher 的递归重选：这里已经把目标写好了，再走一遍 watcher 只会重复打 adb。
+    suppressByPkgWatch = true
+    try {
+      procFilterByPkg.value = true
+      selectedProc.value = base
+    } finally { suppressByPkgWatch = false }
+  } else {
+    selectedProc.value = byPkg ? base : hit.pkg
+  }
+}
+
+// 拉取一次前台 Activity，返回顶层包名（resumed 形如 pkg/.Activity）。失败返回空串，不打断轮询。
+async function pollTopPkg(serial) {
+  if (!serial) return ''
+  try {
+    const r = await api.invoke('adb:activities', { serial })
+    // 优先 topResumedActivity：dumpsys 里可能同时存在旧的 ResumedActivity / 覆盖层 mCurrentFocus，
+    // 只认共享解析给出的最可信前台项，避免误选 launcher/SystemUI 覆盖层。
+    const resumed = r && r.topResumedActivity ? String(r.topResumedActivity) : (r && r.resumed ? String(r.resumed) : '')
+    // 去 :suffix（如 com.example.app:remote）只保留基础包名，匹配 byPkg 语义。
+    const pkg = resumed.split('/')[0].split(':')[0]
+    return pkg.includes('.') ? pkg : ''
+  } catch { return '' }
+}
+
+async function refreshTopPkg(refreshProcsFirst = false) {
+  const serial = activeLogSerial.value
+  if (!serial || !lockTopPkg.value) return
+  if (topPkgInFlight.has(serial)) return
+  topPkgInFlight.add(serial)
+  try {
+    // 勾选 / 切设备 / 无已知顶层包时主动刷新进程快照；常规 2s 轮询不再重复打 adb:ps。
+    // 快照拉取失败时 procsMap 保持为空，matchLogLine 只在这种整体缺失场景降级保行；
+    // 快照非空后查不到映射的行（system_server 等）一律丢弃，保证选中进程只看到自己的日志。
+    if (refreshProcsFirst) await refreshProcs(serial)
+    const pkg = await pollTopPkg(serial)
+    if (!lockTopPkg.value || serial !== activeLogSerial.value) return
+    const changed = pkg !== (topPkgMap[serial] || '')
+    topPkgMap[serial] = pkg
+    // 顶层包变化时刷新进程快照，以拿到新前台 App 的 pid；proc:changed 事件由 procsMap watcher 接手。
+    if (changed && pkg && !refreshProcsFirst) await refreshProcs(serial)
+    if (!lockTopPkg.value || serial !== activeLogSerial.value) return
+    if (pkg) applyTopPkg(serial, pkg)
+    else selectedProc.value = ''   // 前台无有效包名（如桌面 / 解析失败）：回到「全部」，采集流不受影响
+  } finally {
+    topPkgInFlight.delete(serial)
+  }
+}
+
+function startTopPkgPolling() {
+  stopTopPkgPolling()
+  refreshTopPkg(true)   // 勾选时立即拉一次（含进程快照），不必等第一个 2s 周期
+  topPkgTimer = setInterval(() => {
+    // 仅勾选期间轮询；无设备时跳过，避免空转打 adb
+    if (activeLogSerial.value && lockTopPkg.value) refreshTopPkg()
+  }, TOP_PKG_POLL_MS)
+}
+
+function stopTopPkgPolling() {
+  if (topPkgTimer) { clearInterval(topPkgTimer); topPkgTimer = null }
+}
+
+// 切设备 / 按包名过滤模式变化时重算下拉，避免停在上一台设备或旧模式的值上
+function onTopPkgContextChange() {
+  if (!lockTopPkg.value) return
+  const serial = activeLogSerial.value
+  const pkg = serial && topPkgMap[serial]
+  if (pkg) applyTopPkg(serial, pkg)
+  else refreshTopPkg(true)
 }
 
 // 同一 serial 的并发刷新去重：切设备、proc:changed、启动补拉、手动 ↻ 可能同时触发，
@@ -978,7 +1071,38 @@ watch(() => [findDraft.target, findDraft.mode, findDraft.matchCase, findDraft.wh
   findBox.value = ''
 })
 // 切换「按包名过滤」模式时清空已选进程名/包名：两种模式可选值集合不同，旧选中值在新模式下无效，避免停在空选项
-watch(procFilterByPkg, () => { selectedProc.value = '' })
+// 锁定顶层包时不清空，而是按当前顶层包在新模式下重选（下拉与过滤条件同源）。
+// 取消锁定时需要连 byPkg 一起还原，这里用 suppress 标记避免还原过程被当成用户切换而清空。
+watch(procFilterByPkg, () => {
+  if (suppressByPkgWatch) return
+  if (lockTopPkg.value) onTopPkgContextChange()
+  else selectedProc.value = ''
+})
+// 勾选立即拉一次并起 2s 轮询；先记住手动过滤值，锁定期间 selectedProc 由顶层包占用（下拉与窗口同源）。
+// 取消勾选立即停轮询，恢复锁定前的手动过滤值；采集流全程不受影响。
+watch(lockTopPkg, (on) => {
+  const serial = activeLogSerial.value
+  if (!serial) return
+  if (on) {
+    manualProcMap[serial] = { pkg: selectedProc.value, byPkg: procFilterByPkg.value }
+    selectedProc.value = ''   // 下拉回到「全部」，与窗口临时显示的「全部」一致，等前台包解析到再同步切换
+    startTopPkgPolling()
+  } else {
+    stopTopPkgPolling()
+    const prev = manualProcMap[serial] || { pkg: '', byPkg: false }
+    suppressByPkgWatch = true
+    try {
+      procFilterByPkg.value = prev.byPkg
+      selectedProc.value = prev.pkg
+    } finally { suppressByPkgWatch = false }
+    delete manualProcMap[serial]
+  }
+})
+// 切设备时刷新进程快照并重新锁定（含该设备此前已在前台的顶层包）；proc:changed 由下方 procsMap watcher 接手，
+// 不在这里再打 adb，避免 refreshProcs → procsMap 变化 → watcher → refreshProcs 的循环。
+watch(activeLogSerial, () => { if (lockTopPkg.value) refreshTopPkg(true) })
+watch(() => procsMap[activeLogSerial.value], () => { if (lockTopPkg.value) onTopPkgContextChange() })
+onBeforeUnmount(() => { stopTopPkgPolling() })   // 关窗时停掉顶层包轮询，避免残留定时器
 // 换行开关改变行高/滚动高度，浏览器会补发 scroll；底部跟随开启时必须忽略这次 scroll 并重新贴底
 watch(wrapLines, () => {
   if (!autoscroll.value || !logEl.value) return
@@ -994,6 +1118,6 @@ watch(wrapLines, () => {
   })
 })
 
-  return { anyAutoLogActive, applyAutoLog, browseAppLogDir, browseLogDir, cancelFmt, clearKeywordFilter, clearLogs, clearTagFilter, closeCtxMenu, closeFindWindow, closeQuickFilter, collectTagStats, commitNote, commitNoteById, commitQuickFilter, confirmFmt, copySelection, countFind, deviceLabel, editNote, enableAutoscroll, ensureAutoLogPath, ensureLogFilter, escapeRegExp, escapeRegexTag, exportLogs, findLineEl, findSegsFor, flushAutoLog, fmtLineOf, focusFindInput, formatLogLine, insertNote, insertTailNote, invertQf, loadProcToPkg, noteFileAppend, onAppLogChange, onAutoLogChange, onData, onDataAutoLog, onFindWinFocusChange, onFindWinMouseDown, onGlobalKey, onLogContextMenu, onLogKey, onLogMouseDown, onLogScrollSave, onNoteInput, onNoteKey, onWheel, onLogWheel, openFindFromCtx, openFindWindow, openFmt, openQuickFilter, pidMapFor, pushFindHistory, refreshFindScope, refreshProcs, removeNote, resetFindPosOnce, resetQf, sanitizeSerial, scrollToBottom, scrollToTop, selectAllLogs, sortPkgs, startAutoLogFlush, startFindDrag, startFindResize, startLogcat, stepFind, stopAutoLogFlush, stopLogcat, syncCheckFromRegex, toggleAllQf, toggleLatest, toggleLogcat, unescapeRegexTag }
+  return { anyAutoLogActive, applyAutoLog, browseAppLogDir, browseLogDir, cancelFmt, clearKeywordFilter, clearLogs, clearTagFilter, closeCtxMenu, closeFindWindow, closeQuickFilter, collectTagStats, commitNote, commitNoteById, commitQuickFilter, confirmFmt, copySelection, countFind, deviceLabel, editNote, enableAutoscroll, ensureAutoLogPath, ensureLogFilter, escapeRegExp, escapeRegexTag, exportLogs, findLineEl, findSegsFor, flushAutoLog, fmtLineOf, focusFindInput, formatLogLine, insertNote, insertTailNote, invertQf, loadProcToPkg, noteFileAppend, onAppLogChange, onAutoLogChange, onData, onDataAutoLog, onFindWinFocusChange, onFindWinMouseDown, onGlobalKey, onLogContextMenu, onLogKey, onLogMouseDown, onLogScrollSave, onNoteInput, onNoteKey, onWheel, onLogWheel, openFindFromCtx, openFindWindow, openFmt, openQuickFilter, pidMapFor, pushFindHistory, refreshFindScope, refreshProcs, removeNote, resetFindPosOnce, resetQf, sanitizeSerial, scrollToBottom, scrollToTop, selectAllLogs, sortPkgs, startAutoLogFlush, startFindDrag, startFindResize, startLogcat, startTopPkgPolling, stepFind, stopAutoLogFlush, stopLogcat, stopTopPkgPolling, syncCheckFromRegex, toggleAllQf, toggleLatest, toggleLogcat, unescapeRegexTag }
 }
-export { anyAutoLogActive, applyAutoLog, browseAppLogDir, browseLogDir, cancelFmt, clearKeywordFilter, clearLogs, clearTagFilter, closeCtxMenu, closeFindWindow, closeQuickFilter, collectTagStats, commitNote, commitNoteById, commitQuickFilter, confirmFmt, copySelection, countFind, deviceLabel, editNote, enableAutoscroll, ensureAutoLogPath, ensureLogFilter, escapeRegExp, escapeRegexTag, exportLogs, findLineEl, findSegsFor, flushAutoLog, fmtLineOf, focusFindInput, formatLogLine, insertNote, insertTailNote, invertQf, loadProcToPkg, noteFileAppend, onAppLogChange, onAutoLogChange, onData, onDataAutoLog, onFindWinFocusChange, onFindWinMouseDown, onGlobalKey, onLogContextMenu, onLogKey, onLogMouseDown, onLogScrollSave, onNoteInput, onNoteKey, onWheel, onLogWheel, openFindFromCtx, openFindWindow, openFmt, openQuickFilter, pidMapFor, pushFindHistory, refreshFindScope, refreshProcs, removeNote, resetFindPosOnce, resetQf, sanitizeSerial, scrollToBottom, scrollToTop, selectAllLogs, sortPkgs, startAutoLogFlush, startFindDrag, startFindResize, startLogcat, stepFind, stopAutoLogFlush, stopLogcat, syncCheckFromRegex, toggleAllQf, toggleLatest, toggleLogcat, unescapeRegexTag }
+export { anyAutoLogActive, applyAutoLog, browseAppLogDir, browseLogDir, cancelFmt, clearKeywordFilter, clearLogs, clearTagFilter, closeCtxMenu, closeFindWindow, closeQuickFilter, collectTagStats, commitNote, commitNoteById, commitQuickFilter, confirmFmt, copySelection, countFind, deviceLabel, editNote, enableAutoscroll, ensureAutoLogPath, ensureLogFilter, escapeRegExp, escapeRegexTag, exportLogs, findLineEl, findSegsFor, flushAutoLog, fmtLineOf, focusFindInput, formatLogLine, insertNote, insertTailNote, invertQf, loadProcToPkg, noteFileAppend, onAppLogChange, onAutoLogChange, onData, onDataAutoLog, onFindWinFocusChange, onFindWinMouseDown, onGlobalKey, onLogContextMenu, onLogKey, onLogMouseDown, onLogScrollSave, onNoteInput, onNoteKey, onWheel, onLogWheel, openFindFromCtx, openFindWindow, openFmt, openQuickFilter, pidMapFor, pushFindHistory, refreshFindScope, refreshProcs, removeNote, resetFindPosOnce, resetQf, sanitizeSerial, scrollToBottom, scrollToTop, selectAllLogs, sortPkgs, startAutoLogFlush, startFindDrag, startFindResize, startLogcat, startTopPkgPolling, stepFind, stopAutoLogFlush, stopLogcat, stopTopPkgPolling, syncCheckFromRegex, toggleAllQf, toggleLatest, toggleLogcat, unescapeRegexTag }

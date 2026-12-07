@@ -51,6 +51,33 @@ export function normalizeSidebarWidth(v) {
   return Math.max(SIDEBAR_MIN_WIDTH, Math.min(SIDEBAR_MAX_WIDTH, Math.round(n)))
 }
 
+// 日志级别优先级（匹配 Logcat 的 V<D<I<W<E<F）
+export const LEVEL_PRI = { V: 0, D: 1, I: 2, W: 3, E: 4, F: 5 }
+
+// 日志行视图层过滤谓词（纯函数，无 Vue / IPC 依赖）。
+// 选中应用/进程后必须严格按 PID 过滤：日志行只有 pid，包名来自 adb shell ps 的进程快照。
+// 快照只保留应用进程（见 main/adb.js 的 ADB_PS），system_server 等系统进程不在映射里；
+// 若把「映射查不到」的行一律保留，选中 com.foo 后仍会混入 system_server 的日志，属于错误结果。
+// 唯一降级场景：整个快照为空（首次拉取 / adb:ps 失败），此时无法判定任何行，才保留全部行避免空屏。
+export function matchLogLine(l, c) {
+  if (c.hasLvl && !((LEVEL_PRI[l.level] ?? 0) >= c.lvlPri)) return false
+  if (c.tag) {
+    const lt = (l.tag || '').trim().toLowerCase()
+    if (c.tagWhole ? lt !== c.tag : !lt.includes(c.tag)) return false
+  }
+  if (c.txt) {
+    if (c.re) { if (!c.re.test(l.msg || '') && !c.re.test(l.tag || '')) return false }
+    else if (!(l.msg || '').toLowerCase().includes(c.txt)) return false
+  }
+  if (c.pkg) {
+    const p = c.pidMap[String(l.pid)]
+    if (p === undefined) {
+      if (!c.allowUnknownPid) return false
+    } else if (c.byPkg ? p.split(':')[0] !== c.pkg : p !== c.pkg) return false
+  }
+  return true
+}
+
 // 包名排序：android./com.android. 系统类沉底，其余升序（进程包名下拉与已装应用列表共用）
 export function sortPkgs(list) {
   return list.slice().sort((a, b) => {

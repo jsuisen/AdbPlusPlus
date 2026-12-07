@@ -53,7 +53,19 @@ test('parseActivities 保留多个真实组件并按前台项优先排序', () =
     '  * ActivityRecord{b u0 com.other.app/.Other t2}',
     '  ResumedActivity: ActivityRecord{a u0 com.example.app/.Main t1}'
   ].join('\n')
-  assert.deepEqual(parseActivities(txt), { resumed: 'com.example.app/.Main', list: ['com.example.app/.Main', 'com.other.app/.Other'] })
+  assert.deepEqual(parseActivities(txt), { resumed: 'com.example.app/.Main', topResumedActivity: 'com.example.app/.Main', list: ['com.example.app/.Main', 'com.other.app/.Other'] })
+})
+
+test('parseActivities 顶层 resumed 优先于覆盖层 mCurrentFocus，供锁定顶层包使用', () => {
+  const txt = [
+    '  mCurrentFocus=Window{dbed383 u0 com.android.systemui/.keyguard.KeyguardView}',
+    '  topResumedActivity=ActivityRecord{a u0 com.example.app/.Main t1}',
+    '  ResumedActivity: ActivityRecord{a u0 com.example.app/.Main t1}'
+  ].join('\n')
+  const parsed = parseActivities(txt)
+  assert.equal(parsed.resumed, 'com.android.systemui/.keyguard.KeyguardView')
+  assert.equal(parsed.topResumedActivity, 'com.example.app/.Main')
+  assert.equal(parsed.list[0], 'com.example.app/.Main')
 })
 
 test('parseForegroundWindow 从 Window{} 中提取组件而非 Window{hash', () => {

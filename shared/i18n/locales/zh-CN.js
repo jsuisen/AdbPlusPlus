@@ -82,6 +82,8 @@ export default {
   'log.noDevice': '无设备',
   'log.pkgFilterHint': '勾选后下拉按包名（去重）过滤，可一次抓取某 APK 的全部进程；不勾选则按完整进程名过滤单个进程',
   'log.filterByPkg': '按包名过滤',
+  'log.lockTopPkg': '锁定顶层包',
+  'log.lockTopPkgHint': '勾选后日志窗口只显示当前前台（顶层）App 的日志，下拉框同步跟随；每 2 秒检测一次顶层包变化（AS 逻辑：仅过滤视图，不停止采集）',
   'log.procSelectHint': '按包名/进程过滤日志；点右侧 ↻ 刷新进程列表',
   'log.pkgOnly': '-包名-',
   'log.pkgProc': '-包名进程-',

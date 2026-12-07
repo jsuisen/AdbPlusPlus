@@ -318,6 +318,8 @@
   <string name="log.exportTitle">لاگ برآمد کریں</string>
   <string name="log.exporting">لاگ برآمد ہو رہے ہیں…</string>
   <string name="log.filterByPkg">پیکج نام سے فلٹر</string>
+  <string name="log.lockTopPkg">اوپری پیکج لاک کریں</string>
+  <string name="log.lockTopPkgHint">آن ہونے پر پیکج/پروسیس ڈراپ ڈاؤن موجودہ فرگروانڈ ایپ کی پیروی کرتا ہے؛ ہر 2 سیکنڈ میں چیک ہوتا ہے</string>
   <string name="log.follow">نیچے تک سکرول / تازہ ترین لاگ کی پیروی</string>
   <string name="log.followHint">نیلا = پیروی جاری: نئے لاگ ہمیشہ نیچے تک سکرول ہوتے ہیں؛ بند کرنے کے لیے دوبارہ دبائیں؛ لاگ ونڈو میں کلک یا اوپر سکرول کرنے سے بھی پیروی ختم ہو جاتی ہے</string>
   <string name="log.format">لاگ فارمیٹ</string>

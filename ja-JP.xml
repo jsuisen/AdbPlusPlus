@@ -315,6 +315,8 @@
   <string name="log.exportTitle">ログをエクスポート</string>
   <string name="log.exporting">ログをエクスポート中…</string>
   <string name="log.filterByPkg">パッケージ名で絞り込み</string>
+  <string name="log.lockTopPkg">トップパッケージを固定</string>
+  <string name="log.lockTopPkgHint">オンにするとパッケージ/プロセスのドロップダウンがフォアグラウンドアプリに追従します（2秒ごとに確認）</string>
   <string name="log.follow">最下部へスクロール / 最新ログに追従</string>
   <string name="log.followHint">青=追従中: 新しいログは常に最下部へ。もう一度クリックで解除。ログ内クリックや上スクロールも解除</string>
   <string name="log.format">ログ表示形式</string>

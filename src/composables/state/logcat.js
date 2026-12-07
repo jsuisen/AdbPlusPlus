@@ -3,7 +3,7 @@ import { ref, reactive, computed } from 'vue'
 import { t } from '@/i18n'
 import { activeLogSerial } from './devices.js'
 import { cfg } from './core.js'
-import { escapeRegExp, sortPkgs } from '../shared.js'
+import { escapeRegExp, LEVEL_PRI, matchLogLine, sortPkgs } from '../shared.js'
 
 // 内存中保留的日志行上限（单设备）
 export const MAX_BUFFER = 50000
@@ -29,7 +29,10 @@ export const logErrMap = reactive({})  // serial -> 错误信息
 export const procsMap = reactive({})   // serial -> 进程列表
 export const procsLoading = reactive({}) // serial -> 进程列表是否正在拉取（下拉显示「加载中」，避免空白误导）
 
-export const LOG_FILTER_DEFAULTS = () => ({ level: 'D', pkg: '', tag: '', tagWhole: false, regex: false, text: '', autoscroll: true, wrap: false, byPkg: false })
+export const LOG_FILTER_DEFAULTS = () => ({ level: 'D', pkg: '', tag: '', tagWhole: false, regex: false, text: '', autoscroll: true, wrap: false, byPkg: false, lockTopPkg: false })
+
+// 「锁定顶层包」轮询 adb:activities 的间隔：前台 App 切换未必伴随 proc:changed
+export const TOP_PKG_POLL_MS = 2000
 
 export const _logFilter = reactive({})   // serial -> 过滤状态对象
 
@@ -87,6 +90,20 @@ export const procFilterByPkg = computed({
   set: (v) => { const s = activeLogSerial.value; if (s) ensureLogFilter(s).byPkg = !!v }
 })
 
+// 「锁定顶层包」勾选框：勾选后「包名进程」下拉跟随当前前台 App（resumed 包名）；按设备独立，默认不勾选
+export const lockTopPkg = computed({
+  get: () => (activeLogSerial.value && _logFilter[activeLogSerial.value] ? !!_logFilter[activeLogSerial.value].lockTopPkg : false),
+  set: (v) => { const s = activeLogSerial.value; if (s) ensureLogFilter(s).lockTopPkg = !!v }
+})
+
+// 最近一次轮询到的顶层包名（按设备），供工具栏展示与变化判定；非响应式的轮询句柄由 useLogcat 管理
+export const topPkgMap = reactive({})   // serial -> 当前顶层包名（含 :suffix 则去掉后缀）
+
+// 勾选「锁定顶层包」前的手动过滤值（按设备）。锁定期间 selectedProc 被顶层包占用，
+// 取消锁定时用它恢复用户手动选择（采集流始终不动）。
+// byPkg 也一并记住：applyTopPkg 在快照缺失时会切到包名模式，解锁需还原用户原来的模式。
+export const manualProcMap = reactive({})   // serial -> { pkg, byPkg }（锁定前的手动过滤）
+
 export const procs = computed(() => procsMap[activeLogSerial.value] || [])
 
 // 下拉可选值：按 procFilterByPkg 切换「进程名」与「包名」两种模式；排序沿用原 sortPkgs 规则（android./com.android. 置底 + 字典序）
@@ -111,7 +128,9 @@ export const logEl = ref(null)
 
 export const editingNoteId = ref(null)
 
-export const LEVEL_PRI = { V: 0, D: 1, I: 2, W: 3, E: 4, F: 5 }
+// 基于已 import 的本地绑定转发：displayLogs 内也要用 LEVEL_PRI，
+// 若写成 `export { LEVEL_PRI } from '../shared.js'` 则不会创建本地绑定，运行时抛 ReferenceError。
+export { LEVEL_PRI }
 
 // 正则编译结果单独缓存：displayLogs 每 200ms 重算一次，不该在 computed 体内反复 new RegExp。
 // 非法正则返回 null，保持「不过滤」的原有语义。
@@ -120,27 +139,6 @@ const textFilterRe = computed(() => {
   if (!txt || !regexFilter.value) return null
   try { return new RegExp(txt, 'i') } catch { return null }
 })
-
-// 单行过滤判定，供增量路径与整表重建共用。语义与旧版逐条 filter 完全一致。
-function matchLogLine(l, c) {
-  if (c.hasLvl && !((LEVEL_PRI[l.level] ?? 0) >= c.lvlPri)) return false
-  // logcat threadtime 会把 Tag 左对齐填充空格（解析出的 tag 形如 "ps      "），parseLine 未 trim；
-  // 输入侧 tagFilter 已 trim，这里必须同步 trim，否则「全词匹配」严格相等 (lt === tag) 恒不命中。
-  if (c.tag) {
-    const lt = (l.tag || '').trim().toLowerCase()
-    if (c.tagWhole ? lt !== c.tag : !lt.includes(c.tag)) return false
-  }
-  if (c.txt) {
-    // 正则同时匹配消息与标签（标签作为独立字段），保持「快筛」按 Tag 生成正则的原有语义
-    if (c.re) { if (!c.re.test(l.msg || '') && !c.re.test(l.tag || '')) return false }
-    else if (!(l.msg || '').toLowerCase().includes(c.txt)) return false
-  }
-  if (c.pkg) {
-    const p = c.pidMap[String(l.pid)] || ''
-    if (c.byPkg ? p.split(':')[0] !== c.pkg : p !== c.pkg) return false
-  }
-  return true
-}
 
 // displayLogs 增量过滤缓存：源数组每 200ms 追加一批，对 50000 行全量 filter 会打满渲染主线程。
 // 按「上一批最后一行 id」从尾部定位新行，只过滤增量；过滤条件 / 设备 / 进程映射变化时整表重建。
@@ -158,13 +156,16 @@ export const displayLogs = computed(() => {
   const pkg = selectedProc.value
   const byPkg = procFilterByPkg.value
   const pidMap = pkg ? pidPkgMap.value : null
+  // 只有快照整体为空（首次拉取失败/尚未回来）才降级保行；快照里有任何应用进程时，
+  // 查不到映射的日志行（典型是 system_server）必须丢弃，否则选中进程后仍混入别的进程日志。
+  const allowUnknownPid = !!pkg && !!pidMap && Object.keys(pidMap).length === 0
   const maxRender = Math.min(cfg.value.maxRender ?? DEFAULT_MAX_RENDER, MAX_RENDER_HARD_CAP)
-  const key = [lvl, tag, tagWhole ? '1' : '0', txt, regex ? '1' : '0', pkg, byPkg ? '1' : '0'].join('\u0000')
+  const key = [lvl, tag, tagWhole ? '1' : '0', txt, regex ? '1' : '0', pkg, byPkg ? '1' : '0', allowUnknownPid ? '1' : '0'].join('\u0000')
   const ctx = {
     hasLvl: !!lvl, lvlPri: LEVEL_PRI[lvl],
     tag, tagWhole: !!tagWhole,
     txt: txt.toLowerCase(), re: regex ? textFilterRe.value : null,
-    pkg, byPkg: !!byPkg, pidMap
+    pkg, byPkg: !!byPkg, pidMap, allowUnknownPid
   }
 
   // 从尾部向前找上一批最后一行：新增行都追加在尾部，正常只需走一个 batch 的长度。

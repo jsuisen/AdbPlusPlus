@@ -1,0 +1,58 @@
+// 运行期验证：真正 import state/logcat.js 并求一次 displayLogs.value。
+// 静态 check（纯文本扫描）、matchLogLine 纯函数单测、vite build（只打包不执行）都抓不到
+// `export { X } from 'y'` 不创建本地绑定这类错误；必须实际求值模块内的 computed。
+// 用 node --experimental-loader=./tests/alias-loader.mjs 运行（package.json 的 test 脚本走 NODE_OPTIONS）。
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+
+// core.js / result.js 在模块作用域访问 window.api；测试里给一个最小 stub。
+globalThis.window = {
+  api: { invoke: () => Promise.resolve({}), send: () => {}, on: () => () => {} },
+  addEventListener: () => {}, removeEventListener: () => {}, getSelection: () => null,
+  innerWidth: 1280, innerHeight: 800, devicePixelRatio: 1,
+  requestAnimationFrame: (cb) => setTimeout(cb, 0)
+}
+globalThis.document = {
+  addEventListener: () => {}, removeEventListener: () => {}, createElement: () => ({ style: {} })
+}
+
+test('displayLogs 首次求值不抛 ReferenceError（LEVEL_PRI 本地绑定存在）', async () => {
+  const m = await import('../src/composables/state/logcat.js')
+  const { activeLogSerial } = await import('../src/composables/state/devices.js')
+  // 显式断言 LEVEL_PRI 经模块导出且值正确
+  assert.equal(m.LEVEL_PRI.D, 1)
+  assert.equal(m.LEVEL_PRI.E, 4)
+
+  // 设置一条日志与过滤条件，强制 displayLogs 进入含 LEVEL_PRI[lvl] 的代码路径。
+  m.logsMap['test-serial'] = [{ id: 'l_1', pid: 100, tid: 1, level: 'I', tag: 'Tag', msg: 'hello' }]
+  m._logFilter['test-serial'] = { ...m.LOG_FILTER_DEFAULTS(), level: 'I' }
+  activeLogSerial.value = 'test-serial'
+
+  let rows
+  assert.doesNotThrow(() => { rows = m.displayLogs.value }, 'displayLogs 求值不应抛 ReferenceError')
+  assert.deepEqual(rows.map((x) => x.id), ['l_1'])
+
+  // 级别过滤路径：level=E 应把 I 级行滤掉，确证 LEVEL_PRI 真的参与判定
+  m._logFilter['test-serial'].level = 'E'
+  assert.deepEqual(m.displayLogs.value, [])
+})
+
+test('displayLogs 选中进程后不混入快照外的 PID；快照整体为空时才降级保行', async () => {
+  const m = await import('../src/composables/state/logcat.js')
+  const { activeLogSerial } = await import('../src/composables/state/devices.js')
+  const serial = 'display-filter-serial'
+  m.logsMap[serial] = [
+    { id: 'l_sys', pid: 3519, tid: 9390, level: 'I', tag: 'WifiService', msg: 'getConnectionInfo uid=1000' },
+    { id: 'l_app', pid: 22463, tid: 22448, level: 'I', tag: 'WsMMapper', msg: 'send success' }
+  ]
+  m._logFilter[serial] = { ...m.LOG_FILTER_DEFAULTS(), level: 'D', pkg: 'com.example.app' }
+  // 主进程 adb:ps 只返回应用进程，system_server(3519) 不在快照里
+  m.procsMap[serial] = [{ pid: '22463', pkg: 'com.example.app' }]
+  activeLogSerial.value = serial
+
+  assert.deepEqual(m.displayLogs.value.map((x) => x.id), ['l_app'], 'system_server 日志不得混入选中进程')
+
+  // 进程快照整体缺失（首次拉取/失败）：无法判定 PID 归属，降级保行避免空屏
+  m.procsMap[serial] = []
+  assert.deepEqual(m.displayLogs.value.map((x) => x.id), ['l_sys', 'l_app'])
+})

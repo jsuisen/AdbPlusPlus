@@ -81,6 +81,8 @@ export default {
   'log.noDevice': 'No device',
   'log.pkgFilterHint': 'Filter by package (deduplicated) to capture all processes of an APK; uncheck to filter a single process',
   'log.filterByPkg': 'Filter by package',
+  'log.lockTopPkg': 'Lock top package',
+  'log.lockTopPkgHint': 'When checked, the log window shows only the current foreground (top) app logs and the dropdown follows it; top package is checked every 2 seconds (AS logic: view-only filter, capture keeps running)',
   'log.procSelectHint': 'Filter logs by package/process; click ↻ to refresh the list',
   'log.pkgOnly': '-Package-',
   'log.pkgProc': '-Package/Process-',

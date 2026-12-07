@@ -3,9 +3,22 @@
 import * as State from '@/composables/state'
 import { maskClose } from '@/composables/useConfig'
 import { closeApkModal, parseInstalledPick } from '@/composables/useApk'
+import { toast } from '@/composables/useUi'
 import { t } from '@/i18n'
 
-const { apkModalView, apkFilter, pkgs, pkgsFiltered, apkInfo, apkMsg } = State
+const { api, apkModalView, apkFilter, pkgs, pkgsFiltered, apkInfo, apkMsg } = State
+
+// 点击「包名」「设备路径」单元格复制该单元格文本。
+// 复用项目通用的 clipboard:write 主进程通道，渲染进程无需额外权限。
+async function copyCellText(text) {
+  if (!text) return
+  try {
+    await api.invoke('clipboard:write', { text })
+    toast(t('toast.copiedPrefix') + text)
+  } catch {
+    toast(t('toast.copyFailed'))
+  }
+}
 </script>
 
 <template>
@@ -24,7 +37,8 @@ const { apkModalView, apkFilter, pkgs, pkgsFiltered, apkInfo, apkMsg } = State
           <thead><tr><th>{{ t('modal.package') }}</th><th>{{ t('file.devicePath') }}</th><th></th></tr></thead>
           <tbody>
             <tr v-for="p in pkgsFiltered" :key="p.pkg">
-              <td>{{ p.pkg }}</td><td class="muted">{{ p.path }}</td>
+              <td class="apk-copy-cell" :title="t('common.copy')" @click="copyCellText(p.pkg)">{{ p.pkg }}</td>
+              <td class="muted apk-copy-cell" :title="t('common.copy')" @click="copyCellText(p.path)">{{ p.path }}</td>
               <td><button @click="parseInstalledPick(p)">{{ t('common.parse') }}</button></td>
             </tr>
             <tr v-if="!pkgsFiltered.length"><td colspan="3" class="muted">{{ t('apk.noPackage') }}</td></tr>

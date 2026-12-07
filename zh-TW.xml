@@ -318,6 +318,8 @@
   <string name="log.exportTitle">導出日誌</string>
   <string name="log.exporting">正在導出日誌…</string>
   <string name="log.filterByPkg">依套件名稱篩選</string>
+  <string name="log.lockTopPkg">鎖定頂層套件</string>
+  <string name="log.lockTopPkgHint">勾選後「套件名稱/進程」下拉選單會自動跟隨前景（頂層）應用程式；每 2 秒檢測一次</string>
   <string name="log.follow">滾動到底部 / 跟隨最新日誌</string>
   <string name="log.followHint">藍=跟隨中：新日誌始終滾到底部；再點一次關閉跟隨；在日誌視窗中點擊或滾輪上滾也會取消</string>
   <string name="log.format">日誌顯示格式</string>

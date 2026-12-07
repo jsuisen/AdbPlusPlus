@@ -1,6 +1,6 @@
 // 由 split_app2.cjs 自动拆分生成（app）
 import { ref, reactive, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
-import {activeLogSerial, api, alwaysOnTop, logErrMap, maximized, procsMap, refreshing, runningMap} from './state'
+import {activeLogSerial, api, alwaysOnTop, devices, logErrMap, maximized, procsMap, refreshing, runningMap} from './state'
 import { APP_UPDATE_AVAILABLE, I18N_CATALOG, I18N_LOAD, OFFLINELOG_STARTED, OFFLINELOG_STOPPED } from '@shared/ipc-channels.js'
 import { setLocale, setKeycodeMode, t } from '@/i18n'
 import { onUpdateAvailable } from './useUpdate'
@@ -8,12 +8,13 @@ import { applyConfig, loadSystemFonts, onDocMouseDown, saveCfg, syncLogColorsFor
 import { onNetcapError, onNetcapStarted, onNetcapStopped, refreshCaptures } from './useMedia'
 import { onOfflineLogStarted, onOfflineLogStopped, refreshOfflineLogs } from './useOfflineLog'
 import { onData, onFindWinFocusChange, onGlobalKey, refreshProcs, stopAutoLogFlush } from './useLogcat'
-import { refreshDevices } from './useDevices'
+import { autoStartLogcatOnConnect, refreshDevices } from './useDevices'
 import { applyTheme, onThemeResolved } from './useTheme'
 import { restoreBackground } from './useBackground'
 
 let offData, offErr, offStderr, offClosed, offMax, offDevicesChanged, offProcChanged, offNetcapStarted, offNetcapStopped, offNetcapError, offOfflineLogStarted, offOfflineLogStopped, offUpdate, offTheme
 let startupProcTimer = null
+let startupLogTimer = null
 
 // 语言包加载：先取目录信息（首次触发主进程懒扫盘），再按 id 取合并词条。
 // force=true 用于「重新加载语言包」与切换语言 —— 外部文件改动立即生效。
@@ -75,6 +76,14 @@ onMounted(async () => {
   offUpdate = api.on(APP_UPDATE_AVAILABLE, onUpdateAvailable)
 
   await refreshDevices()
+  // 冷启动自动开始日志：设备列表就绪后，若当前有连接设备且未在运行采集，
+  // 走与连接/重连同一条 autoStartLogcatOnConnect 路径（对齐选中/日志设备、runningMap 守卫防重复）。
+  // 只在此处（onMounted）触发一次，不影响 devicesChanged / refreshDevices 其它调用点。
+  const startLogOnBoot = () => {
+    const s = activeLogSerial.value || devices.value[0]?.serial
+    if (s && devices.value.some((d) => d.serial === s) && !runningMap[s]) autoStartLogcatOnConnect(s)
+  }
+  startLogOnBoot()
   // 离线抓包 / 离线日志在应用关闭后仍由设备端 nohup 进程写盘；
   // 启动后按设备目录 current.pid 探活，还原状态栏与按钮状态。
   refreshCaptures()
@@ -85,6 +94,9 @@ onMounted(async () => {
   startupProcTimer = setTimeout(() => {
     startupProcTimer = null
     if (activeLogSerial.value && !(procsMap[activeLogSerial.value] || []).length) refreshProcs(activeLogSerial.value)
+    // 弱环境兜底：首轮刷新时 adb server 可能尚未就绪，3 秒后若出现设备则补一次自动开始。
+    // runningMap 守卫保证已在采集的设备不会重复 start。
+    startupLogTimer = setTimeout(startLogOnBoot, 1000)
   }, 3000)
 })
 onBeforeUnmount(() => {
@@ -95,6 +107,7 @@ onBeforeUnmount(() => {
   document.removeEventListener('keydown', onGlobalKey)
   document.removeEventListener('focusin', onFindWinFocusChange)
   if (startupProcTimer) { clearTimeout(startupProcTimer); startupProcTimer = null }
+  if (startupLogTimer) { clearTimeout(startupLogTimer); startupLogTimer = null }
   stopAutoLogFlush()
   // 离线抓包 / 离线日志刻意不停：设备端 nohup 进程继续写盘，重开软件后按 PID 文件恢复状态
   saveCfg(true)   // 退出必须立即落盘，去抖的 200ms 等不到窗口销毁

@@ -66,12 +66,23 @@ function sbtnMode(it) {
   return it.danger ? 'danger' : it.modal ? 'modal' : ''
 }
 
-const { COLOR_PRESETS, aboutOpen, activeLogSerial, activeMainTab, activityAuto, activityFilter, activityInterval, activityList, activityListFiltered, activityLoading, activityRunning, alwaysOnTop, appPkg, autoscroll, capturing, cmdGroup, cmdGroups, cmdOutput, cfg, collapsedSidebar, colorEditIndex, ctxMenu, currentLogErr, currentRunning, devGroups, deviceAlias, deviceClockActive, deviceClockOk, deviceClockSerial, deviceClockText, deviceInfo, deviceInfoLoading, devices, displayCmds, dumpsysOut, dumpsysService, editingNoteId, filterHistoryOpen, fmtMB, fmtRss, getpropFilter, getpropList, getpropListFiltered, getpropLoading, groupOpen, lastMsg, levelFilter, logEl, logFontStyle, managing, maximized, mergedView, newCmdArgs, newCmdGroup, newCmdIgnore, newCmdName, processAuto, processFilter, processInterval, processList, processListFiltered, processLoading, processRunning, procs, procsLoading, procFilterByPkg, procOptions, quickCommands, quickbarVisible, recording, regexFilter, runningMap, screenshotting, selectedProc, selectedSerial, serviceAuto, serviceFilter, serviceInterval, serviceList, serviceListFiltered, serviceLoading, serviceRunning, settingsOpen, tagFilter, tagHistory, tagWholeWord, textFilter, textHistory, threadAuto, threadFilter, threadInterval, threadList, threadListFiltered, threadLoading, threadRunning, toastMsg, toastShow, updateInfo, wrapLines } = State
+const { COLOR_PRESETS, aboutOpen, activeLogSerial, activeMainTab, activityAuto, activityFilter, activityInterval, activityList, activityListFiltered, activityLoading, activityRunning, alwaysOnTop, appPkg, autoscroll, capturing, cmdGroup, cmdGroups, cmdOutput, cfg, collapsedSidebar, colorEditIndex, ctxMenu, currentLogErr, currentRunning, devGroups, deviceAlias, deviceClockActive, deviceClockOk, deviceClockSerial, deviceClockText, deviceInfo, deviceInfoLoading, devices, displayCmds, dumpsysOut, dumpsysService, editingNoteId, filterHistoryOpen, fmtMB, fmtRss, getpropFilter, getpropList, getpropListFiltered, getpropLoading, groupOpen, lastMsg, levelFilter, lockTopPkg, logEl, logFontStyle, managing, maximized, mergedView, newCmdArgs, newCmdGroup, newCmdIgnore, newCmdName, processAuto, processFilter, processInterval, processList, processListFiltered, processLoading, processRunning, procs, procsLoading, procFilterByPkg, procOptions, quickCommands, quickbarVisible, recording, regexFilter, runningMap, screenshotting, selectedProc, selectedSerial, serviceAuto, serviceFilter, serviceInterval, serviceList, serviceListFiltered, serviceLoading, serviceRunning, settingsOpen, tagFilter, tagHistory, tagWholeWord, textFilter, textHistory, threadAuto, threadFilter, threadInterval, threadList, threadListFiltered, threadLoading, threadRunning, toastMsg, toastShow, updateInfo, wrapLines, manualProcMap } = State
 const { collapseAll, disconnectDevice, displayName, expandAll, openConnectModal, openDeviceMenu, reconnectDevice, refreshDevices, runAction, selectDevice, toggleGroup } = useDevices()
 const { saveCfg, addFilterHistory, removeFilterHistory } = useConfig()
 const { parseLocal } = useApk()
 
 const { clearKeywordFilter, clearLogs, browseLogDir, clearTagFilter, closeCtxMenu, commitNote, copySelection, editNote, exportLogs, findSegsFor, formatLogLine, onLogContextMenu, onLogKey, onLogMouseDown, onLogScrollSave, onLogWheel, onNoteInput, onNoteKey, onWheel, openFindFromCtx, openFindWindow, openFmt, openQuickFilter, refreshProcs, scrollToTop, selectAllLogs, toggleLatest, toggleLogcat } = useLogcat()
+
+// 锁定顶层包时用户在下拉里手动选包 = 主动解除锁定；选中的值直接作为新过滤条件（AS 同理：手动选包即退出跟随）。
+function onProcSelectChange(v) {
+  if (lockTopPkg.value) {
+    // 把用户此刻的选择写成「解锁后要恢复的值」，这样 lockTopPkg watcher 解锁时会用它，
+    // 而不是用锁定前的旧值覆盖新选择；byPkg 保持当前模式不动。
+    manualProcMap[activeLogSerial.value] = { pkg: v, byPkg: procFilterByPkg.value }
+    lockTopPkg.value = false
+  }
+  selectedProc.value = v
+}
 
 // 左侧栏宽度：由 cfg.sidebarWidth 驱动，拖右缘改宽度并随配置落盘；折叠时拖条隐藏但宽度值保留。
 // 用 CSS 变量同时驱动 .sidebar 与 .side-scroll，避免两处硬编码 208px 漂移。
@@ -398,12 +409,15 @@ onBeforeUnmount(() => { if (getpropTimer) clearInterval(getpropTimer) })
             <label class="proc-chk" :title="t('log.pkgFilterHint')">
               <input type="checkbox" v-model="procFilterByPkg" />{{ t('log.filterByPkg') }}
             </label>
+            <label class="proc-chk" :title="t('log.lockTopPkgHint')">
+              <input type="checkbox" v-model="lockTopPkg" />{{ t('log.lockTopPkg') }}
+            </label>
             <span class="proc-wrap">
               <!-- 原生 select 的弹出层在 mousedown 瞬间就快照了 option 列表：若在 mousedown 里异步拉进程，
                    结果回来时弹层已打开，DOM 更新不会回填当前弹层 —— 表现为「点开就是空白」。
                    故去掉点开即刷新，改成独立 ↻ 按钮（在弹层外点击，数据到齐后再打开下拉）。
                    列表由启动 / 切设备 / proc:changed 事件预拉，失败保留上一次成功列表。 -->
-              <AppSelect v-model="selectedProc" :disabled="!activeLogSerial" style="max-width:200px" :title="t('log.procSelectHint')"
+              <AppSelect :model-value="selectedProc" @update:model-value="onProcSelectChange" :disabled="!activeLogSerial" style="max-width:200px" :title="t('log.procSelectHint')"
                          :options="[{ value: '', label: procFilterByPkg ? t('log.pkgOnly') : t('log.pkgProc') }, ...(procsLoading[activeLogSerial] ? [{ value: '', label: t('common.loading'), disabled: true }] : []), ...procOptions]" />
               <button type="button" class="proc-refresh" :title="t('log.refreshProcs')" @click="() => refreshProcs()">↻</button>
             </span>

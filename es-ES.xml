@@ -318,6 +318,8 @@ Archivo: </string>
   <string name="log.exportTitle">Exportar log</string>
   <string name="log.exporting">Exportando logs…</string>
   <string name="log.filterByPkg">Filtrar por paquete</string>
+  <string name="log.lockTopPkg">Bloquear paquete superior</string>
+  <string name="log.lockTopPkgHint">Si está marcado, el desplegable de paquete/proceso sigue la app en primer plano; se comprueba cada 2 segundos</string>
   <string name="log.follow">Desplazarse al final / seguir los últimos logs</string>
   <string name="log.followHint">Azul = siguiendo: los logs nuevos van siempre al final; haz clic de nuevo para detenerlo; también se detiene al hacer clic o desplazarse hacia arriba</string>
   <string name="log.format">Formato del log</string>

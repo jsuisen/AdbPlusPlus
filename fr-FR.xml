@@ -318,6 +318,8 @@ Fichier : </string>
   <string name="log.exportTitle">Exporter le journal</string>
   <string name="log.exporting">Export du journal en cours…</string>
   <string name="log.filterByPkg">Filtrer par package</string>
+  <string name="log.lockTopPkg">Verrouiller le paquet supérieur</string>
+  <string name="log.lockTopPkgHint">Si coché, la liste paquet/processus suit l'application au premier plan ; vérification toutes les 2 secondes</string>
   <string name="log.follow">Défiler en bas / suivre le dernier journal</string>
   <string name="log.followHint">Bleu = suivi actif : les nouveaux journaux défilent toujours en bas ; cliquez à nouveau pour arrêter ; un clic ou un défilement vers le haut dans le journal arrête également le suivi</string>
   <string name="log.format">Format d'affichage du journal</string>
