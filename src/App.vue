@@ -55,6 +55,8 @@ import WrapIcon from './assets/icons/as-logcat/wrap.svg?raw'
 import FormatIcon from './assets/icons/as-logcat/format.svg?raw'
 import ColorsIcon from './assets/icons/as-logcat/colors.svg?raw'
 import SearchIcon from './assets/icons/as-logcat/search.svg?raw'
+import ExportIcon from './assets/icons/as-logcat/export.svg?raw'
+import BrowseIcon from './assets/icons/as-logcat/browse.svg?raw'
 import SidebarCloseIcon from './assets/icons/as-logcat/sidebar-close.svg?raw'
 import SidebarOpenIcon from './assets/icons/as-logcat/sidebar-open.svg?raw'
 import { actionIconSvg, MODE_ICONS } from './assets/icons/action-icons.js'
@@ -468,9 +470,6 @@ onBeforeUnmount(() => { if (getpropTimer) clearInterval(getpropTimer) })
               <button v-if="textFilter" class="kw-clear" type="button" @click="clearKeywordFilter" :title="t('log.clearTextFilter')">×</button>
             </span>
             <button :disabled="!currentRunning" :title="currentRunning ? t('log.quickFilterHint') : t('err.selectDeviceAndStart')" @click="openQuickFilter">{{ t('log.quickFilter') }}</button>
-            <span class="toolbar-gap"></span>
-            <button @click="exportLogs">{{ t('common.export') }}</button>
-            <button @click="browseLogDir" :title="t('log.browseHint')">{{ t('common.browse') }}</button>
             <span v-if="currentLogErr" class="muted" style="color:var(--danger)">{{ currentLogErr }}</span>
           </div>
           <!-- 日志区主体：左侧竖向工具条（顶部/底部/清空）+ 日志窗口，仿 Android Studio Logcat -->
@@ -485,6 +484,9 @@ onBeforeUnmount(() => { if (getpropTimer) clearInterval(getpropTimer) })
               <button :disabled="!currentRunning" @click="openColorWin" :title="currentRunning ? t('log.colorsHint') : t('err.selectDeviceAndStart')" :aria-label="t('log.colors')"><span class="log-tool-ico" v-html="ColorsIcon" /></button>
               <div class="log-side-sep"></div>
               <button @click="openFindWindow" :title="t('log.searchHint')" :aria-label="t('log.search')"><span class="log-tool-ico" v-html="SearchIcon" /></button>
+              <div class="log-side-sep"></div>
+              <button @click="exportLogs" :title="t('common.export')" :aria-label="t('common.export')"><span class="log-tool-ico" v-html="ExportIcon" /></button>
+              <button @click="browseLogDir" :title="t('log.browseHint')" :aria-label="t('common.browse')"><span class="log-tool-ico" v-html="BrowseIcon" /></button>
             </div>
             <div class="logview" :class="{ nowrap: !wrapLines }" :style="logFontStyle" ref="logEl" tabindex="-1" @keydown="onLogKey" @scroll="onLogScroll" @wheel="onLogWheel" @mousedown="onLogMouseDown" @contextmenu="onLogContextMenu($event)" @click="onLogClick">
             <div v-if="logCaret.visible" class="log-caret" :style="{ left: logCaret.x + 'px', top: logCaret.y + 'px' }"></div>
