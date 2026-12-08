@@ -5,11 +5,12 @@ import {INPUT_TYPES, INPUT_VALUE_FIELDS, NO_GROUP, api, appPkg, cfg, cmdModal, c
 import { saveCfg } from './useConfig'
 import { toast } from './useUi'
 import { runTask } from './useTask'
+import { splitCommandArgs } from './shared'
 
 
 function addCmd() {
   const name = newCmdName.value.trim()
-  const args = newCmdArgs.value.trim().split(/\s+/).filter(Boolean)
+  const args = splitCommandArgs(newCmdArgs.value)
   if (!name || !args.length) return
   const group = newCmdGroup.value.trim() || NO_GROUP
   quickCommands.value.push({ name, args, group, ignoreResponse: newCmdIgnore.value })
@@ -20,12 +21,18 @@ function addCmd() {
 function removeCmd(i) { quickCommands.value.splice(i, 1); saveCfg() }
 
 async function runCmd(c) {
-  const cmd = `$ ${c.args.join(' ')}`
+  // 旧配置可能存的是整行字符串；无论哪种形态都先归一成参数数组。
+  const args = Array.isArray(c.args) ? c.args.slice() : splitCommandArgs(c.args)
+  if (!args.length) return
+  // shell 开头 → adb shell；其余 → 本机参数数组执行（不拼 shell 字符串）。
+  const isAdbShell = String(args[0]).toLowerCase() === 'shell'
+  if (isAdbShell) args[0] = 'shell' // adb 子命令区分大小写，统一规范
+  const cmd = isAdbShell ? `$ adb ${args.join(' ')}` : `$ ${args.join(' ')}`
   try {
-    // 命令本身即 adb 参数，不再额外拼 "adb" 前缀
-    // 注意：c.args 是 Vue 响应式代理，Electron IPC(V8 序列化) 无法克隆 Proxy，
-    // 必须转成普通数组再传，否则报 “An object could not be cloned.”
-    const r = await api.invoke('adb:run', [...c.args])
+    // 注意：args 必须转成普通数组再传，Electron IPC(V8 序列化) 无法克隆 Proxy。
+    const r = isAdbShell
+      ? await api.invoke('adb:run', args)
+      : await api.invoke('system:run', args)
     const body = `[exit ${r.code}]\n${r.out}${r.err}`
     const full = `${cmd}\n\n${body}`
     if (c.ignoreResponse) toast(r.code === 0 ? t('toast.execSuccess') : t('toast.execFailed') + (r.err || r.code))
@@ -44,7 +51,7 @@ function onCmdColor(i, val) { if (quickCommands.value[i]) { quickCommands.value[
 
 function onCmdArgsInput(i, val) {
   if (!quickCommands.value[i]) return
-  quickCommands.value[i].args = val.trim().split(/\s+/).filter(Boolean)
+  quickCommands.value[i].args = splitCommandArgs(val)
   saveCfg()
 }
 

@@ -14,6 +14,7 @@ import { registerConfigIpc, loadConfig } from './config.js'
 import { registerFileIpc } from './file.js'
 import { registerAppLogIpc, startAppLog } from './applog.js'
 import { registerFontsIpc } from './fonts.js'
+import { registerSystemIpc } from './system.js'
 import { registerDeviceTrackerIpc, stopDeviceTracker } from './devices.js'
 import { registerI18nIpc } from './langpack-ipc.js'
 import { getResourcesDir } from './tools.js'
@@ -72,6 +73,7 @@ function createWindow() {
   registerI18nIpc()
   registerFileIpc()
   registerFontsIpc()   // 系统已安装字体列表（设置面板「日志字体」下拉用，零依赖读注册表）
+  registerSystemIpc()  // 本机命令参数数组执行 + 顶部「+」终端快捷入口
   registerAppLogIpc()   // 程序日志运行时启停（设置页「程序日志路径」开关 / 目录）
 
   // 自定义标题栏：窗口控制（置顶切换 / 最小化 / 最大化切换 / 关闭）

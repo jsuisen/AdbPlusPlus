@@ -17,6 +17,7 @@ import { useApp } from './composables/useApp'
 import { useBackground } from './composables/useBackground'
 import { useUpdate } from './composables/useUpdate'
 import { useDeviceClock } from './composables/useDeviceClock'
+import { useTerminal } from './composables/useTerminal'
 import PollingListTab from './components/PollingListTab.vue'
 import AboutModal from './components/modals/AboutModal.vue'
 import ApkModal from './components/modals/ApkModal.vue'
@@ -44,6 +45,7 @@ import InstallModal from './components/modals/InstallModal.vue'
 import UninstallModal from './components/modals/UninstallModal.vue'
 import UpdateModal from './components/modals/UpdateModal.vue'
 import ResultModal from './components/modals/ResultModal.vue'
+import TerminalShortcutModal from './components/modals/TerminalShortcutModal.vue'
 import BusyIndicator from './components/BusyIndicator.vue'
 import FindWindow from './components/FindWindow.vue'
 // 日志窗口左侧竖条：AS Logcat 原版图标（?raw 内联，使 currentColor 跟随按钮 color，
@@ -68,9 +70,10 @@ function sbtnMode(it) {
   return it.danger ? 'danger' : it.modal ? 'modal' : ''
 }
 
-const { COLOR_PRESETS, aboutOpen, activeLogSerial, activeMainTab, activityAuto, activityFilter, activityInterval, activityList, activityListFiltered, activityLoading, activityRunning, alwaysOnTop, appPkg, autoscroll, capturing, cmdGroup, cmdGroups, cmdOutput, cfg, collapsedSidebar, colorEditIndex, ctxMenu, currentLogErr, currentRunning, devGroups, deviceAlias, deviceClockActive, deviceClockOk, deviceClockSerial, deviceClockText, deviceInfo, deviceInfoLoading, devices, displayCmds, dumpsysOut, dumpsysService, editingNoteId, filterHistoryOpen, fmtMB, fmtRss, getpropFilter, getpropList, getpropListFiltered, getpropLoading, groupOpen, lastMsg, levelFilter, lockTopPkg, logEl, logFontStyle, managing, maximized, mergedView, newCmdArgs, newCmdGroup, newCmdIgnore, newCmdName, processAuto, processFilter, processInterval, processList, processListFiltered, processLoading, processRunning, procs, procsLoading, procFilterByPkg, procOptions, quickCommands, quickbarVisible, recording, regexFilter, runningMap, screenshotting, selectedProc, selectedSerial, serviceAuto, serviceFilter, serviceInterval, serviceList, serviceListFiltered, serviceLoading, serviceRunning, settingsOpen, tagFilter, tagHistory, tagWholeWord, textFilter, textHistory, threadAuto, threadFilter, threadInterval, threadList, threadListFiltered, threadLoading, threadRunning, toastMsg, toastShow, updateInfo, wrapLines, manualProcMap } = State
+const { COLOR_PRESETS, aboutOpen, activeLogSerial, activeMainTab, activityAuto, activityFilter, activityInterval, activityList, activityListFiltered, activityLoading, activityRunning, alwaysOnTop, appPkg, autoscroll, capturing, cmdGroup, cmdGroups, cmdOutput, cfg, collapsedSidebar, colorEditIndex, ctxMenu, currentLogErr, currentRunning, devGroups, deviceAlias, deviceClockActive, deviceClockOk, deviceClockSerial, deviceClockText, deviceInfo, deviceInfoLoading, devices, displayCmds, dumpsysOut, dumpsysService, editingNoteId, filterHistoryOpen, fmtMB, fmtRss, getpropFilter, getpropList, getpropListFiltered, getpropLoading, groupOpen, lastMsg, levelFilter, lockTopPkg, logEl, logFontStyle, managing, maximized, mergedView, newCmdArgs, newCmdGroup, newCmdIgnore, newCmdName, processAuto, processFilter, processInterval, processList, processListFiltered, processLoading, processRunning, procs, procsLoading, procFilterByPkg, procOptions, quickCommands, quickbarVisible, recording, regexFilter, runningMap, screenshotting, selectedProc, selectedSerial, serviceAuto, serviceFilter, serviceInterval, serviceList, serviceListFiltered, serviceLoading, serviceRunning, settingsOpen, tagFilter, tagHistory, tagWholeWord, terminalAddOpen, terminalCtxIndex, terminalCtxPos, terminalDeleteIndex, terminalNewName, terminalNewPath, terminalNewShell, terminalShortcuts, textFilter, textHistory, threadAuto, threadFilter, threadInterval, threadList, threadListFiltered, threadLoading, threadRunning, toastMsg, toastShow, updateInfo, wrapLines, manualProcMap } = State
 const { collapseAll, disconnectDevice, displayName, expandAll, openConnectModal, openDeviceMenu, reconnectDevice, refreshDevices, runAction, selectDevice, toggleGroup } = useDevices()
 const { saveCfg, addFilterHistory, removeFilterHistory } = useConfig()
+const { askDelete: askDeleteTerminal, cancelDelete: cancelDeleteTerminal, closeCtx: closeTerminalCtx, confirmDelete: confirmDeleteTerminal, launchShortcut: launchTerminalShortcut, openAdd: openTerminalAdd, openCtx: openTerminalCtx } = useTerminal()
 const { parseLocal } = useApk()
 
 const { clearKeywordFilter, clearLogs, browseLogDir, clearTagFilter, closeCtxMenu, commitNote, copySelection, editNote, exportLogs, findSegsFor, formatLogLine, onLogContextMenu, onLogKey, onLogMouseDown, onLogScrollSave, onLogWheel, onNoteInput, onNoteKey, onWheel, openFindFromCtx, openFindWindow, openFmt, openQuickFilter, refreshProcs, scrollToTop, selectAllLogs, toggleLatest, toggleLogcat } = useLogcat()
@@ -301,6 +304,11 @@ onBeforeUnmount(() => { if (getpropTimer) clearInterval(getpropTimer) })
         <span class="menu-sep" aria-hidden="true"></span>
         <button @click="settingsOpen = true">{{ t('menu.settings') }}</button>
         <button @click="aboutOpen = true">{{ t('menu.about') }}</button>
+        <span class="menu-sep" aria-hidden="true"></span>
+        <button v-for="(s, i) in terminalShortcuts" :key="'term-' + i" class="menu-terminal-shortcut"
+                :title="t('terminal.openTip', { path: s.path })"
+                @click="launchTerminalShortcut(s)" @contextmenu="openTerminalCtx(i, $event)">{{ s.name }}</button>
+        <button class="menu-terminal-add" :title="t('terminal.addTitle')" @click="openTerminalAdd">+</button>
       </div>
       <div class="win-ctl">
         <!-- 设备时钟：紧邻最小化左侧。启动后默认不记时，点击一次才激活并开始同步设备时间（MM-dd HH:mm:ss） -->
@@ -804,6 +812,28 @@ onBeforeUnmount(() => { if (getpropTimer) clearInterval(getpropTimer) })
 
     <!-- 非阻断式进行中指示（安装 APK 等后台任务），不遮挡任何元素 -->
     <BusyIndicator />
+
+    <!-- 终端快捷入口：右键菜单 + 删除二次确认 -->
+    <div v-if="terminalCtxIndex >= 0" class="ctx-overlay" @click="closeTerminalCtx" @contextmenu.prevent="closeTerminalCtx"></div>
+    <div v-if="terminalCtxIndex >= 0" class="dev-ctx-menu"
+         :style="{ left: terminalCtxPos.x + 'px', top: terminalCtxPos.y + 'px' }">
+      <button class="dev-ctx-item" @click="askDeleteTerminal(terminalCtxIndex)">{{ t('terminal.delete') }}</button>
+    </div>
+    <div v-if="terminalDeleteIndex >= 0" class="modal-mask" @click.self="cancelDeleteTerminal">
+      <div class="modal">
+        <div class="modal-head">{{ t('terminal.deleteTitle') }}</div>
+        <div class="modal-body">
+          <p>{{ t('terminal.deleteConfirm', { name: terminalShortcuts[terminalDeleteIndex]?.name || '' }) }}</p>
+        </div>
+        <div class="modal-foot">
+          <button @click="cancelDeleteTerminal">{{ t('common.cancel') }}</button>
+          <button class="danger" @click="confirmDeleteTerminal">{{ t('common.delete') }}</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 终端快捷入口新增弹窗 -->
+    <TerminalShortcutModal />
 
     <!-- Toast -->
     <div v-if="toastShow" class="toast">{{ toastMsg }}</div>

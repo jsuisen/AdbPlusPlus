@@ -26,7 +26,7 @@ export const DEFAULT_FILTER_HISTORY_MAX = 20
 
 // 过滤历史：tag = Tag 过滤，text = 关键字过滤；元素 { text, locked }，数组顺序即「最近在前」。
 // 与 cfg 同域：cfg 是唯一持久化入口，历史随 config:save 一起落盘，不另开 IPC。
-export const cfg = ref({ lang: '', theme: 'system', sidebarWidth: 208, bgEnabled: false, bgImage: '', bgZones: { chrome: { enabled: false, color: '', alpha: 100 }, log: { enabled: false, color: '', alpha: 100 } }, keycodeLangMode: 'follow', quickCommands: [], lastSerial: '', hiddenSerials: [], outDir: '', targetPkg: '', configPath: '', autoLog: false, appLogEnabled: false, appLogDir: '', closeOnOuterClick: false, checkUpdateOnStartup: true, updateDismissedDate: '', cursorMoveNoScroll: true, logColors: { ...DEFAULT_LOG_COLORS }, logBgColors: { ...DEFAULT_LOG_BG_COLORS }, logBgOn: { ...DEFAULT_LOG_BG_ON }, logFont: { ...DEFAULT_LOG_FONT }, captureArgs: '-p -vv -s 0 -w', captureDeviceDir: '/sdcard/adbpp_captures/', captureLocalDir: '', captureAsRoot: false, screenshotDir: '', maxRender: 20000, filterHistoryMax: DEFAULT_FILTER_HISTORY_MAX, filterHistory: { tag: [], text: [] }, lastConnectIp: '', lastConnectPort: '5555', connectHistory: [], autoReconnect: true, autoReconnectInterval: 5, wheelDownLockBottom: true, logWheelSpeed: 1, screenshotInterval: 1000 })
+export const cfg = ref({ lang: '', theme: 'system', sidebarWidth: 208, bgEnabled: false, bgImage: '', bgZones: { chrome: { enabled: false, color: '', alpha: 100 }, log: { enabled: false, color: '', alpha: 100 } }, keycodeLangMode: 'follow', quickCommands: [], terminalShortcuts: [], lastSerial: '', hiddenSerials: [], outDir: '', targetPkg: '', configPath: '', autoLog: false, appLogEnabled: false, appLogDir: '', closeOnOuterClick: false, checkUpdateOnStartup: true, updateDismissedDate: '', cursorMoveNoScroll: true, logColors: { ...DEFAULT_LOG_COLORS }, logBgColors: { ...DEFAULT_LOG_BG_COLORS }, logBgOn: { ...DEFAULT_LOG_BG_ON }, logFont: { ...DEFAULT_LOG_FONT }, captureArgs: '-p -vv -s 0 -w', captureDeviceDir: '/sdcard/adbpp_captures/', captureLocalDir: '', captureAsRoot: false, screenshotDir: '', maxRender: 20000, filterHistoryMax: DEFAULT_FILTER_HISTORY_MAX, filterHistory: { tag: [], text: [] }, lastConnectIp: '', lastConnectPort: '5555', connectHistory: [], autoReconnect: true, autoReconnectInterval: 5, wheelDownLockBottom: true, logWheelSpeed: 1, screenshotInterval: 1000 })
 
 // 过滤框「历史」下拉当前展开项：'' | 'tag' | 'text'（同一时刻只开一个）
 export const filterHistoryOpen = ref('')
@@ -57,3 +57,13 @@ export const collapsedSidebar = ref(false)
 
 // 快捷按钮区是否展开（默认收起隐藏；状态栏「快捷按钮」开关切换）
 export const quickbarVisible = ref(false)
+
+// 顶部「+」终端快捷入口：列表本体存 cfg.value.terminalShortcuts（随配置跨重启持久），
+// 以下只承载弹窗 / 右键菜单的瞬态。按钮配置形如 { name, path, shell }。
+export const terminalAddOpen = ref(false)
+export const terminalNewName = ref('')
+export const terminalNewPath = ref('')
+export const terminalNewShell = ref('cmd')
+export const terminalCtxIndex = ref(-1)
+export const terminalCtxPos = ref({ x: 0, y: 0 })
+export const terminalDeleteIndex = ref(-1)

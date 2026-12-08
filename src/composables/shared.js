@@ -30,6 +30,31 @@ export function unescapeRegexTag(s) {
   return s.replace(/\\([.*+?^${}()|[\]\\])/g, '$1')
 }
 
+// 命令行分词：把用户输入的整行拆成 spawn 参数数组。
+// 双引号/单引号包裹的 token 保留空格；双引号内 \" 与 \\ 按 Windows 习惯转义。
+// 刻意不支持管道、重定向、&& 等 shell 元字符——本机命令一律参数数组 spawn，不拼 shell 字符串。
+export function splitCommandArgs(line) {
+  const s = String(line == null ? '' : line)
+  const out = []
+  let cur = ''
+  let has = false
+  let quote = ''
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i]
+    if (quote) {
+      if (ch === quote) { quote = ''; has = true }
+      else if (ch === '\\' && quote === '"' && i + 1 < s.length && /["\\]/.test(s[i + 1])) { cur += s[++i]; has = true }
+      else { cur += ch; has = true }
+    } else if (ch === '"' || ch === "'") {
+      quote = ch; has = true
+    } else if (/\s/.test(ch)) {
+      if (has) { out.push(cur); cur = ''; has = false }
+    } else { cur += ch; has = true }
+  }
+  if (has) out.push(cur)
+  return out
+}
+
 // 结果弹窗正文：把 adb 子进程的 exit code / stdout / stderr 一起带上，方便复制排查。
 // cmd 可选，传入时首行写成可复用的 "$ adb ..." 命令行。
 export function cmdDetail(r, cmd) {

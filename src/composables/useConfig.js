@@ -170,6 +170,23 @@ function onFilterHistoryMaxChange() {
   saveCfg()
 }
 
+// 终端快捷入口形状归一化：与主进程 main/config.js 同名函数同规则，防导入文件塞入畸形项。
+function normalizeTerminalShortcuts(raw) {
+  const arr = Array.isArray(raw) ? raw : []
+  const shells = ['cmd', 'powershell', 'bash']
+  const seen = new Set()
+  const out = []
+  for (const it of arr) {
+    if (!it || typeof it !== 'object') continue
+    const name = String(it.name || '').trim()
+    const p = String(it.path || '').trim()
+    if (!name || !p || seen.has(name)) continue
+    seen.add(name)
+    out.push({ name, path: p, shell: shells.includes(it.shell) ? it.shell : 'cmd' })
+  }
+  return out
+}
+
 function maskClose(action) { if (cfg.value.closeOnOuterClick) action() }
 
 function onLogColorChange() { saveCfg() }
@@ -293,6 +310,10 @@ function applyConfig(c, { applyDeviceState = true } = {}) {
   cfg.value.bgEnabled = !!c.bgEnabled
   cfg.value.bgImage = typeof c.bgImage === 'string' ? c.bgImage : ''
   cfg.value.bgZones = normalizeBgZones(c.bgZones)
+  // 终端快捷入口：旧配置缺字段时保留当前列表，不因导入而清空用户已保存的按钮。
+  if (Object.prototype.hasOwnProperty.call(c, 'terminalShortcuts')) {
+    cfg.value.terminalShortcuts = normalizeTerminalShortcuts(c.terminalShortcuts)
+  }
   // 用户主动「关闭」过的网络设备：只接受字符串数组，避免异常配置让设备列表过滤抛错。
   if (Array.isArray(c.hiddenSerials)) cfg.value.hiddenSerials = c.hiddenSerials.filter((s) => typeof s === 'string' && s).map((s) => s.trim())
   // 连接历史形状归一化：旧配置缺字段 → 空数组；异常形状 → 空数组，避免下拉渲染时抛错。
@@ -397,7 +418,7 @@ async function doImportSettings(p) {
     return { ok: false, text: t('toast.invalidConfig') + t('common.fileLine') + p }
   }
   // 至少含一个已知配置键，避免误导入无关 JSON 把当前配置清空
-  const known = ['quickCommands', 'levelFilter', 'tagFilter', 'textFilter', 'lastSerial', 'hiddenSerials', 'outDir', 'targetPkg', 'configPath', 'autoLog', 'appLogEnabled', 'appLogDir', 'logColors', 'logColorBold', 'logBgColors', 'logBgOn', 'logColorRules', 'logFont', 'keyButtons', 'textButtons', 'tapButtons', 'swipeButtons', 'captureArgs', 'captureDeviceDir', 'captureLocalDir', 'captureAsRoot', 'screenshotDir', 'screenshotInterval', 'maxRender', 'filterHistoryMax', 'filterHistory', 'lastConnectIp', 'lastConnectPort', 'connectHistory', 'autoReconnect', 'autoReconnectInterval', 'wheelDownLockBottom', 'logWheelSpeed', 'closeOnOuterClick', 'cursorMoveNoScroll', 'theme', 'sidebarWidth', 'bgEnabled', 'bgImage', 'bgZones']
+  const known = ['quickCommands', 'terminalShortcuts', 'levelFilter', 'tagFilter', 'textFilter', 'lastSerial', 'hiddenSerials', 'outDir', 'targetPkg', 'configPath', 'autoLog', 'appLogEnabled', 'appLogDir', 'logColors', 'logColorBold', 'logBgColors', 'logBgOn', 'logColorRules', 'logFont', 'keyButtons', 'textButtons', 'tapButtons', 'swipeButtons', 'captureArgs', 'captureDeviceDir', 'captureLocalDir', 'captureAsRoot', 'screenshotDir', 'screenshotInterval', 'maxRender', 'filterHistoryMax', 'filterHistory', 'lastConnectIp', 'lastConnectPort', 'connectHistory', 'autoReconnect', 'autoReconnectInterval', 'wheelDownLockBottom', 'logWheelSpeed', 'closeOnOuterClick', 'cursorMoveNoScroll', 'theme', 'sidebarWidth', 'bgEnabled', 'bgImage', 'bgZones']
   if (!known.some(k => k in data)) {
     return { ok: false, text: t('toast.noConfigItems') + t('common.fileLine') + p }
   }

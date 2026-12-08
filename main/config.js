@@ -63,6 +63,23 @@ function normalizeBgZones(raw) {
   return out
 }
 
+// 终端快捷入口形状收敛：只接受合法 shell 与非空名称/路径，重名只保留第一项。
+function normalizeTerminalShortcuts(raw) {
+  const arr = Array.isArray(raw) ? raw : []
+  const shells = ['cmd', 'powershell', 'bash']
+  const seen = new Set()
+  const out = []
+  for (const it of arr) {
+    if (!it || typeof it !== 'object') continue
+    const name = String(it.name || '').trim()
+    const p = String(it.path || '').trim()
+    if (!name || !p || seen.has(name)) continue
+    seen.add(name)
+    out.push({ name, path: p, shell: shells.includes(it.shell) ? it.shell : 'cmd' })
+  }
+  return out
+}
+
 const DEFAULT = {
   lang: '',            // 界面语言 id：空 = 首次启动按系统语言探测；外部语言包 id 亦可直接写这里
   theme: 'system',     // 界面主题：'system' 跟随系统 / 'light' 浅色 / 'dark' 深色；非法值在启动时回落 system
@@ -72,6 +89,7 @@ const DEFAULT = {
   bgZones: normalizeBgZones(), // { chrome, log } 各自 enabled / color / alpha
   keycodeLangMode: 'follow', // KEYCODE 描述语言：'follow' 跟随界面 / 'en' 始终英文（本机偏好，不随设置导入导出）
   quickCommands: [],   // [{ name, args: string[] }]
+  terminalShortcuts: [], // 顶部「+」终端快捷入口：[{ name, path, shell: cmd|powershell|bash }]
   levelFilter: '',     // V/D/I/W/E/F 或空
   tagFilter: '',
   textFilter: '',
@@ -124,6 +142,7 @@ export function loadConfig() {
   merged.bgEnabled = !!merged.bgEnabled
   merged.bgImage = typeof merged.bgImage === 'string' ? merged.bgImage : ''
   merged.bgZones = normalizeBgZones(raw.bgZones)
+  merged.terminalShortcuts = normalizeTerminalShortcuts(raw.terminalShortcuts)
   // 自动重连：旧配置缺字段走默认；异常值收敛到 1~3600 秒，避免 0 间隔把 adb 打爆
   merged.autoReconnect = !!merged.autoReconnect
   let retrySec = Number(merged.autoReconnectInterval)
