@@ -1,8 +1,8 @@
 // 本机命令通道：本机程序执行 + 独立终端窗口启动。
 // 硬约束：system:run 一律参数数组 spawn，不拼 shell 字符串、不借 cmd.exe 转发。
 // 例外是「启动终端本身」：Windows 上 detached + stdio ignore 只给 DETACHED_PROCESS，
-// cmd/powershell 拿不到控制台会秒退，所以必须经 cmd /c start 显式申请新控制台。
-// 路径由 /D 指定；Windows 路径不允许含双引号，statSync 已挡住非法字符。
+// cmd/powershell 拿不到控制台会秒退，所以经 PowerShell Start-Process 申请新控制台，
+// 脚本用 -EncodedCommand（base64）传递，避免多层引号被不同 shell 各解析一遍。
 import { ipcMain } from 'electron'
 import { spawn, execFileSync } from 'node:child_process'
 import fs from 'node:fs'
@@ -52,11 +52,16 @@ function findGitBash() {
   return ''
 }
 
-// start "" /D "<路径>" <终端命令>：start 给目标进程分配新控制台窗口，
-// /D 直接把工作目录设过去；detached 让窗口不随本程序退出。
-function launchTerminal(target, cwd) {
-  const line = `start "" /D "${cwd}" ${target}`
-  const child = spawn('cmd.exe', ['/c', line], { detached: true, stdio: 'ignore', windowsHide: false })
+// 用 PowerShell Start-Process 开独立控制台窗口并设工作目录。
+// 脚本走 -EncodedCommand（UTF-16LE base64），命令行里只有一段 base64，不存在 cmd /c
+// 那种「Node 加引号 + cmd 按自己规则剥离」导致反斜杠碎片被当可执行文件的坑。
+function launchTerminal(exe, arg, cwd) {
+  const q = (s) => String(s).replace(/'/g, "''")
+  const script = `Start-Process -FilePath '${q(exe)}'${arg ? ` -ArgumentList '${q(arg)}'` : ''} -WorkingDirectory '${q(cwd)}'`
+  const encoded = Buffer.from(script, 'utf16le').toString('base64')
+  const child = spawn('powershell.exe', ['-NoProfile', '-EncodedCommand', encoded], {
+    detached: true, stdio: 'ignore', windowsHide: true
+  })
   child.on('error', (e) => console.error('[system] 终端启动失败:', e.message))
   child.unref()
 }
@@ -79,14 +84,14 @@ export function registerSystemIpc() {
   // 顶部「+」快捷入口：打开独立终端窗口并切到指定目录。
   ipcMain.handle(SYSTEM_OPEN_TERMINAL, async (_e, payload) => {
     const { shell, cwd } = normalizeOpenTerminal(payload)
-    if (shell === 'cmd') launchTerminal('cmd.exe /K', cwd)
-    else if (shell === 'powershell') launchTerminal('powershell.exe -NoExit', cwd)
+    if (shell === 'cmd') launchTerminal('cmd.exe', '/K', cwd)
+    else if (shell === 'powershell') launchTerminal('powershell.exe', '-NoExit', cwd)
     else {
       const gitBash = findGitBash()
-      if (gitBash) launchTerminal(`"${gitBash}" -i`, cwd) // -i：交互 shell
+      if (gitBash) launchTerminal(gitBash, '-i', cwd) // -i：交互 shell
       else {
         if (!fs.existsSync('C:\\Windows\\System32\\wsl.exe')) throw new Error(mt('err.terminalWslMissing'))
-        launchTerminal('wsl.exe', cwd)
+        launchTerminal('wsl.exe', '', cwd)
       }
     }
     return { ok: true, shell, cwd }
