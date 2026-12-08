@@ -70,3 +70,4 @@ export const terminalNewShell = ref('cmd')
 export const terminalCtxIndex = ref(-1)
 export const terminalCtxPos = ref({ x: 0, y: 0 })
 export const terminalDeleteIndex = ref(-1)
+export const terminalEditIndex = ref(-1) // >=0 表示弹窗处于「修改」模式，对应按钮下标

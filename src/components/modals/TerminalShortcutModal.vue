@@ -3,9 +3,9 @@
 import * as State from '@/composables/state'
 import { t } from '@/i18n'
 import AppSelect from '../AppSelect.vue'
-import { addShortcut, browsePath } from '@/composables/useTerminal'
+import { browsePath, saveShortcut } from '@/composables/useTerminal'
 
-const { terminalAddOpen, terminalNewName, terminalNewPath, terminalNewShell } = State
+const { terminalAddOpen, terminalNewName, terminalNewPath, terminalNewShell, terminalEditIndex } = State
 
 const shells = [
   { value: 'cmd', label: 'cmd' },
@@ -18,7 +18,7 @@ const shells = [
   <div v-if="terminalAddOpen" class="modal-mask" @click.self="terminalAddOpen = false">
     <div class="modal connect-modal">
       <div class="modal-head">
-        {{ t('terminal.addTitle') }}
+        {{ terminalEditIndex >= 0 ? t('terminal.editTitle') : t('terminal.addTitle') }}
         <button class="modal-x" :aria-label="t('common.close')" :title="t('common.close')" @click="terminalAddOpen = false">×</button>
       </div>
       <div class="modal-body connect-body">
@@ -29,7 +29,7 @@ const shells = [
       </div>
       <div class="modal-foot">
         <button @click="terminalAddOpen = false">{{ t('common.cancel') }}</button>
-        <button class="primary" @click="addShortcut">{{ t('common.confirm') }}</button>
+        <button class="primary" @click="saveShortcut">{{ t('common.confirm') }}</button>
       </div>
     </div>
   </div>

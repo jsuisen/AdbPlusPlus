@@ -1,7 +1,8 @@
 // 本机命令通道：本机程序执行 + 独立终端窗口启动。
-// 硬约束：一律参数数组 spawn，不拼 shell 字符串、不借 cmd.exe 转发。
-// 唯一例外是「启动终端本身」——终端要交互，参数只有固定的 /K、-NoExit 等，
-// 工作目录通过 spawn 的 cwd 选项传入，用户输入不进命令行字符串。
+// 硬约束：system:run 一律参数数组 spawn，不拼 shell 字符串、不借 cmd.exe 转发。
+// 例外是「启动终端本身」：Windows 上 detached + stdio ignore 只给 DETACHED_PROCESS，
+// cmd/powershell 拿不到控制台会秒退，所以必须经 cmd /c start 显式申请新控制台。
+// 路径由 /D 指定；Windows 路径不允许含双引号，statSync 已挡住非法字符。
 import { ipcMain } from 'electron'
 import { spawn, execFileSync } from 'node:child_process'
 import fs from 'node:fs'
@@ -51,9 +52,11 @@ function findGitBash() {
   return ''
 }
 
-// detached + stdio ignore：终端窗口独立于本程序存活；windowsHide:false 让 Windows 真的弹出控制台。
-function launchTerminal(exe, args, cwd) {
-  const child = spawn(exe, args, { cwd, detached: true, stdio: 'ignore', windowsHide: false })
+// start "" /D "<路径>" <终端命令>：start 给目标进程分配新控制台窗口，
+// /D 直接把工作目录设过去；detached 让窗口不随本程序退出。
+function launchTerminal(target, cwd) {
+  const line = `start "" /D "${cwd}" ${target}`
+  const child = spawn('cmd.exe', ['/c', line], { detached: true, stdio: 'ignore', windowsHide: false })
   child.on('error', (e) => console.error('[system] 终端启动失败:', e.message))
   child.unref()
 }
@@ -73,15 +76,18 @@ export function registerSystemIpc() {
     })
   })
 
-  // 顶部「+」快捷入口：打开独立终端，工作目录直接由 cwd 选项指定。
+  // 顶部「+」快捷入口：打开独立终端窗口并切到指定目录。
   ipcMain.handle(SYSTEM_OPEN_TERMINAL, async (_e, payload) => {
     const { shell, cwd } = normalizeOpenTerminal(payload)
-    if (shell === 'cmd') launchTerminal('cmd.exe', ['/K'], cwd)
-    else if (shell === 'powershell') launchTerminal('powershell.exe', ['-NoExit'], cwd)
+    if (shell === 'cmd') launchTerminal('cmd.exe /K', cwd)
+    else if (shell === 'powershell') launchTerminal('powershell.exe -NoExit', cwd)
     else {
       const gitBash = findGitBash()
-      if (gitBash) launchTerminal(gitBash, ['-i'], cwd) // -i：确保拿到的是交互 shell
-      else launchTerminal('wsl.exe', ['--cd', cwd], cwd) // 未装 Git Bash → 回退 WSL
+      if (gitBash) launchTerminal(`"${gitBash}" -i`, cwd) // -i：交互 shell
+      else {
+        if (!fs.existsSync('C:\\Windows\\System32\\wsl.exe')) throw new Error(mt('err.terminalWslMissing'))
+        launchTerminal('wsl.exe', cwd)
+      }
     }
     return { ok: true, shell, cwd }
   })

@@ -2,7 +2,7 @@
 // 列表本体是 cfg.value.terminalShortcuts（唯一事实源），saveCfg 负责跨重启持久化；
 // 本模块只操作该数组，不另建一份镜像状态，避免导入配置/保存配置时两边不同步。
 import { t } from '@/i18n'
-import { api, cfg, terminalAddOpen, terminalNewName, terminalNewPath, terminalNewShell, terminalCtxIndex, terminalCtxPos, terminalDeleteIndex } from './state'
+import { api, cfg, terminalAddOpen, terminalNewName, terminalNewPath, terminalNewShell, terminalCtxIndex, terminalCtxPos, terminalDeleteIndex, terminalEditIndex } from './state'
 import { saveCfg } from './useConfig'
 import { toast } from './useUi'
 
@@ -16,9 +16,22 @@ function currentList() {
 }
 
 function openAdd() {
+  terminalEditIndex.value = -1
   terminalNewName.value = ''
   terminalNewPath.value = ''
   terminalNewShell.value = 'cmd'
+  terminalAddOpen.value = true
+}
+
+// 右键「修改」：把当前项回填进同一个弹窗，保存时按 index 覆盖而不是追加。
+function openEdit(index) {
+  const item = currentList()[index]
+  if (!item) return
+  terminalEditIndex.value = index
+  terminalNewName.value = String(item.name || '')
+  terminalNewPath.value = String(item.path || '')
+  terminalNewShell.value = SHELLS.includes(item.shell) ? item.shell : 'cmd'
+  closeCtx()
   terminalAddOpen.value = true
 }
 
@@ -29,16 +42,23 @@ async function browsePath() {
   if (p) terminalNewPath.value = p
 }
 
-function addShortcut() {
+function saveShortcut() {
   const name = terminalNewName.value.trim()
   const path = terminalNewPath.value.trim()
   const shell = terminalNewShell.value
   if (!name || !path || !SHELLS.includes(shell)) { toast(t('terminal.formRequired')); return }
-  if (currentList().some((x) => x && x.name === name)) { toast(t('terminal.duplicateName')); return }
-  cfg.value.terminalShortcuts = currentList().concat([{ name, path, shell }])
+  const editing = terminalEditIndex.value
+  const current = currentList()
+  // 重名校验排除自身，否则修改时只改路径也会被自己的旧名字挡住。
+  if (current.some((x, i) => x && i !== editing && x.name === name)) { toast(t('terminal.duplicateName')); return }
+  const next = current.slice()
+  if (editing >= 0 && next[editing]) next[editing] = { name, path, shell }
+  else next.push({ name, path, shell })
+  cfg.value.terminalShortcuts = next
+  terminalEditIndex.value = -1
   terminalAddOpen.value = false
   saveCfg(true)
-  toast(t('terminal.added'))
+  toast(editing >= 0 ? t('terminal.updated') : t('terminal.added'))
 }
 
 function openCtx(index, e) {
@@ -71,13 +91,14 @@ function confirmDelete() {
 async function launchShortcut(item) {
   try {
     await api.invoke('system:openTerminal', { shell: item.shell, cwd: item.path })
+    toast(t('terminal.opened', { name: item.name }))
   } catch (e) {
     toast(t('terminal.openFailed') + e.message)
   }
 }
 
 export function useTerminal() {
-  return { addShortcut, askDelete, browsePath, cancelDelete, closeCtx, confirmDelete, launchShortcut, openAdd, openCtx }
+  return { askDelete, browsePath, cancelDelete, closeCtx, confirmDelete, launchShortcut, openAdd, openCtx, openEdit, saveShortcut }
 }
 
-export { addShortcut, askDelete, browsePath, cancelDelete, closeCtx, confirmDelete, launchShortcut, openAdd, openCtx }
+export { askDelete, browsePath, cancelDelete, closeCtx, confirmDelete, launchShortcut, openAdd, openCtx, openEdit, saveShortcut }
