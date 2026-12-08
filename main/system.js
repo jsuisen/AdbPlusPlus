@@ -1,11 +1,14 @@
 // 本机命令通道：本机程序执行 + 独立终端窗口启动。
 // 硬约束：system:run 一律参数数组 spawn，不拼 shell 字符串、不借 cmd.exe 转发。
 // 例外是「启动终端本身」：Windows 上 detached + stdio ignore 只给 DETACHED_PROCESS，
-// cmd/powershell 拿不到控制台会秒退，所以经 PowerShell Start-Process 申请新控制台，
-// 脚本用 -EncodedCommand（base64）传递，避免多层引号被不同 shell 各解析一遍。
+// cmd/powershell 拿不到控制台会秒退，必须显式 start 申请新控制台。
+// 命令写进固定 .bat 再让 cmd /c 执行：不经过 Node 的参数转义，也没有 EncodedCommand
+//（企业安全软件常拦这个参数），路径由 start /D 指定。
 import { ipcMain } from 'electron'
 import { spawn, execFileSync } from 'node:child_process'
 import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
 import { SYSTEM_RUN, SYSTEM_OPEN_TERMINAL } from '../shared/ipc-channels.js'
 import { mt } from './i18n.js'
 
@@ -52,16 +55,14 @@ function findGitBash() {
   return ''
 }
 
-// 用 PowerShell Start-Process 开独立控制台窗口并设工作目录。
-// 脚本走 -EncodedCommand（UTF-16LE base64），命令行里只有一段 base64，不存在 cmd /c
-// 那种「Node 加引号 + cmd 按自己规则剥离」导致反斜杠碎片被当可执行文件的坑。
+// 固定 .bat：cmd /c 只读文件里的命令行，不经 Node 的 CreateProcess 参数转义。
+// start 的 "" 是空标题，/D 指定工作目录，后面是目标 exe 与参数。
 function launchTerminal(exe, arg, cwd) {
-  const q = (s) => String(s).replace(/'/g, "''")
-  const script = `Start-Process -FilePath '${q(exe)}'${arg ? ` -ArgumentList '${q(arg)}'` : ''} -WorkingDirectory '${q(cwd)}'`
-  const encoded = Buffer.from(script, 'utf16le').toString('base64')
-  const child = spawn('powershell.exe', ['-NoProfile', '-EncodedCommand', encoded], {
-    detached: true, stdio: 'ignore', windowsHide: true
-  })
+  const bat = path.join(os.tmpdir(), 'adbpp-open-terminal.bat')
+  const target = arg ? `"${exe}" ${arg}` : `"${exe}"`
+  const line = `start "" /D "${cwd}" ${target}`
+  fs.writeFileSync(bat, '@echo off\r\n' + line + '\r\n', 'utf8')
+  const child = spawn('cmd.exe', ['/c', bat], { detached: true, stdio: 'ignore', windowsHide: true })
   child.on('error', (e) => console.error('[system] 终端启动失败:', e.message))
   child.unref()
 }
