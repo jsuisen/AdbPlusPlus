@@ -60,6 +60,9 @@ export const quickbarVisible = ref(false)
 
 // 顶部「+」终端快捷入口：列表本体存 cfg.value.terminalShortcuts（随配置跨重启持久），
 // 以下只承载弹窗 / 右键菜单的瞬态。按钮配置形如 { name, path, shell }。
+// terminalShortcuts 必须是 computed 镜像：模板只拿到顶层解构的 ref，
+// 直接操作 cfg.value.terminalShortcuts 后由这里响应，不另建一份会漂移的列表。
+export const terminalShortcuts = computed(() => cfg.value.terminalShortcuts || [])
 export const terminalAddOpen = ref(false)
 export const terminalNewName = ref('')
 export const terminalNewPath = ref('')

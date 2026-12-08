@@ -23,7 +23,7 @@ const shells = [
       </div>
       <div class="modal-body connect-body">
         <label class="cf-row"><span>{{ t('common.name') }}</span><input v-model="terminalNewName" :placeholder="t('terminal.namePlaceholder')" /></label>
-        <label class="cf-row"><span>{{ t('terminal.path') }}</span><input v-model="terminalNewPath" readonly :placeholder="t('terminal.pathPlaceholder')" /><button @click="browsePath">{{ t('common.browse') }}</button></label>
+        <label class="cf-row"><span>{{ t('terminal.path') }}</span><input v-model="terminalNewPath" :placeholder="t('terminal.pathPlaceholder')" /><button @click="browsePath">{{ t('common.browse') }}</button></label>
         <label class="cf-row"><span>{{ t('terminal.shell') }}</span><AppSelect v-model="terminalNewShell" :options="shells" /></label>
         <p class="muted small">{{ t('terminal.hint') }}</p>
       </div>
