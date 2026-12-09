@@ -11,6 +11,7 @@ import { onData, onFindWinFocusChange, onGlobalKey, refreshProcs, stopAutoLogFlu
 import { autoStartLogcatOnConnect, refreshDevices } from './useDevices'
 import { applyTheme, onThemeResolved } from './useTheme'
 import { restoreBackground } from './useBackground'
+import { onDeviceFileDevicesChanged } from './useDevicefile'
 
 let offData, offErr, offStderr, offClosed, offMax, offDevicesChanged, offProcChanged, offNetcapStarted, offNetcapStopped, offNetcapError, offOfflineLogStarted, offOfflineLogStopped, offUpdate, offTheme
 let startupProcTimer = null
@@ -63,7 +64,7 @@ onMounted(async () => {
   try { maximized.value = await api.invoke('window:isMaximized') } catch {}
   try { alwaysOnTop.value = !!(await api.invoke('window:isAlwaysOnTop')) } catch {}
   offMax = api.on('window:maximize-state', (v) => { maximized.value = !!v })
-  offDevicesChanged = api.on('adb:devicesChanged', () => { if (!refreshing.value) refreshDevices() })
+  offDevicesChanged = api.on('adb:devicesChanged', () => { if (!refreshing.value) refreshDevices(); onDeviceFileDevicesChanged() })
   offProcChanged = api.on('proc:changed', (serial) => refreshProcs(serial))   // 日志流中检测到进程启停即刷新该设备进程下拉
   // 网络抓包事件订阅
   offNetcapStarted = api.on('netcap:started', onNetcapStarted)

@@ -5,6 +5,7 @@ import { checkForUpdates } from './versioncheck.js'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { registerAdbIpc } from './adb.js'
+import { registerDeviceFileIpc } from './devicefile.js'
 import { registerLogcatIpc, stopAllLogcatSessions } from './logcat.js'
 import { registerMediaIpc } from './media.js'
 import { registerNetcapIpc } from './netcap.js'
@@ -65,6 +66,7 @@ function createWindow() {
   registerLogcatIpc(win)   // 需要 win 引用推送实时行
   registerDeviceTrackerIpc(win)   // 长驻跟踪设备连接事件，变化时推送渲染进程刷新
   registerAdbIpc()
+  registerDeviceFileIpc()   // 设备文件浏览：主进程校验路径、执行 ls 与写操作
   registerMediaIpc()
   registerNetcapIpc(win)   // 网络抓包：设备端 tcpdump 常驻 + 停止刷盘 + 按需 pull（需 win 推送事件）
   registerOfflineLogIpc(win) // 离线日志：设备端 nohup logcat 后台落盘，adbd 断开也不中断
