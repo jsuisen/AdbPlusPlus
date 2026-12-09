@@ -30,6 +30,57 @@ const walk = (dir) => fs.readdirSync(dir).flatMap(f => {
   ok('tsc 未定义名/重复/导出冲突', errs.length === 0, errs.slice(0, 3).join(' | '))
 }
 
+// ---------- 1.5 本地 JS 具名导入必须真实导出 ----------
+// tsc --checkJs 只查「用了未定义名」，不查「import 了一个目标文件并未导出的名字」；
+// useApp 曾因漏写 export 而在模块链接期白屏，静态门禁必须兜住这一类。
+{
+  const localJs = [...walk('src'), ...walk('shared'), ...walk('main')]
+  const resolveSpec = (fromFile, spec) => {
+    let base
+    if (spec.startsWith('@shared/')) base = path.join('shared', spec.slice(8))
+    else if (spec.startsWith('@/')) base = path.join('src', spec.slice(2))
+    else if (spec.startsWith('.')) base = path.join(path.dirname(fromFile), spec)
+    else return null
+    for (const c of [base, base + '.js', path.join(base, 'index.js')]) {
+      if (fs.existsSync(c) && fs.statSync(c).isFile()) return path.normalize(c)
+    }
+    return null
+  }
+  const exportCache = new Map()
+  const exportsOf = (file, seen = new Set()) => {
+    const key = path.normalize(file)
+    if (exportCache.has(key)) return exportCache.get(key)
+    if (seen.has(key)) return new Set()
+    seen.add(key)
+    const names = new Set()
+    const src = read(file)
+    for (const m of src.matchAll(/export\s+(?:async\s+)?(?:function|const|let|var|class)\s+([A-Za-z_$][\w$]*)/g)) names.add(m[1])
+    for (const m of src.matchAll(/export\s*\{([^}]*)\}/gs)) {
+      for (let n of m[1].split(',')) { n = n.trim().split(/\s+as\s+/).pop(); if (n) names.add(n) }
+    }
+    for (const m of src.matchAll(/export\s+\*\s+from\s+'([^']+)'/g)) {
+      const t = resolveSpec(file, m[1])
+      if (t) for (const n of exportsOf(t, seen)) names.add(n)
+    }
+    exportCache.set(key, names)
+    return names
+  }
+  const bad = []
+  for (const f of localJs) {
+    const src = read(f)
+    for (const m of src.matchAll(/import\s*\{([^}]*)\}\s*from\s*'([^']+)'/g)) {
+      const target = resolveSpec(f, m[2])
+      if (!target) continue
+      const names = exportsOf(target)
+      for (const raw of m[1].split(',')) {
+        const n = raw.trim().split(/\s+as\s+/)[0]
+        if (n && !names.has(n)) bad.push(path.relative('.', f) + ' -> ' + m[2] + ': ' + n)
+      }
+    }
+  }
+  ok('本地 JS 具名导入均有真实导出', bad.length === 0, bad.slice(0, 3).join(' | '))
+}
+
 // ---------- 2. main/ 通道常量 ----------
 {
   const chSrc = read('shared/ipc-channels.js')
@@ -134,7 +185,7 @@ const walk = (dir) => fs.readdirSync(dir).flatMap(f => {
   for (const m of script.matchAll(/import\s*\{([^}]*)\}\s*from\s*'[^']*'/g)) m[1].split(',').forEach(n => defined.add(n.trim().split(/\s+as\s+/).pop().trim()))
   // 默认导入（如 v-html 用的 SVG ?raw 常量）也要登记，否则模板标识符扫描误报
   for (const m of script.matchAll(/import\s+([A-Za-z_$][\w$]*)\s+from\s*'[^']*'/g)) defined.add(m[1])
-  for (const m of script.matchAll(/\b(?:const|let|var)\s*\{([^}]*)\}\s*=/g)) m[1].split(',').forEach(n => defined.add(n.trim().split(':')[0].trim()))
+  for (const m of script.matchAll(/\b(?:const|let|var)\s*\{([^}]*)\}\s*=/g)) m[1].split(',').forEach(n => defined.add(n.trim().split(':').pop().trim()))
   for (const m of script.matchAll(/\b(?:const|let|var)\s+(\w+)/g)) defined.add(m[1])
   for (const m of script.matchAll(/\bfunction\s+(\w+)/g)) defined.add(m[1])
   const loopVars = new Set()
@@ -173,7 +224,7 @@ const walk = (dir) => fs.readdirSync(dir).flatMap(f => {
     const bound = new Set()
     for (const m of script.matchAll(/import\s*\{([^}]*)\}\s*from\s*'[^']*'/g)) m[1].split(',').forEach(n => bound.add(n.trim().split(/\s+as\s+/).pop().trim()))
     for (const m of script.matchAll(/import\s+([A-Za-z_$][\w$]*)\s+from\s*'[^']*'/g)) bound.add(m[1])
-    for (const m of script.matchAll(/\b(?:const|let|var)\s*\{([^}]*)\}\s*=/g)) m[1].split(',').forEach(n => bound.add(n.trim().split(':')[0].trim()))
+    for (const m of script.matchAll(/\b(?:const|let|var)\s*\{([^}]*)\}\s*=/g)) m[1].split(',').forEach(n => bound.add(n.trim().split(':').pop().trim()))
     for (const m of script.matchAll(/\b(?:const|let|var)\s+(\w+)/g)) bound.add(m[1])
     for (const m of script.matchAll(/\bfunction\s+(\w+)/g)) bound.add(m[1])
     // 前缀排除成员赋值：ctxMenu.visible = false 里的 visible 不是裸标识符，不该报

@@ -164,7 +164,8 @@ function initDeviceFile() {
 }
 
 // 由 useApp 的 adb:devicesChanged 回调调用；即使文件 tab 未挂载也要把状态收敛。
-function onDeviceFileDevicesChanged() {
+// 必须具名导出：useApp 在模块顶层静态 import 本函数，漏 export 会在模块链接期失败并白屏。
+export function onDeviceFileDevicesChanged() {
   const s = selectedSerial.value
   const d = (devices.value || []).find((x) => x.serial === s)
   if (!s || !d) {
