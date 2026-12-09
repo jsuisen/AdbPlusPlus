@@ -1097,4 +1097,7 @@
   <string name="terminal.pathPlaceholder">点「浏览…」选择本机目录</string>
   <string name="terminal.shell">终端</string>
   <string name="terminal.updated">终端快捷入口已更新</string>
+  <string name="fileExplorer.collapse">收起目录</string>
+  <string name="fileExplorer.expand">展开目录</string>
+  <string name="fileExplorer.newFile">新建文件</string>
 </resources>

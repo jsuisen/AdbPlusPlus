@@ -1,7 +1,7 @@
 // 设备文件浏览器行为层：唯一 IPC 调用方。缓存/请求序号放模块闭包，不进响应式状态。
 import { computed, watch } from 'vue'
 import { t } from '@/i18n'
-import { DEVICEFILE_DELETE, DEVICEFILE_LIST, DEVICEFILE_MKDIR, DEVICEFILE_OPEN, DEVICEFILE_RENAME } from '@shared/ipc-channels.js'
+import { DEVICEFILE_DELETE, DEVICEFILE_LIST, DEVICEFILE_MKDIR, DEVICEFILE_OPEN, DEVICEFILE_RENAME, DEVICEFILE_TOUCH } from '@shared/ipc-channels.js'
 import {
   api, cfg, devices, selectedSerial, showResult,
   dfBusy, dfEntries, dfError, dfExpanded, dfLoading, dfPath, dfPending,
@@ -201,7 +201,7 @@ async function runMutate(label, action, refreshPath, invalidatePath) {
   try {
     const r = await action()
     const ok = !!r && r.code === 0 && !r.error
-    showResult(t(label === 'pull' ? 'fileExplorer.download' : label === 'push' ? 'fileExplorer.upload' : label === 'mkdir' ? 'fileExplorer.mkdir' : label === 'rename' ? 'fileExplorer.rename' : label === 'delete' ? 'fileExplorer.delete' : 'fileExplorer.open'), resultBody(r), ok, { path: r && r.localPath ? r.localPath : '' })
+    showResult(t(label === 'pull' ? 'fileExplorer.download' : label === 'push' ? 'fileExplorer.upload' : label === 'mkdir' ? 'fileExplorer.mkdir' : label === 'touch' ? 'fileExplorer.newFile' : label === 'rename' ? 'fileExplorer.rename' : label === 'delete' ? 'fileExplorer.delete' : 'fileExplorer.open'), resultBody(r), ok, { path: r && r.localPath ? r.localPath : '' })
     invalidate(selectedSerial.value, refreshPath)
     if (invalidatePath) invalidate(selectedSerial.value, invalidatePath)
     await loadDirectory(refreshPath, true)
@@ -250,6 +250,15 @@ async function commitCreateDir(name) {
   return ok
 }
 
+async function commitCreateFile(name) {
+  const newName = String(name || '').trim()
+  if (!newName) { toast(t('fileExplorer.invalidPath')); return false }
+  const target = normalizePath(dfPath.value + '/' + newName)
+  const ok = await runMutate('touch', () => api.invoke(DEVICEFILE_TOUCH, { serial: plain(selectedSerial.value), path: plain(target) }), dfPath.value, target)
+  if (ok) dfSelected.value = newName
+  return ok
+}
+
 async function commitRename(name) {
   const e = selectedEntry.value
   if (!e) { toast(t('fileExplorer.selectEntry')); return false }
@@ -270,6 +279,10 @@ async function commitDelete() {
 
 function beginCreateDir() {
   dfPending.value = 'mkdir'
+  dfPendingName.value = ''
+}
+function beginCreateFile() {
+  dfPending.value = 'touch'
   dfPendingName.value = ''
 }
 function beginRename() {
@@ -295,7 +308,9 @@ async function commitPending() {
     if (ok) cancelPending()
     return
   }
-  const ok = mode === 'mkdir' ? await commitCreateDir(dfPendingName.value) : await commitRename(dfPendingName.value)
+  const ok = mode === 'mkdir' ? await commitCreateDir(dfPendingName.value)
+    : mode === 'touch' ? await commitCreateFile(dfPendingName.value)
+      : await commitRename(dfPendingName.value)
   if (ok) cancelPending()
 }
 
@@ -331,7 +346,7 @@ export function useDevicefile() {
     navigatePath: (p) => loadDirectory(p),
     selectEntry: (entry) => { dfSelected.value = entry && entry.name ? entry.name : '' },
     downloadSelected, uploadToCurrent, openSelected,
-    beginCreateDir, beginRename, beginDelete, cancelPending, commitPending,
+    beginCreateDir, beginCreateFile, beginRename, beginDelete, cancelPending, commitPending,
     toggleDir, toggleSort, showRawOutput
   }
 }

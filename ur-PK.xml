@@ -1097,4 +1097,7 @@
   <string name="terminal.pathPlaceholder">Click &quot;Browse...&quot; to pick a local folder</string>
   <string name="terminal.shell">Terminal</string>
   <string name="terminal.updated">Terminal shortcut updated</string>
+  <string name="fileExplorer.collapse">Collapse directory</string>
+  <string name="fileExplorer.expand">Expand directory</string>
+  <string name="fileExplorer.newFile">New file</string>
 </resources>

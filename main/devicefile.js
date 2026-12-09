@@ -1,7 +1,7 @@
 // 设备文件浏览：路径校验、ls 输出解析与文件操作全部收口在主进程。
 // 渲染进程只能传 serial / 设备绝对路径，绝不传本机 shell 命令。
 import { ipcMain, shell } from 'electron'
-import { DEVICEFILE_DELETE, DEVICEFILE_LIST, DEVICEFILE_MKDIR, DEVICEFILE_OPEN, DEVICEFILE_RENAME } from '../shared/ipc-channels.js'
+import { DEVICEFILE_DELETE, DEVICEFILE_LIST, DEVICEFILE_MKDIR, DEVICEFILE_OPEN, DEVICEFILE_RENAME, DEVICEFILE_TOUCH } from '../shared/ipc-channels.js'
 import { run } from './tools.js'
 import { assertIdent, shellLiteral } from './adb-safety.js'
 import fs from 'node:fs'
@@ -135,6 +135,18 @@ export function registerDeviceFileIpc() {
       const s = assertIdent(serial, 'serial')
       const target = assertRemotePath(p)
       const r = await run('adb.exe', shellArgs(s, ['shell', 'mkdir', shellLiteral(target)]), { timeoutMs: DEVICE_QUERY_TIMEOUT_MS })
+      return mutateResult(r)
+    } catch (e) {
+      return { code: -1, out: '', err: clip(e.message), error: 'invalidPath' }
+    }
+  })
+
+  ipcMain.handle(DEVICEFILE_TOUCH, async (_e, { serial, path: p } = {}) => {
+    try {
+      const s = assertIdent(serial, 'serial')
+      const target = assertRemotePath(p)
+      if (target === '/') throw new Error('不能创建根文件')
+      const r = await run('adb.exe', shellArgs(s, ['shell', 'touch', shellLiteral(target)]), { timeoutMs: DEVICE_QUERY_TIMEOUT_MS })
       return mutateResult(r)
     } catch (e) {
       return { code: -1, out: '', err: clip(e.message), error: 'invalidPath' }

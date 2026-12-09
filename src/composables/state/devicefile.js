@@ -10,5 +10,6 @@ export const dfBusy = ref('')
 export const dfError = ref('')
 export const dfRaw = ref('')
 export const dfSort = ref({ key: 'name', dir: 'asc' })
+// '' | 'mkdir' | 'touch' | 'rename' | 'delete'
 export const dfPending = ref('')
 export const dfPendingName = ref('')
