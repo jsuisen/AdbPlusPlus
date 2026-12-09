@@ -13,3 +13,5 @@ export const dfRaw = ref('')
 // '' | 'mkdir' | 'touch' | 'rename' | 'delete'
 export const dfPending = ref('')
 export const dfPendingName = ref('')
+// 会话内文件剪贴板：{ mode: 'cut' | 'copy', path, name, kind }
+export const dfClipboard = ref(null)

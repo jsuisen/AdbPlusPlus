@@ -1,10 +1,10 @@
 // 设备文件浏览器行为层：唯一 IPC 调用方。完整树按目录缓存 children，按 dfExpanded 展平成可见行。
 import { computed, watch } from 'vue'
 import { t } from '@/i18n'
-import { DEVICEFILE_DELETE, DEVICEFILE_LIST, DEVICEFILE_MKDIR, DEVICEFILE_OPEN, DEVICEFILE_RENAME, DEVICEFILE_TOUCH } from '@shared/ipc-channels.js'
+import { DEVICEFILE_CHMOD, DEVICEFILE_DELETE, DEVICEFILE_LIST, DEVICEFILE_MKDIR, DEVICEFILE_OPEN, DEVICEFILE_PASTE, DEVICEFILE_RENAME, DEVICEFILE_TOUCH } from '@shared/ipc-channels.js'
 import {
   api, cfg, devices, selectedSerial, showResult,
-  dfBusy, dfChildren, dfError, dfExpanded, dfFlat, dfLoading, dfPath, dfPending,
+  dfBusy, dfChildren, dfClipboard, dfError, dfExpanded, dfFlat, dfLoading, dfPath, dfPending,
   dfPendingName, dfRaw, dfSelected
 } from './state'
 import { toast } from './useUi'
@@ -83,6 +83,7 @@ function resetForDevice() {
   dfBusy.value = ''
   dfPending.value = ''
   dfPendingName.value = ''
+  dfClipboard.value = null
   cache.clear()
   inflight.clear()
 }
@@ -217,7 +218,9 @@ async function runMutate(label, action, refreshPath, invalidatePaths = []) {
         : label === 'mkdir' ? 'fileExplorer.mkdir'
           : label === 'touch' ? 'fileExplorer.newFile'
             : label === 'rename' ? 'fileExplorer.rename'
-              : label === 'delete' ? 'fileExplorer.delete' : 'fileExplorer.open'
+              : label === 'delete' ? 'fileExplorer.delete'
+                : label === 'paste' ? 'fileExplorer.paste'
+                  : label === 'chmod' ? 'fileExplorer.editAttrs' : 'fileExplorer.open'
     showResult(t(title), resultBody(r), ok, { path: r && r.localPath ? r.localPath : '' })
     const serial = selectedSerial.value
     if (refreshPath) invalidate(serial, refreshPath)
@@ -295,6 +298,45 @@ async function commitDelete() {
   if (!e) { toast(t('fileExplorer.selectEntry')); return false }
   const ok = await runMutate('delete', () => api.invoke(DEVICEFILE_DELETE, { serial: plain(selectedSerial.value), path: plain(e.path), kind: plain(e.kind) }), parentPath(e.path), [e.path])
   if (ok) dfSelected.value = ''
+  return ok
+}
+
+async function copyPath() {
+  const e = selectedEntry.value
+  if (!e) { toast(t('fileExplorer.selectEntry')); return }
+  await api.invoke('clipboard:write', { text: plain(e.path) })
+  toast(t('fileExplorer.copiedPath'))
+}
+
+function setClipboard(mode) {
+  const e = selectedEntry.value
+  if (!e) { toast(t('fileExplorer.selectEntry')); return }
+  dfClipboard.value = { mode, path: e.path, name: e.name, kind: e.kind }
+  toast(t(mode === 'cut' ? 'fileExplorer.cutDone' : 'fileExplorer.copyDone'))
+}
+
+async function pasteHere() {
+  const clip = dfClipboard.value
+  if (!clip) { toast(t('fileExplorer.clipboardEmpty')); return false }
+  if (!selectedSerial.value) { toast(t('fileExplorer.noDevice')); return false }
+  const dir = normalizePath(dfPath.value)
+  if (clip.mode === 'cut' && parentPath(clip.path) === dir) {
+    toast(t('fileExplorer.pasteSameDir'))
+    return false
+  }
+  const dst = normalizePath(dir + '/' + clip.name)
+  const ok = await runMutate('paste', () => api.invoke(DEVICEFILE_PASTE, {
+    serial: plain(selectedSerial.value), from: plain(clip.path), toDir: plain(dir), mode: plain(clip.mode)
+  }), dir, [clip.path, dst])
+  if (ok && clip.mode === 'cut') dfClipboard.value = null
+  return ok
+}
+
+async function commitChmod(path, mode) {
+  const p = normalizePath(path)
+  const ok = await runMutate('chmod', () => api.invoke(DEVICEFILE_CHMOD, {
+    serial: plain(selectedSerial.value), path: plain(p), mode: plain(mode)
+  }), parentPath(p))
   return ok
 }
 
@@ -386,14 +428,14 @@ function showRawOutput() {
 
 export function useDevicefile() {
   return {
-    dfBusy, dfChildren, dfError, dfExpanded, dfFlat, dfLoading, dfPath, dfPending,
+    dfBusy, dfChildren, dfClipboard, dfError, dfExpanded, dfFlat, dfLoading, dfPath, dfPending,
     dfPendingName, dfRaw, dfSelected, errorText, selectedEntry, visibleEntries, truncated,
     initDeviceFile, onDeviceFileDevicesChanged, loadDirectory, refresh, revealPath,
     navigateUp: () => revealPath(parentPath(dfSelected.value || dfPath.value)),
     navigateRoot: () => revealPath('/'),
     navigatePath: (p) => revealPath(p),
     selectEntry: (entry) => { dfSelected.value = entry && entry.path ? entry.path : '' },
-    downloadSelected, uploadToCurrent, openSelected,
+    downloadSelected, uploadToCurrent, openSelected, copyPath, setClipboard, pasteHere, commitChmod,
     beginCreateDir, beginCreateFile, beginRename, beginDelete, cancelPending, commitPending,
     toggleDir, showRawOutput
   }

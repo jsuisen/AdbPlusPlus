@@ -1104,4 +1104,23 @@
   <string name="fileExplorer.search">Search</string>
   <string name="fileExplorer.searchHint">Type to filter; Enter jumps to next match; Esc closes</string>
   <string name="fileExplorer.searchPlaceholder">Search visible names</string>
+  <string name="fileExplorer.chmodExample">e.g. 0644 for files or 0755 for folders; 3-4 octal digits only</string>
+  <string name="fileExplorer.chmodHint">Permissions (octal)</string>
+  <string name="fileExplorer.clipboardEmpty">Clipboard is empty</string>
+  <string name="fileExplorer.copiedPath">Device path copied</string>
+  <string name="fileExplorer.copy">Copy</string>
+  <string name="fileExplorer.copyDone">Copied. Right-click the target folder to paste.</string>
+  <string name="fileExplorer.copyPath">Copy path</string>
+  <string name="fileExplorer.ctxHint">Right-click for more actions</string>
+  <string name="fileExplorer.cut">Cut</string>
+  <string name="fileExplorer.cutDone">Cut. Right-click the target folder to paste.</string>
+  <string name="fileExplorer.editAttrs">Edit attributes</string>
+  <string name="fileExplorer.paste">Paste</string>
+  <string name="fileExplorer.pasteSameDir">Source and target are the same</string>
+  <string name="fileExplorer.propGroup">Group</string>
+  <string name="fileExplorer.propKind">Type</string>
+  <string name="fileExplorer.propLink">Link target</string>
+  <string name="fileExplorer.propOwner">Owner</string>
+  <string name="fileExplorer.propPath">Path</string>
+  <string name="fileExplorer.properties">Properties</string>
 </resources>

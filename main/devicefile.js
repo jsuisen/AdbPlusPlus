@@ -1,7 +1,7 @@
 // 设备文件浏览：路径校验、ls 输出解析与文件操作全部收口在主进程。
 // 渲染进程只能传 serial / 设备绝对路径，绝不传本机 shell 命令。
 import { ipcMain, shell } from 'electron'
-import { DEVICEFILE_DELETE, DEVICEFILE_LIST, DEVICEFILE_MKDIR, DEVICEFILE_OPEN, DEVICEFILE_RENAME, DEVICEFILE_TOUCH } from '../shared/ipc-channels.js'
+import { DEVICEFILE_CHMOD, DEVICEFILE_DELETE, DEVICEFILE_LIST, DEVICEFILE_MKDIR, DEVICEFILE_OPEN, DEVICEFILE_PASTE, DEVICEFILE_RENAME, DEVICEFILE_TOUCH } from '../shared/ipc-channels.js'
 import { run } from './tools.js'
 import { assertIdent, shellLiteral } from './adb-safety.js'
 import fs from 'node:fs'
@@ -138,6 +138,39 @@ export function registerDeviceFileIpc() {
       const s = assertIdent(serial, 'serial')
       const target = assertRemotePath(p)
       const r = await run('adb.exe', shellArgs(s, ['shell', 'mkdir', shellLiteral(target)]), { timeoutMs: DEVICE_QUERY_TIMEOUT_MS })
+      return mutateResult(r)
+    } catch (e) {
+      return { code: -1, out: '', err: clip(e.message), error: 'invalidPath' }
+    }
+  })
+
+  // 设备内剪切/复制：渲染层只给源路径与目标目录，主进程拼目标文件名并校验。
+  ipcMain.handle(DEVICEFILE_PASTE, async (_e, { serial, from, toDir, mode } = {}) => {
+    try {
+      const s = assertIdent(serial, 'serial')
+      const src = assertRemotePath(from)
+      const dir = assertRemotePath(toDir)
+      if (src === '/' || mode !== 'cut' && mode !== 'copy') throw new Error('粘贴参数非法')
+      const dst = posixPath.join(dir, assertEntryName(posixPath.basename(src)))
+      if (src === dst) throw new Error('源和目标相同')
+      const cmd = mode === 'cut'
+        ? ['shell', 'mv', shellLiteral(src), shellLiteral(dst)]
+        : ['shell', 'cp', '-r', shellLiteral(src), shellLiteral(dst)]
+      const r = await run('adb.exe', shellArgs(s, cmd), { timeoutMs: DEVICE_QUERY_TIMEOUT_MS })
+      return mutateResult(r)
+    } catch (e) {
+      return { code: -1, out: '', err: clip(e.message), error: 'invalidPath' }
+    }
+  })
+
+  // chmod：权限只接受 3~4 位八进制，避免把外部输入拼进设备 shell。
+  ipcMain.handle(DEVICEFILE_CHMOD, async (_e, { serial, path: p, mode } = {}) => {
+    try {
+      const s = assertIdent(serial, 'serial')
+      const target = assertRemotePath(p)
+      const m = String(mode == null ? '' : mode).trim()
+      if (!/^[0-7]{3,4}$/.test(m)) throw new Error('权限必须是 3~4 位八进制')
+      const r = await run('adb.exe', shellArgs(s, ['shell', 'chmod', m, shellLiteral(target)]), { timeoutMs: DEVICE_QUERY_TIMEOUT_MS })
       return mutateResult(r)
     } catch (e) {
       return { code: -1, out: '', err: clip(e.message), error: 'invalidPath' }
