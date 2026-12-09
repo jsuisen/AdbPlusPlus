@@ -67,6 +67,9 @@ export function parseLs(raw, basePath = '/') {
     const group = nonNumeric.length > 1 ? nonNumeric[nonNumeric.length - 1] : ''
     const owner = nonNumeric.length > 1 ? nonNumeric[nonNumeric.length - 2] : (nonNumeric[0] || '')
 
+    // ls -la 会给每个目录输出 . 和 .. 两行；上一行的整行跳过只覆盖裸行，这里按解析出的 name 再过滤一次。
+    if (name === '.' || name === '..') continue
+
     let linkTarget = null
     const arrow = name.indexOf(' -> ')
     if (arrow >= 0) {

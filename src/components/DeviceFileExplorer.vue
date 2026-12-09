@@ -6,18 +6,18 @@ import { selectedSerial } from '@/composables/state'
 import { useDevicefile } from '@/composables/useDevicefile'
 
 const {
-  dfBusy, dfEntries, dfError, dfExpanded, dfLoading, dfPath, dfPending,
-  dfPendingName, dfSelected, dfSort, errorText, selectedEntry, visibleEntries,
+  dfBusy, dfError, dfExpanded, dfFlat, dfLoading, dfPath, dfPending,
+  dfPendingName, dfSelected, errorText, selectedEntry, visibleEntries,
   truncated, initDeviceFile, navigatePath, navigateRoot, navigateUp,
   selectEntry, downloadSelected, uploadToCurrent, openSelected,
   beginCreateDir, beginCreateFile, beginRename, beginDelete, cancelPending, commitPending,
-  toggleDir, toggleSort, showRawOutput
+  toggleDir, showRawOutput
 } = useDevicefile()
 
 const pathInput = ref('/')
 watch(dfPath, (p) => { pathInput.value = p })
 
-// 文件区搜索：只作用于当前已加载并显示的条目，不跨未展开的子目录。
+// 文件区搜索：只作用于当前已展开显示的条目，不跨未展开的子目录。
 const searchOpen = ref(false)
 const searchText = ref('')
 const searchInput = ref(null)
@@ -101,10 +101,6 @@ onMounted(() => {
 })
 onBeforeUnmount(() => document.removeEventListener('keydown', onDocKey, true))
 
-function depth(p) {
-  return Math.max(0, String(p || '').split('/').filter(Boolean).length - 1)
-}
-
 function sizeText(e) {
   if (!e || e.size == null) return ''
   const n = Number(e.size) || 0
@@ -112,11 +108,6 @@ function sizeText(e) {
   if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB'
   if (n < 1024 * 1024 * 1024) return (n / 1024 / 1024).toFixed(1) + ' MB'
   return (n / 1024 / 1024 / 1024).toFixed(1) + ' GB'
-}
-
-function sortMark(key) {
-  if (dfSort.value.key !== key) return ''
-  return dfSort.value.dir === 'asc' ? ' ▲' : ' ▼'
 }
 </script>
 
@@ -147,20 +138,20 @@ function sortMark(key) {
     </div>
 
     <div class="dfe-head dfe-row">
-      <button type="button" class="dfe-col" @click="toggleSort('name')">{{ t('fileExplorer.name') }}{{ sortMark('name') }}</button>
-      <button type="button" class="dfe-col" @click="toggleSort('permission')">{{ t('fileExplorer.permission') }}{{ sortMark('permission') }}</button>
-      <button type="button" class="dfe-col" @click="toggleSort('date')">{{ t('fileExplorer.date') }}{{ sortMark('date') }}</button>
-      <button type="button" class="dfe-col" @click="toggleSort('size')">{{ t('fileExplorer.size') }}{{ sortMark('size') }}</button>
+      <span class="dfe-col">{{ t('fileExplorer.name') }}</span>
+      <span class="dfe-col">{{ t('fileExplorer.permission') }}</span>
+      <span class="dfe-col">{{ t('fileExplorer.date') }}</span>
+      <span class="dfe-col">{{ t('fileExplorer.size') }}</span>
     </div>
 
     <div ref="bodyEl" class="dfe-body">
       <div v-if="!selectedSerial" class="dfe-empty muted">{{ t('fileExplorer.noDevice') }}</div>
-      <div v-else-if="dfLoading && !dfEntries.length" class="dfe-empty muted">{{ t('common.loading') }}</div>
-      <div v-else-if="!dfEntries.length && !dfError" class="dfe-empty muted">{{ t('fileExplorer.empty') }}</div>
+      <div v-else-if="dfLoading && !dfFlat.length" class="dfe-empty muted">{{ t('common.loading') }}</div>
+      <div v-else-if="!dfFlat.length && !dfError" class="dfe-empty muted">{{ t('fileExplorer.empty') }}</div>
       <div v-for="(e, i) in visibleEntries" :key="e.path" class="dfe-row dfe-entry" :data-dfe-index="i"
-           :class="{ selected: dfSelected === e.name, match: isMatch(e), 'match-current': i === currentMatchIndex }"
+           :class="{ selected: dfSelected === e.path, match: isMatch(e), 'match-current': i === currentMatchIndex }"
            @click="selectEntry(e)" @dblclick="openSelected">
-        <span class="dfe-name" :style="{ paddingLeft: (depth(e.path) * 20) + 'px' }">
+        <span class="dfe-name" :style="{ paddingLeft: ((e.depth || 0) * 20) + 'px' }">
           <button v-if="e.kind === 'dir'" type="button" class="dfe-exp" :class="{ expanded: dfExpanded.has(e.path) }"
                   :title="dfExpanded.has(e.path) ? t('fileExplorer.collapse') : t('fileExplorer.expand')"
                   @click.stop="toggleDir(e)">
@@ -206,7 +197,7 @@ function sortMark(key) {
 .dfe-match { flex:0 0 auto; min-width:64px; text-align:right; font-size:12px; color:var(--muted); }
 .dfe-row { display:grid; grid-template-columns:44% 18% 24% 14%; align-items:center; }
 .dfe-head { flex:0 0 auto; position:sticky; top:0; z-index:1; border-bottom:1px solid var(--border); background:var(--surface-alt); }
-.dfe-col { border:0; background:transparent; color:var(--text); text-align:left; font-size:12px; font-weight:600; padding:5px 6px; cursor:pointer; }
+.dfe-col { border:0; background:transparent; color:var(--text); text-align:left; font-size:12px; font-weight:600; padding:5px 6px; }
 .dfe-body { flex:1 1 auto; min-height:0; overflow:auto; scrollbar-color:var(--border) transparent; }
 .dfe-entry { min-height:24px; border-bottom:1px solid var(--border); font-size:12px; cursor:default; }
 .dfe-entry:hover { background:var(--surface-alt); }

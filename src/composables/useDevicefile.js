@@ -1,11 +1,11 @@
-// 设备文件浏览器行为层：唯一 IPC 调用方。缓存/请求序号放模块闭包，不进响应式状态。
+// 设备文件浏览器行为层：唯一 IPC 调用方。完整树按目录缓存 children，按 dfExpanded 展平成可见行。
 import { computed, watch } from 'vue'
 import { t } from '@/i18n'
 import { DEVICEFILE_DELETE, DEVICEFILE_LIST, DEVICEFILE_MKDIR, DEVICEFILE_OPEN, DEVICEFILE_RENAME, DEVICEFILE_TOUCH } from '@shared/ipc-channels.js'
 import {
   api, cfg, devices, selectedSerial, showResult,
-  dfBusy, dfEntries, dfError, dfExpanded, dfLoading, dfPath, dfPending,
-  dfPendingName, dfRaw, dfSelected, dfSort
+  dfBusy, dfChildren, dfError, dfExpanded, dfFlat, dfLoading, dfPath, dfPending,
+  dfPendingName, dfRaw, dfSelected
 } from './state'
 import { toast } from './useUi'
 
@@ -31,6 +31,13 @@ function normalizePath(input) {
   return '/' + out.join('/')
 }
 
+function parentPath(p) {
+  const s = normalizePath(p)
+  if (s === '/') return '/'
+  const i = s.lastIndexOf('/')
+  return i <= 0 ? '/' : s.slice(0, i)
+}
+
 function joinLocal(dir, name) {
   const root = String(dir || '').replace(/[\\/]+$/, '')
   const sep = String(dir || '').includes('\\') ? '\\' : '/'
@@ -43,31 +50,32 @@ function baseName(p) {
   return i >= 0 ? s.slice(i + 1) : s
 }
 
-function sortEntries(list) {
-  const { key, dir } = dfSort.value
-  const factor = dir === 'asc' ? 1 : -1
-  return list.sort((a, b) => {
-    if (key !== 'name') {
-      const ad = a.kind === 'dir'
-      const bd = b.kind === 'dir'
-      if (ad !== bd) return ad ? -1 : 1
+// 把「目录 children + 展开集合」展平成一棵可见树。只在内存里做，不再发 IPC。
+function rebuildFlat() {
+  const rows = []
+  const walk = (dir, depth) => {
+    const list = dfChildren.value.get(dir) || []
+    for (const e of list) {
+      rows.push({ ...e, depth })
+      if (e.kind === 'dir' && dfExpanded.value.has(e.path)) walk(e.path, depth + 1)
     }
-    if (key === 'size') {
-      if (a.size == null && b.size == null) return 0
-      if (a.size == null) return 1
-      if (b.size == null) return -1
-    }
-    const va = key === 'name' ? String(a.name).toLowerCase() : key === 'permission' ? a.mode : key === 'date' ? a.mtime : (a.size || 0)
-    const vb = key === 'name' ? String(b.name).toLowerCase() : key === 'permission' ? b.mode : key === 'date' ? b.mtime : (b.size || 0)
-    if (va < vb) return -1 * factor
-    if (va > vb) return 1 * factor
-    return 0
-  })
+  }
+  walk('/', 0)
+  dfFlat.value = rows
+  if (!rows.some((r) => r.path === dfSelected.value)) dfSelected.value = ''
+}
+
+function setChildren(path, entries) {
+  const m = new Map(dfChildren.value)
+  m.set(path, entries || [])
+  dfChildren.value = m
+  rebuildFlat()
 }
 
 function resetForDevice() {
   dfPath.value = '/'
-  dfEntries.value = []
+  dfChildren.value = new Map()
+  dfFlat.value = []
   dfSelected.value = ''
   dfExpanded.value = new Set()
   dfError.value = ''
@@ -85,6 +93,12 @@ function invalidate(serial, p) {
   for (const k of [...cache.keys()]) {
     if (k === prefix || k.startsWith(childPrefix)) cache.delete(k)
   }
+  const m = new Map(dfChildren.value)
+  for (const k of [...m.keys()]) {
+    if (k === p || (p === '/' ? k.startsWith('/') : k.startsWith(p + '/'))) m.delete(k)
+  }
+  dfChildren.value = m
+  rebuildFlat()
 }
 
 function resultBody(r) {
@@ -93,9 +107,9 @@ function resultBody(r) {
   return [out, err].filter(Boolean).join('\n').slice(0, 2000) || ('exit code: ' + (r && r.code))
 }
 
-const selectedEntry = computed(() => dfEntries.value.find((e) => e.name === dfSelected.value) || null)
-const visibleEntries = computed(() => dfEntries.value.slice(0, MAX_ROWS))
-const truncated = computed(() => dfEntries.value.length > MAX_ROWS)
+const selectedEntry = computed(() => dfFlat.value.find((e) => e.path === dfSelected.value) || null)
+const visibleEntries = computed(() => dfFlat.value.slice(0, MAX_ROWS))
+const truncated = computed(() => dfFlat.value.length > MAX_ROWS)
 const errorText = computed(() => dfError.value ? t('fileExplorer.' + dfError.value) : '')
 
 async function loadDirectory(input, force = false) {
@@ -112,10 +126,9 @@ async function loadDirectory(input, force = false) {
 
   const hit = cache.get(key)
   if (!force && hit && Date.now() - hit.at < CACHE_TTL_MS) {
+    setChildren(target, hit.entries)
     dfPath.value = target
-    dfEntries.value = sortEntries(hit.entries.slice())
-    if (!dfEntries.value.some((e) => e.name === dfSelected.value)) dfSelected.value = ''
-    return dfEntries.value
+    return hit.entries
   }
 
   activeLoads += 1
@@ -130,19 +143,17 @@ async function loadDirectory(input, force = false) {
     const r = await promise
     if (token !== seq) return []
     if (!r || r.code !== 0 || r.error) {
-      dfEntries.value = []
       dfError.value = (r && r.error) || 'deviceError'
       dfRaw.value = (r && r.raw) || ''
       return []
     }
-    cache.set(key, { at: Date.now(), entries: r.entries || [] })
+    const entries = r.entries || []
+    cache.set(key, { at: Date.now(), entries })
+    setChildren(target, entries)
     dfPath.value = r.path || target
-    dfEntries.value = sortEntries((r.entries || []).slice())
-    if (!dfEntries.value.some((e) => e.name === dfSelected.value)) dfSelected.value = ''
-    return dfEntries.value
+    return entries
   } catch (e) {
     if (token !== seq) return []
-    dfEntries.value = []
     dfError.value = 'deviceError'
     dfRaw.value = String(e && e.message || e)
     return []
@@ -158,8 +169,8 @@ function initDeviceFile() {
     lastSerial = s
     resetForDevice()
     if (s) loadDirectory('/')
-  } else if (!dfEntries.value.length && !dfLoading.value && s) {
-    loadDirectory(dfPath.value || '/')
+  } else if (s && !dfChildren.value.has('/') && !dfLoading.value) {
+    loadDirectory('/')
   }
 }
 
@@ -169,7 +180,7 @@ export function onDeviceFileDevicesChanged() {
   const s = selectedSerial.value
   const d = (devices.value || []).find((x) => x.serial === s)
   if (!s || !d) {
-    if (lastSerial || dfEntries.value.length) resetForDevice()
+    if (lastSerial || dfFlat.value.length) resetForDevice()
     lastSerial = s
     return
   }
@@ -191,7 +202,7 @@ watch(selectedSerial, (s) => {
   if (s) loadDirectory('/')
 })
 
-async function runMutate(label, action, refreshPath, invalidatePath) {
+async function runMutate(label, action, refreshPath, invalidatePaths = []) {
   if (dfBusy.value || !selectedSerial.value) {
     toast(t(dfBusy.value ? 'fileExplorer.busy' : 'fileExplorer.noDevice'))
     return false
@@ -201,10 +212,18 @@ async function runMutate(label, action, refreshPath, invalidatePath) {
   try {
     const r = await action()
     const ok = !!r && r.code === 0 && !r.error
-    showResult(t(label === 'pull' ? 'fileExplorer.download' : label === 'push' ? 'fileExplorer.upload' : label === 'mkdir' ? 'fileExplorer.mkdir' : label === 'touch' ? 'fileExplorer.newFile' : label === 'rename' ? 'fileExplorer.rename' : label === 'delete' ? 'fileExplorer.delete' : 'fileExplorer.open'), resultBody(r), ok, { path: r && r.localPath ? r.localPath : '' })
-    invalidate(selectedSerial.value, refreshPath)
-    if (invalidatePath) invalidate(selectedSerial.value, invalidatePath)
-    await loadDirectory(refreshPath, true)
+    const title = label === 'pull' ? 'fileExplorer.download'
+      : label === 'push' ? 'fileExplorer.upload'
+        : label === 'mkdir' ? 'fileExplorer.mkdir'
+          : label === 'touch' ? 'fileExplorer.newFile'
+            : label === 'rename' ? 'fileExplorer.rename'
+              : label === 'delete' ? 'fileExplorer.delete' : 'fileExplorer.open'
+    showResult(t(title), resultBody(r), ok, { path: r && r.localPath ? r.localPath : '' })
+    const serial = selectedSerial.value
+    if (refreshPath) invalidate(serial, refreshPath)
+    for (const p of invalidatePaths) invalidate(serial, p)
+    if (refreshPath) await loadDirectory(refreshPath, true)
+    else rebuildFlat()
     if (!ok) dfError.value = (r && r.error) || 'deviceError'
     return ok
   } catch (e) {
@@ -222,7 +241,7 @@ async function downloadSelected() {
   const dir = await api.invoke('file:pickDir', { defaultPath: plain(cfg.value.outDir || '') })
   if (!dir) return
   const serial = plain(selectedSerial.value)
-  const ok = await runMutate('pull', () => api.invoke('adb:pull', { serial, remote: plain(e.path), local: joinLocal(dir, e.name) }), dfPath.value)
+  const ok = await runMutate('pull', () => api.invoke('adb:pull', { serial, remote: plain(e.path), local: joinLocal(dir, e.name) }), parentPath(e.path))
   if (ok) await api.invoke('file:openDir', { path: plain(dir) })
 }
 
@@ -238,15 +257,15 @@ async function openSelected() {
   const e = selectedEntry.value
   if (!e || e.kind === 'dir') { toast(t('fileExplorer.selectFile')); return }
   const serial = plain(selectedSerial.value)
-  await runMutate('open', () => api.invoke(DEVICEFILE_OPEN, { serial, remote: plain(e.path) }), dfPath.value)
+  await runMutate('open', () => api.invoke(DEVICEFILE_OPEN, { serial, remote: plain(e.path) }), '')
 }
 
 async function commitCreateDir(name) {
   const newName = String(name || '').trim()
   if (!newName) { toast(t('fileExplorer.invalidPath')); return false }
   const target = normalizePath(dfPath.value + '/' + newName)
-  const ok = await runMutate('mkdir', () => api.invoke(DEVICEFILE_MKDIR, { serial: plain(selectedSerial.value), path: plain(target) }), dfPath.value, target)
-  if (ok) dfSelected.value = newName
+  const ok = await runMutate('mkdir', () => api.invoke(DEVICEFILE_MKDIR, { serial: plain(selectedSerial.value), path: plain(target) }), dfPath.value, [target])
+  if (ok) dfSelected.value = target
   return ok
 }
 
@@ -254,8 +273,8 @@ async function commitCreateFile(name) {
   const newName = String(name || '').trim()
   if (!newName) { toast(t('fileExplorer.invalidPath')); return false }
   const target = normalizePath(dfPath.value + '/' + newName)
-  const ok = await runMutate('touch', () => api.invoke(DEVICEFILE_TOUCH, { serial: plain(selectedSerial.value), path: plain(target) }), dfPath.value, target)
-  if (ok) dfSelected.value = newName
+  const ok = await runMutate('touch', () => api.invoke(DEVICEFILE_TOUCH, { serial: plain(selectedSerial.value), path: plain(target) }), dfPath.value, [target])
+  if (ok) dfSelected.value = target
   return ok
 }
 
@@ -264,15 +283,17 @@ async function commitRename(name) {
   if (!e) { toast(t('fileExplorer.selectEntry')); return false }
   const newName = String(name || '').trim()
   if (!newName || newName === e.name) return false
-  const ok = await runMutate('rename', () => api.invoke(DEVICEFILE_RENAME, { serial: plain(selectedSerial.value), from: plain(e.path), to: plain(newName) }), dfPath.value, e.path)
-  if (ok) dfSelected.value = newName
+  const dir = parentPath(e.path)
+  const dst = normalizePath(dir + '/' + newName)
+  const ok = await runMutate('rename', () => api.invoke(DEVICEFILE_RENAME, { serial: plain(selectedSerial.value), from: plain(e.path), to: plain(newName) }), dir, [e.path, dst])
+  if (ok) dfSelected.value = dst
   return ok
 }
 
 async function commitDelete() {
   const e = selectedEntry.value
   if (!e) { toast(t('fileExplorer.selectEntry')); return false }
-  const ok = await runMutate('delete', () => api.invoke(DEVICEFILE_DELETE, { serial: plain(selectedSerial.value), path: plain(e.path), kind: plain(e.kind) }), dfPath.value, e.path)
+  const ok = await runMutate('delete', () => api.invoke(DEVICEFILE_DELETE, { serial: plain(selectedSerial.value), path: plain(e.path), kind: plain(e.kind) }), parentPath(e.path), [e.path])
   if (ok) dfSelected.value = ''
   return ok
 }
@@ -317,18 +338,46 @@ async function commitPending() {
 function toggleDir(entry) {
   if (!entry || entry.kind !== 'dir') return
   const next = new Set(dfExpanded.value)
-  if (next.has(entry.path)) next.delete(entry.path)
-  else next.add(entry.path)
+  if (next.has(entry.path)) {
+    next.delete(entry.path)
+    dfExpanded.value = next
+    rebuildFlat()
+    return
+  }
+  next.add(entry.path)
   dfExpanded.value = next
-  loadDirectory(entry.path)
+  if (!dfChildren.value.has(entry.path)) loadDirectory(entry.path)
+  else rebuildFlat()
 }
 
-function toggleSort(key) {
-  if (!['name', 'permission', 'date', 'size'].includes(key)) return
-  dfSort.value = dfSort.value.key === key
-    ? { key, dir: dfSort.value.dir === 'asc' ? 'desc' : 'asc' }
-    : { key, dir: 'asc' }
-  dfEntries.value = sortEntries(dfEntries.value.slice())
+// 逐级展开到目标路径：补齐每一级 children，再整体展开，避免树中"跳级"显示。
+async function revealPath(input) {
+  const target = normalizePath(input)
+  const parts = target.split('/').filter(Boolean)
+  const prefixes = ['/']
+  let cur = ''
+  for (const p of parts) {
+    cur = cur ? cur + '/' + p : '/' + p
+    prefixes.push(cur)
+  }
+  const expanded = new Set([...dfExpanded.value, ...prefixes])
+  for (const p of prefixes) {
+    if (!dfChildren.value.has(p)) await loadDirectory(p)
+  }
+  dfExpanded.value = expanded
+  dfPath.value = target
+  dfSelected.value = target
+  rebuildFlat()
+  return target
+}
+
+async function refresh() {
+  const serial = selectedSerial.value
+  if (!serial) return
+  const paths = ['/', ...dfExpanded.value].filter((p, i, a) => a.indexOf(p) === i)
+  for (const p of paths) invalidate(serial, p)
+  for (const p of paths) await loadDirectory(p, true)
+  rebuildFlat()
 }
 
 function showRawOutput() {
@@ -337,16 +386,15 @@ function showRawOutput() {
 
 export function useDevicefile() {
   return {
-    dfBusy, dfEntries, dfError, dfExpanded, dfLoading, dfPath, dfPending,
-    dfPendingName, dfRaw, dfSelected, dfSort, errorText, selectedEntry,
-    visibleEntries, truncated,
-    initDeviceFile, onDeviceFileDevicesChanged, loadDirectory, refresh: () => loadDirectory(dfPath.value, true),
-    navigateUp: () => loadDirectory(normalizePath(dfPath.value + '/..')),
-    navigateRoot: () => loadDirectory('/'),
-    navigatePath: (p) => loadDirectory(p),
-    selectEntry: (entry) => { dfSelected.value = entry && entry.name ? entry.name : '' },
+    dfBusy, dfChildren, dfError, dfExpanded, dfFlat, dfLoading, dfPath, dfPending,
+    dfPendingName, dfRaw, dfSelected, errorText, selectedEntry, visibleEntries, truncated,
+    initDeviceFile, onDeviceFileDevicesChanged, loadDirectory, refresh, revealPath,
+    navigateUp: () => revealPath(parentPath(dfSelected.value || dfPath.value)),
+    navigateRoot: () => revealPath('/'),
+    navigatePath: (p) => revealPath(p),
+    selectEntry: (entry) => { dfSelected.value = entry && entry.path ? entry.path : '' },
     downloadSelected, uploadToCurrent, openSelected,
     beginCreateDir, beginCreateFile, beginRename, beginDelete, cancelPending, commitPending,
-    toggleDir, toggleSort, showRawOutput
+    toggleDir, showRawOutput
   }
 }

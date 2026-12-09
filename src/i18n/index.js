@@ -1,7 +1,9 @@
 // 渲染层 i18n：响应式 locale + t()。
 // 独立于 state 桶，避免 state/core → i18n → state 成环；组件从 '@/i18n' 直接 import。
 import { ref } from 'vue'
-import { createTranslator } from '@shared/i18n/translate.js'
+import { createTranslator, flatten } from '@shared/i18n/translate.js'
+import zhCN from '@shared/i18n/locales/zh-CN.js'
+import enUS from '@shared/i18n/locales/en-US.js'
 
 export const locale = ref('zh-CN')
 export const localeName = ref('简体中文')
@@ -18,15 +20,18 @@ let keycodeEn = {}
 export function setLocale(data) {
   if (!data) return
   const dict = data.dict || {}
-  const fb = data.fallbackDict || {}
-  translate = createTranslator(dict, fb, null)
+  const id = data.id || 'zh-CN'
+  // 渲染层自带内置词典兜底：主进程不热重载，新增 key 后未重启时会从 IPC 拿到旧字典，
+  // 只靠主进程 fallback 会直接把 key 原文显示到界面（实测「新建文件」按钮）。
+  const builtin = flatten(String(id).startsWith('zh') ? zhCN : enUS)
+  translate = createTranslator(dict, { ...builtin, ...(data.fallbackDict || {}) }, null)
   keycodeEn = data.keycodeEn || {}
   locales.value = data.catalog || []
   warnings.value = data.warnings || []
   missingCount.value = Number(data.missing) || 0
   scanDir.value = data.scanDir || ''
-  localeName.value = data.name || data.id || ''
-  locale.value = data.id || 'zh-CN'
+  localeName.value = data.name || id
+  locale.value = id
 }
 
 export function setKeycodeMode(mode) {
