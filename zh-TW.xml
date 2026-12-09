@@ -1100,4 +1100,11 @@
   <string name="fileExplorer.collapse">收起目录</string>
   <string name="fileExplorer.expand">展开目录</string>
   <string name="fileExplorer.newFile">新建文件</string>
+  <string name="fileExplorer.closeSearch">关闭搜索</string>
+  <string name="fileExplorer.nextMatch">下一个命中</string>
+  <string name="fileExplorer.noMatch">无匹配</string>
+  <string name="fileExplorer.prevMatch">上一个命中</string>
+  <string name="fileExplorer.search">搜索</string>
+  <string name="fileExplorer.searchHint">输入关键字后回车跳到下一个命中；Esc 关闭</string>
+  <string name="fileExplorer.searchPlaceholder">按名称搜索当前已显示的目录/文件</string>
 </resources>

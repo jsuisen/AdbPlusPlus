@@ -1100,4 +1100,11 @@ Fichier : </string>
   <string name="fileExplorer.collapse">Collapse directory</string>
   <string name="fileExplorer.expand">Expand directory</string>
   <string name="fileExplorer.newFile">New file</string>
+  <string name="fileExplorer.closeSearch">Close search</string>
+  <string name="fileExplorer.nextMatch">Next match</string>
+  <string name="fileExplorer.noMatch">No match</string>
+  <string name="fileExplorer.prevMatch">Previous match</string>
+  <string name="fileExplorer.search">Search</string>
+  <string name="fileExplorer.searchHint">Type to filter; Enter jumps to next match; Esc closes</string>
+  <string name="fileExplorer.searchPlaceholder">Search visible names</string>
 </resources>
