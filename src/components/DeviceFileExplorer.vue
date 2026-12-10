@@ -166,8 +166,8 @@ function sizeText(e) {
       <span class="dfe-device" :title="selectedSerial">{{ selectedSerial || t('fileExplorer.noDevice') }}</span>
       <input v-model="pathInput" class="dfe-path" :placeholder="t('fileExplorer.pathPlaceholder')"
              :disabled="!selectedSerial" @keydown.enter="navigatePath(pathInput)" />
-      <button type="button" :disabled="!selectedSerial || !!dfBusy" :title="t('fileExplorer.up')" @click="navigateUp">↑</button>
-      <button type="button" :disabled="!selectedSerial || !!dfBusy" :title="t('fileExplorer.root')" @click="navigateRoot">/</button>
+      <button type="button" class="dfe-nav" :disabled="!selectedSerial || !!dfBusy" :title="t('fileExplorer.up')" @click="navigateUp">↑</button>
+      <button type="button" class="dfe-nav" :disabled="!selectedSerial || !!dfBusy" :title="t('fileExplorer.root')" @click="navigateRoot">/</button>
       <span class="muted dfe-hint">{{ t('fileExplorer.ctxHint') }}</span>
     </div>
 
@@ -290,6 +290,7 @@ function sizeText(e) {
 .dfe { display:flex; flex-direction:column; height:100%; min-height:0; background:var(--panel); }
 .dfe-toolbar { flex:0 0 auto; display:flex; align-items:center; gap:6px; padding:6px 8px; border-bottom:1px solid var(--border); }
 .dfe-toolbar button { flex:0 0 auto; padding:3px 9px; font-size:12px; }
+.dfe-toolbar button.dfe-nav { font-weight:700; font-size:13px; }
 .dfe-device { flex:0 0 auto; max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:12px/1.4 "Cascadia Code", Consolas, monospace; color:var(--muted); }
 .dfe-path { flex:1 1 260px; min-width:140px; }
 .dfe-hint { flex:0 0 auto; font-size:12px; }
