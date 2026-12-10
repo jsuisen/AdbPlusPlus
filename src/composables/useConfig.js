@@ -299,6 +299,8 @@ function applyConfig(c, { applyDeviceState = true } = {}) {
   cfg.value.filterHistoryMax = normalizeFilterHistoryMax(c.filterHistoryMax)
   // 旧配置/导入文件缺字段时保持当前值，不因导入而悄悄关掉自动重连
   if (Object.prototype.hasOwnProperty.call(c, 'autoReconnect')) cfg.value.autoReconnect = !!c.autoReconnect
+  // 调试点击提示：显式 false 才开；缺字段按配置的默认值处理，不继承旧的脏值
+  cfg.value.debugClickToast = !!c.debugClickToast
   if (Object.prototype.hasOwnProperty.call(c, 'autoReconnectInterval')) cfg.value.autoReconnectInterval = normalizeAutoReconnectInterval(c.autoReconnectInterval)
   // 旧配置缺字段时保持默认开启：只有明确关闭过才关掉「底部再下滚锁定」
   if (Object.prototype.hasOwnProperty.call(c, 'wheelDownLockBottom')) cfg.value.wheelDownLockBottom = !!c.wheelDownLockBottom
@@ -418,7 +420,7 @@ async function doImportSettings(p) {
     return { ok: false, text: t('toast.invalidConfig') + t('common.fileLine') + p }
   }
   // 至少含一个已知配置键，避免误导入无关 JSON 把当前配置清空
-  const known = ['quickCommands', 'terminalShortcuts', 'levelFilter', 'tagFilter', 'textFilter', 'lastSerial', 'hiddenSerials', 'outDir', 'targetPkg', 'configPath', 'autoLog', 'appLogEnabled', 'appLogDir', 'logColors', 'logColorBold', 'logBgColors', 'logBgOn', 'logColorRules', 'logFont', 'keyButtons', 'textButtons', 'tapButtons', 'swipeButtons', 'captureArgs', 'captureDeviceDir', 'captureLocalDir', 'captureAsRoot', 'screenshotDir', 'screenshotInterval', 'maxRender', 'filterHistoryMax', 'filterHistory', 'lastConnectIp', 'lastConnectPort', 'connectHistory', 'autoReconnect', 'autoReconnectInterval', 'wheelDownLockBottom', 'logWheelSpeed', 'closeOnOuterClick', 'cursorMoveNoScroll', 'theme', 'sidebarWidth', 'bgEnabled', 'bgImage', 'bgZones']
+  const known = ['quickCommands', 'terminalShortcuts', 'levelFilter', 'tagFilter', 'textFilter', 'lastSerial', 'hiddenSerials', 'outDir', 'targetPkg', 'configPath', 'autoLog', 'appLogEnabled', 'appLogDir', 'logColors', 'logColorBold', 'logBgColors', 'logBgOn', 'logColorRules', 'logFont', 'keyButtons', 'textButtons', 'tapButtons', 'swipeButtons', 'captureArgs', 'captureDeviceDir', 'captureLocalDir', 'captureAsRoot', 'screenshotDir', 'screenshotInterval', 'maxRender', 'filterHistoryMax', 'filterHistory', 'lastConnectIp', 'lastConnectPort', 'connectHistory', 'autoReconnect', 'autoReconnectInterval', 'wheelDownLockBottom', 'logWheelSpeed', 'debugClickToast', 'closeOnOuterClick', 'cursorMoveNoScroll', 'theme', 'sidebarWidth', 'bgEnabled', 'bgImage', 'bgZones']
   if (!known.some(k => k in data)) {
     return { ok: false, text: t('toast.noConfigItems') + t('common.fileLine') + p }
   }

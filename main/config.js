@@ -101,6 +101,7 @@ const DEFAULT = {
   autoLog: false,      // 是否自动写日志到磁盘
   appLogEnabled: false, // 是否把程序自身运行/调试日志（console.*）落盘到 app.log
   appLogDir: '',       // 程序日志落盘目录：空 → 落到 exe 所在目录
+  debugClickToast: false, // 调试开关：开启后侧栏按钮点击弹「已点击：xxx」提示；默认关闭
   logColors: {},
   logFont: { size: 12, family: '"Cascadia Code", Consolas, monospace', bold: false }, // 日志窗口字体：大小(px)/类型/是否加粗
   keyButtons: [],       // 用户新增的模拟按键（预设键不存盘）
@@ -145,6 +146,8 @@ export function loadConfig() {
   merged.terminalShortcuts = normalizeTerminalShortcuts(raw.terminalShortcuts)
   // 自动重连：旧配置缺字段走默认；异常值收敛到 1~3600 秒，避免 0 间隔把 adb 打爆
   merged.autoReconnect = !!merged.autoReconnect
+  // 调试点击提示：旧配置缺字段一律 false，避免升级后突然冒出「已点击」toast
+  merged.debugClickToast = !!merged.debugClickToast
   let retrySec = Number(merged.autoReconnectInterval)
   if (!Number.isFinite(retrySec)) retrySec = 5
   merged.autoReconnectInterval = Math.max(1, Math.min(3600, Math.floor(retrySec)))

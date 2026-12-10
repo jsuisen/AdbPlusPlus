@@ -249,6 +249,11 @@ async function exportLangTemplate() {
               <input class="font-input" type="number" min="1" max="3600" step="1" v-model.number="cfg.autoReconnectInterval" @change="onAutoReconnectChange" />
               <span class="muted small">{{ t('settings.autoReconnectIntervalHint') }}</span>
             </div>
+            <label class="switch-row">
+              <input type="checkbox" v-model="cfg.debugClickToast" @change="saveCfg" />
+              <span>调试模式：显示按钮点击回执（默认关闭）</span>
+            </label>
+            <p class="muted small">开启后点击侧栏按钮弹出「已点击：xxx」提示；关闭后不弹。仅影响调试回执，不影响操作结果通知。</p>
             <div class="outdir-row">
               <span class="outdir-label">{{ t('settings.configPath') }}</span>
               <input class="outdir-input" :value="cfg.configPath || t('settings.defaultConfigPath')" readonly />
