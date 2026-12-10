@@ -1077,7 +1077,7 @@ Archivo: </string>
   <string name="fileExplorer.unsupportedFormat">Unrecognized ls output format</string>
   <string name="fileExplorer.up">Parent</string>
   <string name="fileExplorer.upload">Upload</string>
-  <string name="tab.file">Files</string>
+  <string name="tab.deviceBrowser">Device Browser</string>
   <string name="terminal.addTitle">Add terminal shortcut</string>
   <string name="terminal.added">Terminal shortcut added</string>
   <string name="terminal.delete">Delete shortcut</string>

@@ -400,7 +400,7 @@ onBeforeUnmount(() => { if (getpropTimer) clearInterval(getpropTimer) })
           <button :class="{ active: activeMainTab === 'process' }" @click="activeMainTab = 'process'">{{ t('tab.process') }}</button>
           <button :class="{ active: activeMainTab === 'thread' }" @click="activeMainTab = 'thread'">{{ t('tab.thread') }}</button>
           <button :class="{ active: activeMainTab === 'getprop' }" @click="activeMainTab = 'getprop'">getprop</button>
-          <button :class="{ active: activeMainTab === 'file' }" @click="activeMainTab = 'file'">{{ t('tab.file') }}</button>
+          <button :class="{ active: activeMainTab === 'file' }" @click="activeMainTab = 'file'">{{ t('tab.deviceBrowser') }}</button>
         </div>
         <div v-if="activeMainTab === 'log'" class="logarea">
           <div class="logtabs">

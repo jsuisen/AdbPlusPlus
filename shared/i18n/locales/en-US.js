@@ -78,7 +78,7 @@ export default {
   'tab.service': 'Running Services',
   'tab.process': 'Processes',
   'tab.thread': 'Threads',
-  'tab.file': 'Files',
+  'tab.deviceBrowser': 'Device Browser',
   'fileExplorer.device': 'Device',
   'fileExplorer.pathPlaceholder': 'Absolute device path, Enter to navigate',
   'fileExplorer.up': 'Parent',
