@@ -79,7 +79,7 @@ export default {
   'tab.service': '运行中的Service',
   'tab.process': '进程',
   'tab.thread': '线程',
-  'tab.deviceBrowser': '设备浏览',
+  'tab.file': '设备浏览',
   'fileExplorer.device': '设备',
   'fileExplorer.pathPlaceholder': '输入设备绝对路径，回车跳转',
   'fileExplorer.up': '上一级',

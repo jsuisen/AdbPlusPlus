@@ -19,11 +19,13 @@ let keycodeEn = {}
 // 主进程 I18N_LOAD 的结果整体灌入。先换字典再改 locale.value，避免读到新语言配旧字典。
 export function setLocale(data) {
   if (!data) return
-  const dict = data.dict || {}
   const id = data.id || 'zh-CN'
   // 渲染层自带内置词典兜底：主进程不热重载，新增 key 后未重启时会从 IPC 拿到旧字典，
   // 只靠主进程 fallback 会直接把 key 原文显示到界面（实测「新建文件」按钮）。
   const builtin = flatten(String(id).startsWith('zh') ? zhCN : enUS)
+  const dict = { ...(data.dict || {}) }
+  // 老主进程字典里 tab.file 仍是「文件」。只纠这个陈旧的旧值，外部语言包已翻译的值不动。
+  if (dict['tab.file'] === '\u6587\u4ef6' && builtin['tab.file']) dict['tab.file'] = builtin['tab.file']
   translate = createTranslator(dict, { ...builtin, ...(data.fallbackDict || {}) }, null)
   keycodeEn = data.keycodeEn || {}
   locales.value = data.catalog || []
