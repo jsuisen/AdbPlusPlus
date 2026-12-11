@@ -170,6 +170,37 @@ function onFilterHistoryMaxChange() {
   saveCfg()
 }
 
+// 侧栏布局归一化：与主进程 main/config.js 同名函数同规则（组/项去重、限量、强制布尔）。
+// 空 groups 是合法的「恢复默认」状态；动作 id 是否有效交给渲染层 catalog 解析时判定。
+const SIDEBAR_MAX_GROUPS = 30
+const SIDEBAR_MAX_ITEMS = 100
+function normalizeSidebarLayout(raw) {
+  const src = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {}
+  const arr = Array.isArray(src.groups) ? src.groups : []
+  const groups = []
+  const seenGroups = new Set()
+  for (const g of arr) {
+    if (!g || typeof g !== 'object' || Array.isArray(g)) continue
+    const id = String(g.id == null ? '' : g.id).trim()
+    if (!id || seenGroups.has(id)) continue
+    seenGroups.add(id)
+    const itemArr = Array.isArray(g.items) ? g.items : []
+    const items = []
+    const seenItems = new Set()
+    for (const it of itemArr) {
+      if (!it || typeof it !== 'object' || Array.isArray(it)) continue
+      const iid = String(it.id == null ? '' : it.id).trim()
+      if (!iid || seenItems.has(iid)) continue
+      seenItems.add(iid)
+      items.push({ id: iid, visible: !!it.visible })
+      if (items.length >= SIDEBAR_MAX_ITEMS) break
+    }
+    groups.push({ id, label: String(g.label == null ? '' : g.label), visible: !!g.visible, items })
+    if (groups.length >= SIDEBAR_MAX_GROUPS) break
+  }
+  return { groups }
+}
+
 // 终端快捷入口形状归一化：与主进程 main/config.js 同名函数同规则，防导入文件塞入畸形项。
 function normalizeTerminalShortcuts(raw) {
   const arr = Array.isArray(raw) ? raw : []
@@ -308,6 +339,8 @@ function applyConfig(c, { applyDeviceState = true } = {}) {
   if (Object.prototype.hasOwnProperty.call(c, 'logWheelSpeed')) cfg.value.logWheelSpeed = normalizeWheelSpeed(c.logWheelSpeed)
   // 侧栏宽度：异常值收敛到 160~480，避免导入文件把日志区挤没
   if (Object.prototype.hasOwnProperty.call(c, 'sidebarWidth')) cfg.value.sidebarWidth = normalizeSidebarWidth(c.sidebarWidth)
+  // 侧栏布局：显式归一化（空 groups 合法 = 恢复默认），畸形导入不破坏结构
+  cfg.value.sidebarLayout = normalizeSidebarLayout(c.sidebarLayout)
   // 背景配置形状归一化：浅合并遇到半截 bgZones 会丢子键，必须显式重建。
   cfg.value.bgEnabled = !!c.bgEnabled
   cfg.value.bgImage = typeof c.bgImage === 'string' ? c.bgImage : ''
@@ -420,7 +453,7 @@ async function doImportSettings(p) {
     return { ok: false, text: t('toast.invalidConfig') + t('common.fileLine') + p }
   }
   // 至少含一个已知配置键，避免误导入无关 JSON 把当前配置清空
-  const known = ['quickCommands', 'terminalShortcuts', 'levelFilter', 'tagFilter', 'textFilter', 'lastSerial', 'hiddenSerials', 'outDir', 'targetPkg', 'configPath', 'autoLog', 'appLogEnabled', 'appLogDir', 'logColors', 'logColorBold', 'logBgColors', 'logBgOn', 'logColorRules', 'logFont', 'keyButtons', 'textButtons', 'tapButtons', 'swipeButtons', 'captureArgs', 'captureDeviceDir', 'captureLocalDir', 'captureAsRoot', 'screenshotDir', 'screenshotInterval', 'maxRender', 'filterHistoryMax', 'filterHistory', 'lastConnectIp', 'lastConnectPort', 'connectHistory', 'autoReconnect', 'autoReconnectInterval', 'wheelDownLockBottom', 'logWheelSpeed', 'debugClickToast', 'closeOnOuterClick', 'cursorMoveNoScroll', 'theme', 'sidebarWidth', 'bgEnabled', 'bgImage', 'bgZones']
+  const known = ['quickCommands', 'terminalShortcuts', 'levelFilter', 'tagFilter', 'textFilter', 'lastSerial', 'hiddenSerials', 'outDir', 'targetPkg', 'configPath', 'autoLog', 'appLogEnabled', 'appLogDir', 'logColors', 'logColorBold', 'logBgColors', 'logBgOn', 'logColorRules', 'logFont', 'keyButtons', 'textButtons', 'tapButtons', 'swipeButtons', 'captureArgs', 'captureDeviceDir', 'captureLocalDir', 'captureAsRoot', 'screenshotDir', 'screenshotInterval', 'maxRender', 'filterHistoryMax', 'filterHistory', 'lastConnectIp', 'lastConnectPort', 'connectHistory', 'autoReconnect', 'autoReconnectInterval', 'wheelDownLockBottom', 'logWheelSpeed', 'debugClickToast', 'closeOnOuterClick', 'cursorMoveNoScroll', 'theme', 'sidebarWidth', 'sidebarLayout', 'bgEnabled', 'bgImage', 'bgZones']
   if (!known.some(k => k in data)) {
     return { ok: false, text: t('toast.noConfigItems') + t('common.fileLine') + p }
   }

@@ -1123,4 +1123,22 @@
   <string name="fileExplorer.propOwner">Owner</string>
   <string name="fileExplorer.propPath">Path</string>
   <string name="fileExplorer.properties">Properties</string>
+  <!-- ===== settings.sidebar* (sidebar layout) ===== -->
+  <string name="settings.sidebarConfig">サイドバー設定</string>
+  <string name="settings.sidebarDesc">ハンドルをドラッグして並べ替え、目アイコンで表示/非表示を切り替えます。組み込み項目は非表示のみ可能です。カスタムグループは名前変更・項目参照の追加・削除ができます。変更は即時保存されます。</string>
+  <string name="settings.sidebarReset">既定のレイアウトに戻す</string>
+  <string name="settings.sidebarResetHint">ワンクリックで組み込みグループと既定の順序に戻ります。元に戻すで復元可能。クイックコマンドとログ設定には影響しません。</string>
+  <string name="settings.sidebarUndo">最後の復元を元に戻す</string>
+  <string name="settings.sidebarAddGroup">新しいグループ</string>
+  <string name="settings.sidebarNewName">新しいグループ名</string>
+  <string name="settings.sidebarUntitled">無題のグループ</string>
+  <string name="settings.sidebarAddChild">項目を追加</string>
+  <string name="settings.sidebarDragHint">ドラッグして並べ替え</string>
+  <string name="settings.sidebarHide">非表示</string>
+  <string name="settings.sidebarShow">表示</string>
+  <string name="settings.sidebarHidden">非表示中</string>
+  <string name="settings.sidebarConfirmRemove">もう一度クリックして削除を確認</string>
+  <string name="settings.sidebarEmptyGroup">項目がありません。項目を追加から組み込みアクションを選択してください。</string>
+  <string name="settings.sidebarPkgNoCopy">パッケージ名入力欄は単一インスタンスのためコピーできません</string>
+  <string name="settings.sidebarPkgOnly">パッケージ入力</string>
 </resources>

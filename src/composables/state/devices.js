@@ -1,7 +1,7 @@
 // 共享状态：设备与连接（设备列表 / 选中设备 / 连接弹窗 / 别名与重命名 / 侧边栏操作分组）
-import { ref, reactive } from 'vue'
+import { ref, reactive, computed } from 'vue'
 import { t } from '@/i18n'
-import { api } from './core.js'
+import { api, cfg } from './core.js'
 import { cmdDetail, sanitizeSerial } from '../shared.js'
 import { showResult } from './result.js'
 
@@ -79,6 +79,77 @@ export const devGroups = [
     { label: 'adb kill-server', act: 'adbKillServer', server: true, danger: true, icon: 'kill' }
   ]}
 ]
+
+// ---------- 侧边栏布局：静态 catalog + 持久化布局 overlay ----------
+// devGroups 仍是动作定义的唯一来源（act/icon/label/needPkg 都在这里）。配置只存顺序、
+// 显隐、组名与子节点 id 引用；解析器把引用还原成 catalog 里的原始 item 对象交给按钮渲染，
+// runAction 的输入不变。这样改图标/文案/约束只改 catalog，所有引用自动生效。
+export function sidebarItemId(it) {
+  if (!it || typeof it !== 'object') return ''
+  if (typeof it.act === 'string' && it.act) return it.act
+  if (it.kind === 'pkg') return '__pkg__'
+  if (typeof it.label === 'string' && it.label) return 'label:' + it.label
+  return ''
+}
+
+// catalog 索引：id -> 原始 item。模块加载时构建一次（静态目录，不会变）。
+const SIDEBAR_ITEM_INDEX = new Map()
+for (const g of devGroups) {
+  for (const it of g.items || []) {
+    const id = sidebarItemId(it)
+    if (id && !SIDEBAR_ITEM_INDEX.has(id)) SIDEBAR_ITEM_INDEX.set(id, it)
+  }
+}
+
+// 供设置面板显示节点名称。t() 在调用处（模板/render）执行，语言切换自然成为依赖源。
+export function sidebarItemDisplay(it) {
+  if (!it) return ''
+  return it.labelKey ? t(it.labelKey) : (it.label || '')
+}
+export function sidebarItemDisplayById(id) {
+  return sidebarItemDisplay(SIDEBAR_ITEM_INDEX.get(id))
+}
+export function sidebarItemIsPkg(id) {
+  const it = SIDEBAR_ITEM_INDEX.get(id)
+  return !!(it && it.kind === 'pkg')
+}
+
+// 未配置（groups 为空）时按 catalog 原顺序、全可见生成布局；刻意不回写 cfg，
+// 避免升级后首次启动就把默认布局固化，导致以后 catalog 新增动作永远出不来。
+// 用户首次在设置页改动布局时才由 ensureLayout() 物化一次。
+export function defaultSidebarLayout() {
+  return devGroups.map((g) => ({
+    id: g.key,
+    label: '',
+    visible: true,
+    items: (g.items || []).map((it) => ({ id: sidebarItemId(it), visible: true }))
+  }))
+}
+
+// 有效分组：模板直接消费这份 computed。依赖只有 cfg.sidebarLayout（返回的是 titleKey，
+// 翻译留给模板的 t()），日志洪峰/设备刷新/时钟轮询改的都不是依赖源，因此命中缓存、不重渲染侧栏。
+export const effectiveSidebarGroups = computed(() => {
+  const raw = cfg.value && cfg.value.sidebarLayout
+  const layout = (raw && Array.isArray(raw.groups) && raw.groups.length) ? raw.groups : defaultSidebarLayout()
+  const out = []
+  for (const g of layout) {
+    if (!g || typeof g !== 'object' || g.visible === false) continue
+    const builtin = devGroups.find((d) => d.key === g.id)
+    const items = []
+    for (const ref_ of (Array.isArray(g.items) ? g.items : [])) {
+      if (!ref_ || ref_.visible === false) continue
+      const def = SIDEBAR_ITEM_INDEX.get(ref_.id)
+      if (def) items.push(def)   // 未知/已删除动作 id 静默丢弃
+    }
+    out.push({
+      key: g.id,
+      titleKey: builtin ? builtin.titleKey : '',
+      label: builtin ? '' : String(g.label || ''),
+      items
+    })
+  }
+  return out
+})
 
 export const connectOpen = ref(false)
 

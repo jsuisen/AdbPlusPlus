@@ -1126,4 +1126,22 @@
   <string name="fileExplorer.propOwner">Owner</string>
   <string name="fileExplorer.propPath">Path</string>
   <string name="fileExplorer.properties">Properties</string>
+  <!-- ===== settings.sidebar* (sidebar layout) ===== -->
+  <string name="settings.sidebarConfig">사이드바 구성</string>
+  <string name="settings.sidebarDesc">핸들을 끌어 순서를 바꾸고 눈 아이콘으로 표시/숨김을 전환합니다. 기본 항목은 숨기기만 가능합니다. 사용자 그룹은 이름 변경, 항목 참조 추가, 삭제가 가능합니다. 변경 내용은 즉시 저장됩니다.</string>
+  <string name="settings.sidebarReset">기본 레이아웃으로 복원</string>
+  <string name="settings.sidebarResetHint">한 번의 클릭으로 기본 그룹과 순서를 복원합니다. 실행 취소로 되돌릴 수 있습니다. 빠른 명령과 로그 설정에는 영향이 없습니다.</string>
+  <string name="settings.sidebarUndo">마지막 복원 실행 취소</string>
+  <string name="settings.sidebarAddGroup">새 그룹</string>
+  <string name="settings.sidebarNewName">새 그룹 이름</string>
+  <string name="settings.sidebarUntitled">제목 없는 그룹</string>
+  <string name="settings.sidebarAddChild">항목 추가</string>
+  <string name="settings.sidebarDragHint">끌어서 순서 변경</string>
+  <string name="settings.sidebarHide">숨기기</string>
+  <string name="settings.sidebarShow">표시</string>
+  <string name="settings.sidebarHidden">숨김</string>
+  <string name="settings.sidebarConfirmRemove">한 번 더 클릭하여 삭제 확인</string>
+  <string name="settings.sidebarEmptyGroup">항목이 없습니다. 항목 추가에서 기본 작업을 선택하세요.</string>
+  <string name="settings.sidebarPkgNoCopy">패키지 이름 입력란은 단일 항목이므로 복사할 수 없습니다</string>
+  <string name="settings.sidebarPkgOnly">패키지 입력</string>
 </resources>

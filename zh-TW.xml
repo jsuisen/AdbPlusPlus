@@ -1126,4 +1126,22 @@
   <string name="fileExplorer.propOwner">所有者</string>
   <string name="fileExplorer.propPath">路径</string>
   <string name="fileExplorer.properties">属性</string>
+  <!-- ===== settings.sidebar* (sidebar layout) ===== -->
+  <string name="settings.sidebarConfig">側邊欄設定</string>
+  <string name="settings.sidebarDesc">拖曳手柄調整順序；眼睛圖示控制顯示/隱藏。內建項目只能隱藏，自訂群組可命名、加入子節點參照並刪除。所有變更即時儲存。</string>
+  <string name="settings.sidebarReset">一鍵恢復預設版面</string>
+  <string name="settings.sidebarResetHint">一步還原內建群組與預設順序，可點「復原」還原；不影響快捷指令與日誌設定。</string>
+  <string name="settings.sidebarUndo">復原上次還原</string>
+  <string name="settings.sidebarAddGroup">新增父節點</string>
+  <string name="settings.sidebarNewName">輸入新父節點名稱</string>
+  <string name="settings.sidebarUntitled">未命名群組</string>
+  <string name="settings.sidebarAddChild">加入子節點</string>
+  <string name="settings.sidebarDragHint">按住拖曳調整順序</string>
+  <string name="settings.sidebarHide">隱藏</string>
+  <string name="settings.sidebarShow">顯示</string>
+  <string name="settings.sidebarHidden">已隱藏</string>
+  <string name="settings.sidebarConfirmRemove">再點一次確認刪除</string>
+  <string name="settings.sidebarEmptyGroup">暫無子節點，點「加入子節點」從內建動作中挑選。</string>
+  <string name="settings.sidebarPkgNoCopy">應用程式包名輸入框為單例，不複製到其他群組</string>
+  <string name="settings.sidebarPkgOnly">包名輸入</string>
 </resources>

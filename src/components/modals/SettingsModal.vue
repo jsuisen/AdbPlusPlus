@@ -21,6 +21,7 @@ import { onAutoLogChange, onAppLogChange, browseAppLogDir } from '@/composables/
 import { onAutoReconnectChange } from '@/composables/useDevices'
 import { openAddColorRule } from '@/composables/useColorrules'
 import ColorRulesTable from '../ColorRulesTable.vue'
+import SidebarConfigPanel from '../SidebarConfigPanel.vue'
 
 const {
   settingsOpen, settingsTab, levelList, logColors, logColorBold, logBgColors, logBgOn,
@@ -116,6 +117,7 @@ async function exportLangTemplate() {
           <button :class="{ active: settingsTab === 'general' }" @click="setTab('general')">{{ t('settings.general') }}</button>
           <button :class="{ active: settingsTab === 'lang' }" @click="setTab('lang')">{{ t('settings.langPack') }}</button>
           <button :class="{ active: settingsTab === 'win' }" @click="setTab('win')">{{ t('settings.window') }}</button>
+          <button :class="{ active: settingsTab === 'sidebar' }" @click="setTab('sidebar')">{{ t('settings.sidebarConfig') }}</button>
           <button :class="{ active: settingsTab === 'applog' }" @click="setTab('applog')">{{ t('settings.appLog') }}</button>
           <button :class="{ active: settingsTab === 'font' }" @click="setTab('font')">{{ t('settings.font') }}</button>
           <button :class="{ active: settingsTab === 'logscroll' }" @click="setTab('logscroll')">{{ t('settings.logScrolling') }}</button>
@@ -144,6 +146,9 @@ async function exportLangTemplate() {
                 <input type="text" class="color-hex-input" :value="logBgColors[lv.key]" :disabled="!logBgOn[lv.key]" @input="onBgInput(lv.key, $event.target.value)" maxlength="7" spellcheck="false" />
               </label>
             </div>
+          </div>
+          <div v-if="settingsTab === 'sidebar'">
+            <SidebarConfigPanel />
           </div>
           <div v-if="settingsTab === 'autolog'" class="autolog-box">
             <label class="switch-row">

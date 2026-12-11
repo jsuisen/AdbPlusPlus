@@ -1126,4 +1126,22 @@ Fichier : </string>
   <string name="fileExplorer.propOwner">Owner</string>
   <string name="fileExplorer.propPath">Path</string>
   <string name="fileExplorer.properties">Properties</string>
+  <!-- ===== settings.sidebar* (sidebar layout) ===== -->
+  <string name="settings.sidebarConfig">Configuration de la barre latérale</string>
+  <string name="settings.sidebarDesc">Glissez la poignée pour réordonner ; l’œil contrôle la visibilité. Les éléments intégrés ne peuvent qu’être masqués ; les groupes personnalisés peuvent être renommés, recevoir des références et supprimés. Les modifications sont enregistrées immédiatement.</string>
+  <string name="settings.sidebarReset">Rétablir la disposition par défaut</string>
+  <string name="settings.sidebarResetHint">Un clic restaure les groupes intégrés et l’ordre initial ; utilisez Annuler. Les commandes rapides et la configuration des logs ne sont pas touchées.</string>
+  <string name="settings.sidebarUndo">Annuler le dernier rétablissement</string>
+  <string name="settings.sidebarAddGroup">Nouveau groupe</string>
+  <string name="settings.sidebarNewName">Nom du nouveau groupe</string>
+  <string name="settings.sidebarUntitled">Groupe sans titre</string>
+  <string name="settings.sidebarAddChild">Ajouter un élément</string>
+  <string name="settings.sidebarDragHint">Glisser pour réordonner</string>
+  <string name="settings.sidebarHide">Masquer</string>
+  <string name="settings.sidebarShow">Afficher</string>
+  <string name="settings.sidebarHidden">Masqué</string>
+  <string name="settings.sidebarConfirmRemove">Cliquez à nouveau pour confirmer</string>
+  <string name="settings.sidebarEmptyGroup">Aucun élément. Cliquez sur Ajouter un élément pour choisir parmi les actions intégrées.</string>
+  <string name="settings.sidebarPkgNoCopy">Le champ de nom de paquet est unique et ne peut pas être copié</string>
+  <string name="settings.sidebarPkgOnly">Saisie du paquet</string>
 </resources>

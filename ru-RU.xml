@@ -1126,4 +1126,22 @@
   <string name="fileExplorer.propOwner">Owner</string>
   <string name="fileExplorer.propPath">Path</string>
   <string name="fileExplorer.properties">Properties</string>
+  <!-- ===== settings.sidebar* (sidebar layout) ===== -->
+  <string name="settings.sidebarConfig">Настройка боковой панели</string>
+  <string name="settings.sidebarDesc">Перетащите маркер для изменения порядка; значок глаза управляет видимостью. Встроенные элементы можно только скрывать; пользовательские группы можно переименовывать, добавлять ссылки и удалять. Изменения сохраняются сразу.</string>
+  <string name="settings.sidebarReset">Сбросить расположение по умолчанию</string>
+  <string name="settings.sidebarResetHint">Один щелчок восстанавливает встроенные группы и порядок по умолчанию; доступна Отмена. Быстрые команды и настройки логов не затрагиваются.</string>
+  <string name="settings.sidebarUndo">Отменить последний сброс</string>
+  <string name="settings.sidebarAddGroup">Новая группа</string>
+  <string name="settings.sidebarNewName">Имя новой группы</string>
+  <string name="settings.sidebarUntitled">Группа без названия</string>
+  <string name="settings.sidebarAddChild">Добавить элемент</string>
+  <string name="settings.sidebarDragHint">Перетащите для изменения порядка</string>
+  <string name="settings.sidebarHide">Скрыть</string>
+  <string name="settings.sidebarShow">Показать</string>
+  <string name="settings.sidebarHidden">Скрыто</string>
+  <string name="settings.sidebarConfirmRemove">Нажмите ещё раз для подтверждения удаления</string>
+  <string name="settings.sidebarEmptyGroup">Элементов нет. Нажмите Добавить элемент, чтобы выбрать встроенное действие.</string>
+  <string name="settings.sidebarPkgNoCopy">Поле имени пакета является одиночным и не копируется</string>
+  <string name="settings.sidebarPkgOnly">Ввод пакета</string>
 </resources>

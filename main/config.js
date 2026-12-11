@@ -80,10 +80,42 @@ function normalizeTerminalShortcuts(raw) {
   return out
 }
 
+// 侧边栏布局形状收敛：配置里只存「组顺序/显隐/组名/子节点 id 引用」，动作定义仍在代码 catalog。
+// 主进程不知道 catalog，只做形状校验 + 去重 + 限量；id 有效性由渲染层解析时判定（解析不到就丢弃）。
+const SIDEBAR_MAX_GROUPS = 30
+const SIDEBAR_MAX_ITEMS = 100
+function normalizeSidebarLayout(raw) {
+  const src = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {}
+  const arr = Array.isArray(src.groups) ? src.groups : []
+  const groups = []
+  const seenGroups = new Set()
+  for (const g of arr) {
+    if (!g || typeof g !== 'object' || Array.isArray(g)) continue
+    const id = String(g.id == null ? '' : g.id).trim()
+    if (!id || seenGroups.has(id)) continue
+    seenGroups.add(id)
+    const itemArr = Array.isArray(g.items) ? g.items : []
+    const items = []
+    const seenItems = new Set()
+    for (const it of itemArr) {
+      if (!it || typeof it !== 'object' || Array.isArray(it)) continue
+      const iid = String(it.id == null ? '' : it.id).trim()
+      if (!iid || seenItems.has(iid)) continue
+      seenItems.add(iid)
+      items.push({ id: iid, visible: !!it.visible })
+      if (items.length >= SIDEBAR_MAX_ITEMS) break
+    }
+    groups.push({ id, label: String(g.label == null ? '' : g.label), visible: !!g.visible, items })
+    if (groups.length >= SIDEBAR_MAX_GROUPS) break
+  }
+  return { groups }
+}
+
 const DEFAULT = {
   lang: '',            // 界面语言 id：空 = 首次启动按系统语言探测；外部语言包 id 亦可直接写这里
   theme: 'system',     // 界面主题：'system' 跟随系统 / 'light' 浅色 / 'dark' 深色；非法值在启动时回落 system
   sidebarWidth: 208,   // 左侧侧边栏宽度（px），拖拽右边缘调整；160~480，与渲染侧 shared.js 同规则
+  sidebarLayout: { groups: [] }, // 侧边栏布局：组顺序/显隐/组名/子节点引用；空 groups = 未配置，渲染层回退代码 catalog
   bgEnabled: false,    // 自定义背景总开关：关闭后背景图与两区背景色/透明度全部失效
   bgImage: '',         // 背景图路径（只存路径；data URL 运行时生成，不落盘）
   bgZones: normalizeBgZones(), // { chrome, log } 各自 enabled / color / alpha
@@ -144,6 +176,8 @@ export function loadConfig() {
   merged.bgImage = typeof merged.bgImage === 'string' ? merged.bgImage : ''
   merged.bgZones = normalizeBgZones(raw.bgZones)
   merged.terminalShortcuts = normalizeTerminalShortcuts(raw.terminalShortcuts)
+  // 侧栏布局：空数组是合法的「恢复默认」状态，不能被浅合并的默认值覆盖；显式按 raw 归一化。
+  merged.sidebarLayout = normalizeSidebarLayout(raw.sidebarLayout)
   // 自动重连：旧配置缺字段走默认；异常值收敛到 1~3600 秒，避免 0 间隔把 adb 打爆
   merged.autoReconnect = !!merged.autoReconnect
   // 调试点击提示：旧配置缺字段一律 false，避免升级后突然冒出「已点击」toast

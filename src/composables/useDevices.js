@@ -1,6 +1,6 @@
 // 由 split_app2.cjs 自动拆分生成（devices）
 import { ref, reactive, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
-import {activeLogSerial, api, appPkg, autoLogBufMap, autoLogMeta, capturing, captureList, cfg, colorSessionMap, connectAlias, offlineLogCapturing, offlineLogList, connectHistorySel, connectIp, connectOpen, connectPort, connecting, connectTimedOut, CONNECT_TIMEOUT_MS, devGroups, devInvoke, deviceAlias, deviceCtxMenu, devices, fileModalMode, fileModalOpen, groupOpen, keyModalOpen, logErrMap, logsMap, monkeyModalOpen, permModalOpen, permMode, procsMap, quickCommands, rebootModalOpen, recording, refreshing, renameOpen, renameSerial, renameValue, runningMap, screenshotting, selectedProc, selectedSerial, cmdDetail, showResult} from './state'
+import {activeLogSerial, api, appPkg, autoLogBufMap, autoLogMeta, capturing, captureList, cfg, colorSessionMap, connectAlias, offlineLogCapturing, offlineLogList, connectHistorySel, connectIp, connectOpen, connectPort, connecting, connectTimedOut, CONNECT_TIMEOUT_MS, effectiveSidebarGroups, devInvoke, deviceAlias, deviceCtxMenu, devices, fileModalMode, fileModalOpen, groupOpen, keyModalOpen, logErrMap, logsMap, monkeyModalOpen, permModalOpen, permMode, procsMap, quickCommands, rebootModalOpen, recording, refreshing, renameOpen, renameSerial, renameValue, runningMap, screenshotting, selectedProc, selectedSerial, cmdDetail, showResult} from './state'
 import { t } from '@/i18n'
 import { enableAutoscroll, ensureLogFilter, loadProcToPkg, refreshProcs, startLogcat, stopLogcat } from './useLogcat'
 import { toast } from './useUi'
@@ -336,9 +336,9 @@ async function adbKillServer() {
 
 function toggleGroup(k) { groupOpen[k] = !groupOpen[k] }
 
-function expandAll() { for (const g of devGroups) groupOpen[g.key] = true }
+function expandAll() { for (const g of effectiveSidebarGroups.value) groupOpen[g.key] = true }
 
-function collapseAll() { for (const g of devGroups) groupOpen[g.key] = false }
+function collapseAll() { for (const g of effectiveSidebarGroups.value) groupOpen[g.key] = false }
 
 async function runAction(item) {
   const effLabel = (item.act === 'recordStart' && recording.value) ? t('action.stopRecord')

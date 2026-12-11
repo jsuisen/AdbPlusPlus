@@ -1126,4 +1126,22 @@
   <string name="fileExplorer.propOwner">Owner</string>
   <string name="fileExplorer.propPath">Path</string>
   <string name="fileExplorer.properties">Properties</string>
+  <!-- ===== settings.sidebar* (sidebar layout) ===== -->
+  <string name="settings.sidebarConfig">سائیڈ بار ترتیب</string>
+  <string name="settings.sidebarDesc">ترتیب بدلنے کے لیے ہینڈل کو گھسیٹیں؛ آنکھ کے نشان سے دکھانا/چھپانا کنٹرول کریں۔ بلٹ ان آئٹمز صرف چھپائی جا سکتی ہیں۔ کسٹم گروپس کو نام دیا، آئٹمز شامل اور حذف کیا جا سکتا ہے۔ تبدیلیاں فوراً محفوظ ہوتی ہیں۔</string>
+  <string name="settings.sidebarReset">طے شدہ ترتیب بحال کریں</string>
+  <string name="settings.sidebarResetHint">ایک کلک سے بلٹ ان گروپس اور ابتدائی ترتیب واپس آ جاتے ہیں؛ واپس کریں سے پلٹا جا سکتا ہے۔ فوری کمانڈز اور لاگ ترتیبات متاثر نہیں ہوتیں۔</string>
+  <string name="settings.sidebarUndo">آخری بحالی واپس کریں</string>
+  <string name="settings.sidebarAddGroup">نیا گروپ</string>
+  <string name="settings.sidebarNewName">نئے گروپ کا نام</string>
+  <string name="settings.sidebarUntitled">بے نام گروپ</string>
+  <string name="settings.sidebarAddChild">آئٹم شامل کریں</string>
+  <string name="settings.sidebarDragHint">ترتیب بدلنے کے لیے گھسیٹیں</string>
+  <string name="settings.sidebarHide">چھپائیں</string>
+  <string name="settings.sidebarShow">دکھائیں</string>
+  <string name="settings.sidebarHidden">چھپا ہوا</string>
+  <string name="settings.sidebarConfirmRemove">حذف کی تصدیق کے لیے دوبارہ کلک کریں</string>
+  <string name="settings.sidebarEmptyGroup">کوئی آئٹم نہیں۔ بلٹ ان ایکشنز میں سے منتخب کرنے کے لیے آئٹم شامل کریں دبائیں۔</string>
+  <string name="settings.sidebarPkgNoCopy">پیکج نام کا خانہ واحد ہے اور کاپی نہیں ہو سکتا</string>
+  <string name="settings.sidebarPkgOnly">پیکج داخلہ</string>
 </resources>
