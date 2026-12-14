@@ -1165,4 +1165,6 @@ Archivo: </string>
   <string name="toast.mirrorTextUnsupported">Error al inyectar texto (portapapeles sin instalación); verificar en dispositivo o usar IME: </string>
   <string name="toast.mirrorTextUnverified">Pegado enviado, pero la lectura del portapapeles no coincidió; compruebe el campo</string>
   <string name="toast.mirrorTextOk">Texto inyectado</string>
+  <string name="toast.mirrorTouchUnavailable">Dispositivo sin pantalla táctil (solo mando); el vídeo funciona, use los botones de abajo</string>
+  <string name="mirror.touchOff">Táctil no disponible (dispositivo sin pantalla táctil)</string>
 </resources>

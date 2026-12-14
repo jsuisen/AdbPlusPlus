@@ -1165,4 +1165,6 @@ Fichier : </string>
   <string name="toast.mirrorTextUnsupported">Échec de l’injection de texte (presse-papiers sans installation) ; vérification sur appareil ou IME : </string>
   <string name="toast.mirrorTextUnverified">Collage envoyé, mais la relecture du presse-papiers ne correspond pas ; vérifiez le champ</string>
   <string name="toast.mirrorTextOk">Texte injecté</string>
+  <string name="toast.mirrorTouchUnavailable">Appareil sans écran tactile (télécommande uniquement) ; la vidéo fonctionne, utilisez les boutons ci-dessous</string>
+  <string name="mirror.touchOff">Tactile indisponible (appareil sans écran tactile)</string>
 </resources>

@@ -12,3 +12,6 @@ export const mirrorDisplay = reactive({ w: 0, h: 0 })
 
 // 鼠标按下态：驱动 down/move/up 序列，抬起后必须发 up 避免触点残留
 export const mirrorPointerDown = ref(false)
+
+// 触摸可用性：机顶盒常只有遥控器无触摸屏，minitouch 起不来；画面仍可用，触摸禁用并提示
+export const mirrorTouchAvailable = ref(false)

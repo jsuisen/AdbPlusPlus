@@ -26,7 +26,7 @@ function pushStatus(serial) {
   const s = getSession(serial)
   winRef.webContents.send(MIRROR_STATUS_CHANGED, s ? {
     serial: s.serial, sessionId: s.sessionId, state: s.state,
-    mode: s.mode, error: s.error
+    mode: s.mode, error: s.error, touchAvailable: !!s.touchAvailable
   } : { serial, state: 'idle' })
 }
 
@@ -78,18 +78,29 @@ export async function startSession(serial) {
     await addForward(serial, s.portMinitouch, 'minitouch')
 
     s.minicapChild = launchMinicap(s, info.orientation)
-    s.minitouchChild = launchMinitouch(s)
 
     const video = await openMinicapStream(s.portMinicap)
     s.videoSocket = video.socket
     s.minicapPid = video.header.pid
 
-    const ctl = await openMinitouch(s.portMinitouch)
-    s.controlSocket = ctl.socket
-    s.bounds = ctl.bounds
-    s.minitouchPid = ctl.pid
+    // minitouch 是可选组件：机顶盒常只有蓝牙遥控器（KEY 事件）而无触摸屏（ABS_MT_*），
+    // 此时 minitouch 报 "Unable to find a suitable touch device" 退出。不能让它阻断画面会话；
+    // 按键注入走 adb input keyevent，不依赖 minitouch。
+    try {
+      s.minitouchChild = launchMinitouch(s)
+      const ctl = await openMinitouch(s.portMinitouch)
+      s.controlSocket = ctl.socket
+      s.bounds = ctl.bounds
+      s.minitouchPid = ctl.pid
+      s.touchAvailable = true
+    } catch (e) {
+      s.touchAvailable = false
+      s.touchError = e && e.message ? e.message : 'MINITOUCH_UNAVAILABLE'
+      await removeForward(serial, s.portMinitouch).catch(() => {})
+      s.portMinitouch = 0
+    }
 
-    s.stopFrameLoop = startFrameLoop(s.videoSocket, s, pushFrame, (e) => {
+    s.stopFrameLoop = startFrameLoop(s.videoSocket, video.reader, s, pushFrame, (e) => {
       s.state = 'error'
       s.error = e && e.message ? e.message : 'MIRROR_FRAME_ERROR'
       pushStatus(serial)
@@ -102,6 +113,8 @@ export async function startSession(serial) {
       sessionId: s.sessionId,
       mode: s.mode,
       bounds: s.bounds,
+      touchAvailable: !!s.touchAvailable,
+      touchError: s.touchError || '',
       display: { w: s.displayW, h: s.displayH }
     }
   } catch (e) {
@@ -122,13 +135,14 @@ export function registerMirrorIpc(win) {
   ipcMain.handle(MIRROR_STATUS, async (_e, { serial }) => {
     if (serial) {
       const s = getSession(serial)
-      return s ? { serial, sessionId: s.sessionId, state: s.state, mode: s.mode, error: s.error } : { serial, state: 'idle' }
+      return s ? { serial, sessionId: s.sessionId, state: s.state, mode: s.mode, error: s.error, touchAvailable: !!s.touchAvailable } : { serial, state: 'idle' }
     }
     return listSessions()
   })
   ipcMain.handle(MIRROR_TOUCH, async (_e, { serial, sessionId, action, x, y }) => {
     const r = requireSession(serial, sessionId)
     if (!r.ok) return { ok: false, reason: r.reason }
+    if (!r.session.touchAvailable) return { ok: false, reason: 'TOUCH_UNAVAILABLE' }
     const cmd = mapTouch(action, x, y, r.session)
     if (!cmd) return { ok: false, reason: 'BAD_TOUCH' }
     return { ok: sendTouch(r.session, cmd) }

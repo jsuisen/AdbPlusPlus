@@ -1165,4 +1165,6 @@
   <string name="toast.mirrorTextUnsupported">텍스트 주입 실패(설치 없는 클립보드), 기기 검증 또는 IME 필요: </string>
   <string name="toast.mirrorTextUnverified">붙여넣기를 보냈지만 클립보드 재읽기가 일치하지 않습니다. 입력 필드를 확인하세요</string>
   <string name="toast.mirrorTextOk">텍스트 주입됨</string>
+  <string name="toast.mirrorTouchUnavailable">터치 화면 없는 기기(리모컨 전용)입니다. 영상은 표시되며 아래 버튼으로 조작하세요</string>
+  <string name="mirror.touchOff">터치 사용 불가(터치 화면 없는 기기)</string>
 </resources>

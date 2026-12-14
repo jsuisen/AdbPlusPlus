@@ -1,60 +1,46 @@
 // 远程控制：minitouch 文本协议（触摸）+ 剪贴板注入（文本）。
 // 协议来源：openstf/minitouch README（v/^/$ 头 + d/m/u/c/r/w 命令，LF 结尾）。
 // 触摸命令串行写入，同一 commit 内同一 contact 只允许一个 d/m/u。
-import { connectLoopback, readExactly } from './mirror-session-io.js'
-import { run, resolveTool } from './tools.js'
+import { connectLoopbackRetry, createReader } from './mirror-session-io.js'
+import { run } from './tools.js'
 
 const ADB = 'adb.exe'
-const CONNECT_TIMEOUT = 8000
 const PRESSURE = 50   // 固定压力，取握手 ^ 上界内安全值
 
 // 连 minitouch 并读握手头，直到拿到 `^` 行（bounds）与 `$` 行（pid）。
 // 顺序：v 1 / ^ maxContacts maxX maxY maxPressure / $ pid
-export async function openMinitouch(port) {
-  const socket = await connectLoopback(port, CONNECT_TIMEOUT)
-  let buf = ''
-  let bounds = null
-  let pid = 0
-  const deadline = Date.now() + CONNECT_TIMEOUT
-  while ((!bounds || !pid) && Date.now() < deadline) {
-    const chunk = await readLine(socket, deadline - Date.now())
-    if (chunk.startsWith('v ')) {
-      const ver = Number(chunk.slice(2).trim())
-      if (ver !== 1) { socket.destroy(); throw new Error('MIRROR_MINITOUCH_VERSION:' + ver) }
-    } else if (chunk.startsWith('^ ')) {
-      const p = chunk.slice(2).trim().split(/\s+/).map(Number)
-      if (p.length >= 4 && p.every(Number.isFinite)) bounds = { maxContacts: p[0], maxX: p[1], maxY: p[2], maxPressure: p[3] }
-    } else if (chunk.startsWith('$ ')) {
-      pid = Number(chunk.slice(2).trim())
+// 三行常在同一 TCP 包到达，必须用持久 reader，否则丢字节。
+// 重试：adb forward 先 accept 再由设备端 minitouch 决定是否监听；进程启动慢时首连会 EOF。
+export async function openMinitouch(port, { attempts = 6, retryDelayMs = 400 } = {}) {
+  let lastErr = null
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    let socket = null
+    try {
+      socket = await connectLoopbackRetry(port, { attempts: 3, intervalMs: 200, timeoutMs: 2000 })
+      const reader = createReader(socket)
+      let bounds = null
+      let pid = 0
+      for (let i = 0; i < 10 && (!bounds || !pid); i++) {
+        const chunk = await reader.readLine()
+        if (chunk.startsWith('v ')) {
+          const ver = Number(chunk.slice(2).trim())
+          if (ver !== 1) throw new Error('MIRROR_MINITOUCH_VERSION:' + ver)
+        } else if (chunk.startsWith('^ ')) {
+          const p = chunk.slice(2).trim().split(/\s+/).map(Number)
+          if (p.length >= 4 && p.every(Number.isFinite)) bounds = { maxContacts: p[0], maxX: p[1], maxY: p[2], maxPressure: p[3] }
+        } else if (chunk.startsWith('$ ')) {
+          pid = Number(chunk.slice(2).trim())
+        }
+      }
+      if (!bounds || !pid) throw new Error('MIRROR_MINITOUCH_HANDSHAKE')
+      return { socket, reader, bounds, pid }
+    } catch (e) {
+      lastErr = e
+      try { socket?.destroy() } catch {}
+      if (attempt < attempts - 1) await new Promise((r) => setTimeout(r, retryDelayMs))
     }
   }
-  if (!bounds || !pid) { socket.destroy(); throw new Error('MIRROR_MINITOUCH_HANDSHAKE') }
-  return { socket, bounds, pid }
-}
-
-function readLine(socket, timeoutMs) {
-  return new Promise((resolve, reject) => {
-    let acc = ''
-    const timer = setTimeout(() => finish(new Error('MIRROR_HANDSHAKE_TIMEOUT')), Math.max(1, timeoutMs))
-    const onData = (d) => {
-      acc += d.toString('utf8')
-      const i = acc.indexOf('\n')
-      if (i >= 0) {
-        const line = acc.slice(0, i).replace(/\r$/, '')
-        acc = acc.slice(i + 1)
-        finish(null, line)
-      }
-    }
-    const finish = (err, line) => {
-      clearTimeout(timer)
-      socket.off('data', onData)
-      socket.off('error', onErr)
-      if (err) reject(err); else resolve(line)
-    }
-    const onErr = (e) => finish(e)
-    socket.on('data', onData)
-    socket.once('error', onErr)
-  })
+  throw lastErr || new Error('MIRROR_MINITOUCH_RETRY_EXHAUSTED')
 }
 
 // 把显示坐标钳制到 minitouch 的触控上界（^ 头）。越界可能冻结设备屏幕。

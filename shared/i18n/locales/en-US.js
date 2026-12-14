@@ -897,4 +897,6 @@ export default {
   'toast.mirrorTextUnsupported': 'Text injection failed (install-free clipboard); needs device verification or IME: ',
   'toast.mirrorTextUnverified': 'Paste sent, but clipboard readback did not match; check the input field',
   'toast.mirrorTextOk': 'Text injected',
+  'toast.mirrorTouchUnavailable': 'No touchscreen on device (remote only); video works, use the buttons below for control',
+  'mirror.touchOff': 'Touch unavailable (no touchscreen)',
 }

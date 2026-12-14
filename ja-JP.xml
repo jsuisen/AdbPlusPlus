@@ -1162,4 +1162,6 @@
   <string name="toast.mirrorTextUnsupported">テキスト入力失敗（インストール不要クリップボード）、実機検証または IME が必要: </string>
   <string name="toast.mirrorTextUnverified">貼り付けを送信しましたが、クリップボードの読み戻しが一致しません。入力欄を確認してください</string>
   <string name="toast.mirrorTextOk">テキストを送信しました</string>
+  <string name="toast.mirrorTouchUnavailable">タッチ画面なし端末（リモコンのみ）です。映像は表示されます。下のボタンで操作してください</string>
+  <string name="mirror.touchOff">タッチ操作不可（タッチ画面なし端末）</string>
 </resources>

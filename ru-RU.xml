@@ -1165,4 +1165,6 @@
   <string name="toast.mirrorTextUnsupported">Не удалось ввести текст (буфер без установки); нужна проверка на устройстве или IME: </string>
   <string name="toast.mirrorTextUnverified">Вставка отправлена, но обратное чтение буфера не совпало; проверьте поле ввода</string>
   <string name="toast.mirrorTextOk">Текст введён</string>
+  <string name="toast.mirrorTouchUnavailable">Устройство без сенсорного экрана (только пульт); видео работает, используйте кнопки ниже</string>
+  <string name="mirror.touchOff">Касания недоступны (устройство без сенсорного экрана)</string>
 </resources>

@@ -5,7 +5,7 @@ import { t } from '@/i18n'
 import {
   api, selectedSerial, lastMsg,
   mirrorSessionId, mirrorState, mirrorMode, mirrorError, mirrorFrame,
-  mirrorBounds, mirrorDisplay, mirrorPointerDown
+  mirrorBounds, mirrorDisplay, mirrorPointerDown, mirrorTouchAvailable
 } from './state'
 import { toast } from './useUi'
 
@@ -23,6 +23,7 @@ function onStatus(p) {
   mirrorSessionId.value = p.sessionId || 0
   mirrorMode.value = p.mode || ''
   mirrorError.value = p.error || ''
+  if (typeof p.touchAvailable === 'boolean') mirrorTouchAvailable.value = p.touchAvailable
   if (p.state === 'error') toast(t('toast.mirrorError') + (p.error || ''))
 }
 
@@ -55,6 +56,8 @@ async function startMirror() {
     mirrorSessionId.value = r.sessionId
     mirrorMode.value = r.mode
     mirrorState.value = 'running'
+    mirrorTouchAvailable.value = !!r.touchAvailable
+    if (r.touchAvailable === false) toast(t('toast.mirrorTouchUnavailable'))
     if (r.bounds) Object.assign(mirrorBounds, r.bounds)
     if (r.display) Object.assign(mirrorDisplay, r.display)
     lastMsg.value = t('status.mirrorRunning')

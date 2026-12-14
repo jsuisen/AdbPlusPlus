@@ -898,4 +898,6 @@ export default {
   'toast.mirrorTextUnsupported': '文本注入失败（免安装剪贴板），需真机验证或 IME 方案：',
   'toast.mirrorTextUnverified': '已发送粘贴，但剪贴板读回未匹配，请检查输入框',
   'toast.mirrorTextOk': '文本已注入',
+  'toast.mirrorTouchUnavailable': '设备无触摸屏（仅遥控器），画面可用但触摸不可用；用下方按键控制',
+  'mirror.touchOff': '触摸不可用（无触摸屏设备）',
 }
