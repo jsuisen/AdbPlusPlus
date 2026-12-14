@@ -155,7 +155,10 @@ export const displayLogs = computed(() => {
   const regex = regexFilter.value
   const pkg = selectedProc.value
   const byPkg = procFilterByPkg.value
-  const pidMap = pkg ? pidPkgMap.value : null
+  // 必须无条件取 pidMap：关键字过滤已扩展为「正文 / Tag / PID→包名」三处匹配，
+  // 即使没有选中进程过滤，也要能把窗口里显示的 /package 段纳入关键字命中。
+  // pidMap 的引用变化会经 displayCache.pidMapRef 比对触发整表重建。
+  const pidMap = pidPkgMap.value
   // 只有快照整体为空（首次拉取失败/尚未回来）才降级保行；快照里有任何应用进程时，
   // 查不到映射的日志行（典型是 system_server）必须丢弃，否则选中进程后仍混入别的进程日志。
   const allowUnknownPid = !!pkg && !!pidMap && Object.keys(pidMap).length === 0

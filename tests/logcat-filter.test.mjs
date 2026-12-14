@@ -48,3 +48,40 @@ test('级别 / Tag / 关键字过滤仍然生效', () => {
   assert.equal(matchLogLine({ pid: 1, level: 'E', tag: 'foo ', msg: 'bar' }, c), true)
   assert.equal(matchLogLine({ pid: 1, level: 'E', tag: 'other', msg: 'bar' }, c), false)
 })
+
+// 语义扩展：关键字过滤同时匹配 fmtLineOf 显示出来的 PID→包名段。
+const realLine = { pid: 30455, tid: 30455, level: 'I', tag: 'ait_ShortcutKeyReceiver', msg: 'onReceive|action:com.chinamobile.action.KEY_PRESS_DOWN' }
+const realPidMap = { '30455': 'com.ain.ipc.hall.launcher', '3519': 'system_server' }
+
+test('关键字普通模式：命中 PID→包名映射（用户复现场景）', () => {
+  const c = { ...ctx('', realPidMap), txt: 'com.ain.ipc.hall.launcher' }
+  assert.equal(matchLogLine(realLine, c), true)
+})
+
+test('关键字普通模式：不命中映射外的包名，也不误命中无映射行', () => {
+  const c = { ...ctx('', realPidMap), txt: 'com.ain.ipc.hall.launcher' }
+  assert.equal(matchLogLine({ ...realLine, pid: 999 }, c), false)
+  const noMap = { ...ctx('', {}), txt: 'com.ain.ipc.hall.launcher' }
+  assert.equal(matchLogLine(realLine, noMap), false)
+})
+
+test('关键字正则模式：正文 / Tag / 包名三处都能命中', () => {
+  const c = { ...ctx('', realPidMap), txt: 'com\\.ain\\.', re: /com\.ain\./i }
+  assert.equal(matchLogLine(realLine, c), true)
+  assert.equal(matchLogLine({ ...realLine, pid: 999, msg: 'com.ain.in.msg' }, c), true)
+  assert.equal(matchLogLine({ ...realLine, pid: 999, tag: 'com.ain.Tag', msg: '' }, c), true)
+  assert.equal(matchLogLine({ ...realLine, pid: 999, tag: 'Other', msg: '' }, c), false)
+})
+
+test('过滤条件叠加：Tag + 关键字包名 + 级别 + 包名进程下拉按 AND 生效', () => {
+  const c = {
+    ...ctx('com.ain.ipc.hall.launcher', realPidMap, true),
+    hasLvl: true, lvlPri: LEVEL_PRI.I,
+    tag: 'ait_', tagWhole: false,
+    txt: 'com.ain.ipc.hall.launcher', re: null
+  }
+  assert.equal(matchLogLine(realLine, c), true)
+  assert.equal(matchLogLine({ ...realLine, tag: 'PackageManager' }, c), false, 'Tag 不匹配必须丢弃')
+  assert.equal(matchLogLine({ ...realLine, level: 'D' }, c), false, '级别不匹配必须丢弃')
+  assert.equal(matchLogLine({ ...realLine, pid: 999 }, c), false, '进程下拉必须仍然限制 PID')
+})

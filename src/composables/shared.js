@@ -91,11 +91,18 @@ export function matchLogLine(l, c) {
     if (c.tagWhole ? lt !== c.tag : !lt.includes(c.tag)) return false
   }
   if (c.txt) {
-    if (c.re) { if (!c.re.test(l.msg || '') && !c.re.test(l.tag || '')) return false }
-    else if (!(l.msg || '').toLowerCase().includes(c.txt)) return false
+    // 语义扩展：关键字过滤同时匹配消息正文、Tag 与 PID→包名映射。
+    // 窗口里显示的 "/package" 段是 fmtLineOf 用 pidMap 合成进来的，原始日志对象没有 pkg 字段；
+    // 不把映射后的包名纳入谓词，就会出现「肉眼可见包名但关键字过滤 0 命中」。
+    const pkg = (c.pidMap && c.pidMap[String(l.pid)]) || ''
+    if (c.re) {
+      if (!c.re.test(l.msg || '') && !c.re.test(l.tag || '') && !(pkg && c.re.test(pkg))) return false
+    } else {
+      if (!(l.msg || '').toLowerCase().includes(c.txt) && !(pkg && pkg.toLowerCase().includes(c.txt))) return false
+    }
   }
   if (c.pkg) {
-    const p = c.pidMap[String(l.pid)]
+    const p = c.pidMap ? c.pidMap[String(l.pid)] : undefined
     if (p === undefined) {
       if (!c.allowUnknownPid) return false
     } else if (c.byPkg ? p.split(':')[0] !== c.pkg : p !== c.pkg) return false

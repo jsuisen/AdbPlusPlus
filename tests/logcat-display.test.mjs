@@ -56,3 +56,26 @@ test('displayLogs 选中进程后不混入快照外的 PID；快照整体为空�
   m.procsMap[serial] = []
   assert.deepEqual(m.displayLogs.value.map((x) => x.id), ['l_sys', 'l_app'])
 })
+
+test('displayLogs 关键字过滤命中 PID→包名映射，且进程下拉/快照变化会触发缓存重建', async () => {
+  const m = await import('../src/composables/state/logcat.js')
+  const { activeLogSerial } = await import('../src/composables/state/devices.js')
+  const serial = 'display-keyword-pkg-serial'
+  m.logsMap[serial] = [
+    { id: 'l_pkg', pid: 30455, tid: 30455, level: 'I', tag: 'ait_EsAppActivity', msg: 'shortcutKey|keyCode:501' }
+  ]
+  m.procsMap[serial] = [{ pid: '30455', pkg: 'com.ain.ipc.hall.launcher' }]
+  m._logFilter[serial] = { ...m.LOG_FILTER_DEFAULTS(), level: 'D', text: 'com.ain.ipc.hall.launcher' }
+  activeLogSerial.value = serial
+
+  assert.deepEqual(m.displayLogs.value.map((x) => x.id), ['l_pkg'], '关键字应命中显示行里的 /package 段')
+
+  // 进程快照换成别的包：pidMap 引用变化必须让增量缓存整表重建，不能沿用旧命中
+  m.procsMap[serial] = [{ pid: '30455', pkg: 'com.other.app' }]
+  assert.deepEqual(m.displayLogs.value.map((x) => x.id), [])
+
+  // 进程下拉另选一个包时，关键字命中也不能越过 PID 过滤（AND 语义）
+  m.procsMap[serial] = [{ pid: '30455', pkg: 'com.ain.ipc.hall.launcher' }]
+  m._logFilter[serial].pkg = 'com.other.app'
+  assert.deepEqual(m.displayLogs.value.map((x) => x.id), [])
+})
