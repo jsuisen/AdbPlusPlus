@@ -1143,4 +1143,23 @@
   <string name="settings.sidebarEmptyGroup">項目がありません。項目を追加から組み込みアクションを選択してください。</string>
   <string name="settings.sidebarPkgNoCopy">パッケージ名入力欄は単一インスタンスのためコピーできません</string>
   <string name="settings.sidebarPkgOnly">パッケージ入力</string>
+  <string name="tab.mirror">ミラーリング</string>
+  <string name="action.mirrorStart">ミラーリング開始</string>
+  <string name="action.mirrorStop">ミラーリング停止</string>
+  <string name="mirror.status">状態</string>
+  <string name="mirror.textPlaceholder">入力して Enter で送信（v1 は未対応）</string>
+  <string name="mirror.home">ホーム</string>
+  <string name="mirror.back">戻る</string>
+  <string name="mirror.alt">デバイス画面</string>
+  <string name="mirror.waitingFrame">最初のフレームを待機中…</string>
+  <string name="mirror.idleHint">デバイスを選択して「ミラーリング開始」をクリック</string>
+  <string name="mirror.foot">v1 は API 19 と 21〜28 をサポート、API 29 以上は v1.5 が必要</string>
+  <string name="mirror.contacts">最大接触点</string>
+  <string name="status.mirrorStarting">ミラーリング開始中…</string>
+  <string name="status.mirrorRunning">ミラーリング接続済み</string>
+  <string name="status.mirrorStopped">ミラーリング停止</string>
+  <string name="toast.mirrorError">ミラーリング失敗：</string>
+  <string name="toast.mirrorTextUnsupported">テキスト入力失敗（インストール不要クリップボード）、実機検証または IME が必要: </string>
+  <string name="toast.mirrorTextUnverified">貼り付けを送信しましたが、クリップボードの読み戻しが一致しません。入力欄を確認してください</string>
+  <string name="toast.mirrorTextOk">テキストを送信しました</string>
 </resources>

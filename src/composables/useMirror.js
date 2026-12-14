@@ -1,0 +1,137 @@
+// 投屏行为层：会话启停、帧订阅、触摸/文本/按键下发。
+// 渲染层不解析二进制、不直连 socket；全部经 window.api 白名单通道。
+import { onBeforeUnmount } from 'vue'
+import { t } from '@/i18n'
+import {
+  api, selectedSerial, lastMsg,
+  mirrorSessionId, mirrorState, mirrorMode, mirrorError, mirrorFrame,
+  mirrorBounds, mirrorDisplay, mirrorPointerDown
+} from './state'
+import { toast } from './useUi'
+
+let unsubFrame = null
+let unsubStatus = null
+
+function onFrame(payload) {
+  if (!payload || payload.sessionId !== mirrorSessionId.value) return  // 旧会话迟到帧丢弃
+  mirrorFrame.value = payload.dataUrl || ''
+}
+
+function onStatus(p) {
+  if (!p || p.serial !== selectedSerial.value) return
+  mirrorState.value = p.state || 'idle'
+  mirrorSessionId.value = p.sessionId || 0
+  mirrorMode.value = p.mode || ''
+  mirrorError.value = p.error || ''
+  if (p.state === 'error') toast(t('toast.mirrorError') + (p.error || ''))
+}
+
+function subscribe() {
+  if (unsubFrame) return
+  unsubFrame = api.on('mirror:frame', onFrame)
+  unsubStatus = api.on('mirror:statusChanged', onStatus)
+}
+
+function unsubscribe() {
+  if (unsubFrame) { unsubFrame(); unsubFrame = null }
+  if (unsubStatus) { unsubStatus(); unsubStatus = null }
+}
+
+async function startMirror() {
+  const serial = selectedSerial.value
+  if (!serial) { toast(t('err.noDevice')); return }
+  subscribe()
+  mirrorState.value = 'starting'
+  mirrorError.value = ''
+  lastMsg.value = t('status.mirrorStarting')
+  try {
+    const r = await api.invoke('mirror:start', { serial })
+    if (!r || !r.ok) {
+      mirrorState.value = 'error'
+      mirrorError.value = (r && r.reason) || 'MIRROR_START_ERROR'
+      toast(t('toast.mirrorError') + mirrorError.value)
+      return
+    }
+    mirrorSessionId.value = r.sessionId
+    mirrorMode.value = r.mode
+    mirrorState.value = 'running'
+    if (r.bounds) Object.assign(mirrorBounds, r.bounds)
+    if (r.display) Object.assign(mirrorDisplay, r.display)
+    lastMsg.value = t('status.mirrorRunning')
+  } catch (e) {
+    mirrorState.value = 'error'
+    mirrorError.value = e && e.message ? e.message : 'MIRROR_START_ERROR'
+    toast(t('toast.mirrorError') + mirrorError.value)
+  }
+}
+
+async function stopMirror() {
+  const serial = selectedSerial.value
+  if (!serial || !mirrorSessionId.value) {
+    mirrorState.value = 'idle'
+    mirrorFrame.value = ''
+    return
+  }
+  try {
+    await api.invoke('mirror:stop', { serial, sessionId: mirrorSessionId.value })
+  } catch {}
+  mirrorSessionId.value = 0
+  mirrorState.value = 'idle'
+  mirrorFrame.value = ''
+  mirrorPointerDown.value = false
+  lastMsg.value = t('status.mirrorStopped')
+}
+
+// 鼠标事件 → minitouch 命令。坐标是渲染容器内 CSS 像素，由主进程按 ^ 头映射到触控上界。
+async function sendTouch(action, x, y) {
+  if (mirrorState.value !== 'running' || !mirrorSessionId.value) return
+  try {
+    await api.invoke('mirror:touch', {
+      serial: selectedSerial.value, sessionId: mirrorSessionId.value, action, x, y
+    })
+  } catch {}
+}
+
+function onPointerDown(e) {
+  if (e.button !== 0) return
+  mirrorPointerDown.value = true
+  sendTouch('down', e.offsetX, e.offsetY)
+}
+function onPointerMove(e) {
+  if (!mirrorPointerDown.value) return
+  sendTouch('move', e.offsetX, e.offsetY)
+}
+function onPointerUp() {
+  if (!mirrorPointerDown.value) return
+  mirrorPointerDown.value = false
+  sendTouch('up', 0, 0)
+}
+
+// 文本注入：service call clipboard + KEYCODE_PASTE（免安装，真机未验证 A5/A8）
+async function injectMirrorText(text) {
+  if (!text) return
+  const r = await api.invoke('mirror:text', {
+    serial: selectedSerial.value, sessionId: mirrorSessionId.value, text
+  })
+  if (!r || !r.ok) toast(t('toast.mirrorTextUnsupported') + (r && r.reason ? ' [' + r.reason + ']' : ''))
+  else if (r.verified === false) toast(t('toast.mirrorTextUnverified'))
+  else toast(t('toast.mirrorTextOk'))
+}
+
+async function sendMirrorKey(keycode) {
+  if (mirrorState.value !== 'running') return
+  await api.invoke('mirror:key', {
+    serial: selectedSerial.value, sessionId: mirrorSessionId.value, keycode
+  })
+}
+
+// 组件卸载/设备切换只停帧推送引用，进程清理由主进程 stop 负责
+onBeforeUnmount(() => { /* 订阅保留到应用关闭，避免切 tab 丢帧 */ })
+
+export function useMirror() {
+  return {
+    startMirror, stopMirror,
+    onPointerDown, onPointerMove, onPointerUp,
+    injectMirrorText, sendMirrorKey
+  }
+}

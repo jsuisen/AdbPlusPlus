@@ -1,0 +1,140 @@
+// 设备端 agent：能力探测 / 随包二进制部署 / 进程启停 / adb forward 生命周期。
+// 全部 adb 调用经 tools.run（参数数组 spawn，不拼 shell 字符串）；serial 由上层校验。
+import { spawn } from 'node:child_process'
+import fs from 'node:fs'
+import path from 'node:path'
+import { run, resolveTool, getResourcesDir } from './tools.js'
+
+const ADB = 'adb.exe'
+const ABSTRACT_MINICAP = 'localabstract:minicap'
+const ABSTRACT_MINITOUCH = 'localabstract:minitouch'
+
+// 探测设备能力：SDK / ABI / 显示尺寸 / 朝向。
+// Android shell 输出带 CRLF，所有 getprop 结果必须去 \r。
+export async function probeDevice(serial) {
+  const api = (await adbOut(serial, ['shell', 'getprop', 'ro.build.version.sdk'])).trim()
+  const abi = (await adbOut(serial, ['shell', 'getprop', 'ro.product.cpu.abi'])).trim()
+  if (!/^\d+$/.test(api)) throw new Error('MIRROR_SDK_UNKNOWN')
+  if (!abi || /[^\w-]/.test(abi)) throw new Error('MIRROR_ABI_UNKNOWN')
+  const n = Number(api)
+  // 用户裁定：API 20 放弃不处理；≥29 走 v1.5 scrcpy；v1 只覆盖 19 与 21..28
+  if (n === 20) throw new Error('UNSUPPORTED_WEAR')
+  if (n < 19) throw new Error('UNSUPPORTED_API_LOW')
+  if (n >= 29) throw new Error('NEEDS_V15_SCRCPY')
+
+  const size = await probeDisplaySize(serial)
+  const orientation = await probeOrientation(serial)
+  return { api: n, abi, displayW: size.w, displayH: size.h, orientation }
+}
+
+async function adbOut(serial, args) {
+  const r = await run(ADB, ['-s', serial, ...args], { timeoutMs: 6000 })
+  if (r.code !== 0) throw new Error('ADB_FAILED:' + args.join(' '))
+  return r.out
+}
+
+async function probeDisplaySize(serial) {
+  // `wm size` 输出如 "Physical size: 1080x1920"；override size 优先（用户改过分辨率时才是当前值）
+  let out = ''
+  try { out = await adbOut(serial, ['shell', 'wm', 'size']) } catch { /* 老设备可能无 wm */ }
+  const override = /Override size:\s*(\d+)x(\d+)/.exec(out)
+  const physical = /Physical size:\s*(\d+)x(\d+)/.exec(out)
+  const m = override || physical
+  if (!m) throw new Error('MIRROR_SIZE_UNKNOWN')
+  return { w: Number(m[1]), h: Number(m[2]) }
+}
+
+async function probeOrientation(serial) {
+  // minicap -P 的 orientation 用「度」表示。user_rotation 返回 0..3，乘 90。
+  // 拿不到就回退 0（横屏机顶盒绝大多数为 0），不因朝向探测失败阻断整个会话。
+  try {
+    const out = await adbOut(serial, ['shell', 'settings', 'get', 'system', 'user_rotation'])
+    const v = Number(out.trim())
+    if (Number.isFinite(v) && v >= 0 && v <= 3) return v * 90
+  } catch { /* 回退 0 */ }
+  return 0
+}
+
+// 随包资源：resources/mirror/<abi>/{minicap,minitouch}
+//            resources/mirror/minicap-so/android-<api>/<abi>/minicap.so
+export function resolveMirrorResources(abi, api) {
+  const base = path.join(getResourcesDir(), 'mirror')
+  const binDir = path.join(base, abi)
+  const minicap = path.join(binDir, 'minicap')
+  const minitouch = path.join(binDir, 'minitouch')
+  const so = path.join(base, 'minicap-so', 'android-' + api, abi, 'minicap.so')
+  const missing = [minicap, minitouch, so].filter((p) => !fs.existsSync(p))
+  if (missing.length) {
+    const e = new Error('MIRROR_RESOURCE_MISSING')
+    e.paths = missing
+    throw e
+  }
+  return { minicap, minitouch, so }
+}
+
+// push 三个二进制到设备会话目录，chmod 755。目录名含 sessionId，多会话互不覆盖。
+export async function deployAgent(session) {
+  const res = resolveMirrorResources(session.abi, session.api)
+  const remote = '/data/local/tmp/adbpp_' + session.sessionId
+  const steps = [
+    ['shell', 'mkdir', '-p', remote],
+    ['push', res.minicap, remote + '/minicap'],
+    ['push', res.minitouch, remote + '/minitouch'],
+    ['push', res.so, remote + '/minicap.so'],
+    ['shell', 'chmod', '755', remote + '/minicap', remote + '/minitouch']
+  ]
+  for (const args of steps) {
+    const r = await run(ADB, ['-s', session.serial, ...args], { timeoutMs: 15000 })
+    if (r.code !== 0) throw new Error('MIRROR_DEPLOY_FAILED:' + args[0])
+  }
+  session.remoteDir = remote
+  return remote
+}
+
+// 启动设备端进程。spawn adb shell 保持前台连接；进程句柄留 session 供 stop 时 kill。
+// minicap 的 -P 参数格式：{realW}x{realH}@{virtualW}x{virtualH}/{orientation}
+export function launchMinicap(session, orientation) {
+  const remote = session.remoteDir
+  const sizeArg = session.displayW + 'x' + session.displayH + '@' + session.displayW + 'x' + session.displayH + '/' + orientation
+  const args = ['-s', session.serial, 'shell', 'LD_LIBRARY_PATH=' + remote, remote + '/minicap', '-P', sizeArg]
+  const child = spawn(resolveTool(ADB), args, { windowsHide: true })
+  child.on('error', () => {})   // 必须有监听器，adb 缺失时不拖垮主进程
+  return child
+}
+
+export function launchMinitouch(session) {
+  const remote = session.remoteDir
+  const args = ['-s', session.serial, 'shell', remote + '/minitouch']
+  const child = spawn(resolveTool(ADB), args, { windowsHide: true })
+  child.on('error', () => {})
+  return child
+}
+
+// adb forward：PC 端 port 映射到设备 abstract socket。
+export async function addForward(serial, port, name) {
+  const abstract = name === 'minitouch' ? ABSTRACT_MINITOUCH : ABSTRACT_MINICAP
+  const r = await run(ADB, ['-s', serial, 'forward', 'tcp:' + port, abstract], { timeoutMs: 6000 })
+  if (r.code !== 0) throw new Error('MIRROR_FORWARD_FAILED:' + name)
+}
+
+export async function removeForward(serial, port) {
+  if (!port) return
+  try { await run(ADB, ['-s', serial, 'forward', '--remove', 'tcp:' + port], { timeoutMs: 4000 }) } catch {}
+}
+
+// 杀设备端进程 + 删会话目录。精确路径，禁止宽通配。
+export async function cleanupAgent(session) {
+  const remote = session.remoteDir
+  if (remote) {
+    // kill 只针对本会话 PID（来自协议头），不 pkill 全局名，避免误杀其他会话
+    for (const pid of [session.minicapPid, session.minitouchPid]) {
+      if (Number.isInteger(pid) && pid > 0) {
+        try { await run(ADB, ['-s', session.serial, 'shell', 'kill', String(pid)], { timeoutMs: 3000 }) } catch {}
+      }
+    }
+    try { await run(ADB, ['-s', session.serial, 'shell', 'rm', '-rf', remote], { timeoutMs: 4000 }) } catch {}
+  }
+  for (const child of [session.minicapChild, session.minitouchChild]) {
+    if (child && !child.killed) { try { child.kill() } catch {} }
+  }
+}

@@ -1146,4 +1146,23 @@
   <string name="settings.sidebarEmptyGroup">کوئی آئٹم نہیں۔ بلٹ ان ایکشنز میں سے منتخب کرنے کے لیے آئٹم شامل کریں دبائیں۔</string>
   <string name="settings.sidebarPkgNoCopy">پیکج نام کا خانہ واحد ہے اور کاپی نہیں ہو سکتا</string>
   <string name="settings.sidebarPkgOnly">پیکج داخلہ</string>
+  <string name="tab.mirror">اسکرین شیئرنگ</string>
+  <string name="action.mirrorStart">شیئرنگ شروع کریں</string>
+  <string name="action.mirrorStop">شیئرنگ روکیں</string>
+  <string name="mirror.status">حالت</string>
+  <string name="mirror.textPlaceholder">ٹائپ کریں پھر Enter دبائیں (v1 میں دستیاب نہیں)</string>
+  <string name="mirror.home">ہوم</string>
+  <string name="mirror.back">واپس</string>
+  <string name="mirror.alt">ڈیوائس اسکرین</string>
+  <string name="mirror.waitingFrame">پہلی تصویر کا انتظار…</string>
+  <string name="mirror.idleHint">ڈیوائس منتخب کریں پھر شیئرنگ شروع کریں</string>
+  <string name="mirror.foot">v1, API 19 اور 21-28 کو سپورٹ کرتا ہے؛ API >=29 کے لیے v1.5 چاہیے</string>
+  <string name="mirror.contacts">زیادہ سے زیادہ ٹچ</string>
+  <string name="status.mirrorStarting">شیئرنگ شروع ہو رہی ہے…</string>
+  <string name="status.mirrorRunning">شیئرنگ جاری ہے</string>
+  <string name="status.mirrorStopped">شیئرنگ رک گئی</string>
+  <string name="toast.mirrorError">شیئرنگ ناکام: </string>
+  <string name="toast.mirrorTextUnsupported">ٹیکسٹ داخلہ ناکام (بغیر انسٹال کلپ بورڈ)، ڈیوائس پر جانچ یا IME چاہیے: </string>
+  <string name="toast.mirrorTextUnverified">پیسٹ بھیجا گیا لیکن کلپ بورڈ ریڈ بیک میل نہیں کھاتا، ان پٹ فیلڈ چیک کریں</string>
+  <string name="toast.mirrorTextOk">ٹیکسٹ داخل کیا گیا</string>
 </resources>

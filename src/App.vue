@@ -49,6 +49,7 @@ import TerminalShortcutModal from './components/modals/TerminalShortcutModal.vue
 import BusyIndicator from './components/BusyIndicator.vue'
 import FindWindow from './components/FindWindow.vue'
 import DeviceFileExplorer from './components/DeviceFileExplorer.vue'
+import MirrorView from './components/MirrorView.vue'
 // 日志窗口左侧竖条：AS Logcat 原版图标（?raw 内联，使 currentColor 跟随按钮 color，
 // 「底部」「换行」激活态无需改图标文件即可变色）。来源见 .workbuddy/tmp/261123_extract_logcat_icons.py
 import ClearIcon from './assets/icons/as-logcat/clear.svg?raw'
@@ -401,6 +402,7 @@ onBeforeUnmount(() => { if (getpropTimer) clearInterval(getpropTimer) })
           <button :class="{ active: activeMainTab === 'thread' }" @click="activeMainTab = 'thread'">{{ t('tab.thread') }}</button>
           <button :class="{ active: activeMainTab === 'getprop' }" @click="activeMainTab = 'getprop'">getprop</button>
           <button :class="{ active: activeMainTab === 'file' }" @click="activeMainTab = 'file'">{{ t('tab.file') }}</button>
+          <button :class="{ active: activeMainTab === 'mirror' }" @click="activeMainTab = 'mirror'">{{ t('tab.mirror') }}</button>
         </div>
         <div v-if="activeMainTab === 'log'" class="logarea">
           <div class="logtabs">
@@ -680,6 +682,9 @@ onBeforeUnmount(() => { if (getpropTimer) clearInterval(getpropTimer) })
         </div>
         <div v-else-if="activeMainTab === 'file'" class="filearea">
           <DeviceFileExplorer />
+        </div>
+        <div v-else-if="activeMainTab === 'mirror'" class="mirrorarea">
+          <MirrorView />
         </div>
       </main>
     </div>

@@ -1146,4 +1146,23 @@ Fichier : </string>
   <string name="settings.sidebarEmptyGroup">Aucun élément. Cliquez sur Ajouter un élément pour choisir parmi les actions intégrées.</string>
   <string name="settings.sidebarPkgNoCopy">Le champ de nom de paquet est unique et ne peut pas être copié</string>
   <string name="settings.sidebarPkgOnly">Saisie du paquet</string>
+  <string name="tab.mirror">Duplication</string>
+  <string name="action.mirrorStart">Démarrer la duplication</string>
+  <string name="action.mirrorStop">Arrêter la duplication</string>
+  <string name="mirror.status">État</string>
+  <string name="mirror.textPlaceholder">Saisissez puis Entrée pour injecter (v1 non pris en charge)</string>
+  <string name="mirror.home">Accueil</string>
+  <string name="mirror.back">Retour</string>
+  <string name="mirror.alt">Écran de l'appareil</string>
+  <string name="mirror.waitingFrame">En attente de la première image…</string>
+  <string name="mirror.idleHint">Sélectionnez un appareil, puis Démarrer la duplication</string>
+  <string name="mirror.foot">v1 prend en charge API 19 et 21-28 ; API >=29 nécessite v1.5</string>
+  <string name="mirror.contacts">Contacts max.</string>
+  <string name="status.mirrorStarting">Démarrage de la duplication…</string>
+  <string name="status.mirrorRunning">Duplication connectée</string>
+  <string name="status.mirrorStopped">Duplication arrêtée</string>
+  <string name="toast.mirrorError">Échec de la duplication : </string>
+  <string name="toast.mirrorTextUnsupported">Échec de l’injection de texte (presse-papiers sans installation) ; vérification sur appareil ou IME : </string>
+  <string name="toast.mirrorTextUnverified">Collage envoyé, mais la relecture du presse-papiers ne correspond pas ; vérifiez le champ</string>
+  <string name="toast.mirrorTextOk">Texte injecté</string>
 </resources>

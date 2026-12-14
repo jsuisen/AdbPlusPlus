@@ -1,0 +1,151 @@
+// 投屏 IPC 编排层：会话生命周期、事件推送、退出清理。
+// 所有 adb / socket 细节下沉到 mirror-agent / mirror-video / mirror-control。
+import { ipcMain } from 'electron'
+import {
+  MIRROR_START, MIRROR_STOP, MIRROR_STATUS, MIRROR_TOUCH, MIRROR_TEXT, MIRROR_KEY, MIRROR_FRAME, MIRROR_STATUS_CHANGED
+} from '../shared/ipc-channels.js'
+import {
+  createSession, getSession, requireSession, listSessions, dropSession,
+  allLiveSessions, pickFreePort
+} from './mirror-session.js'
+import {
+  probeDevice, deployAgent, launchMinicap, launchMinitouch,
+  addForward, removeForward, cleanupAgent
+} from './mirror-agent.js'
+import { openMinicapStream, startFrameLoop } from './mirror-video.js'
+import { openMinitouch, mapTouch, sendTouch, injectText, injectKey } from './mirror-control.js'
+
+let winRef = null
+
+function pushFrame(payload) {
+  if (winRef && !winRef.isDestroyed()) winRef.webContents.send(MIRROR_FRAME, payload)
+}
+
+function pushStatus(serial) {
+  if (!winRef || winRef.isDestroyed()) return
+  const s = getSession(serial)
+  winRef.webContents.send(MIRROR_STATUS_CHANGED, s ? {
+    serial: s.serial, sessionId: s.sessionId, state: s.state,
+    mode: s.mode, error: s.error
+  } : { serial, state: 'idle' })
+}
+
+// 停止会话：先断 socket（触发帧循环退出）→ remove forward → 设备端清理 → 清引用。
+// 幂等：disposed 闸门保证 before-quit 与 UI stop 同时触发只执行一次。
+export async function stopSession(serial, sessionId) {
+  const s = getSession(serial)
+  if (!s || (sessionId && s.sessionId !== Number(sessionId))) return { ok: false, reason: 'NO_SESSION' }
+  if (s.disposed) return { ok: true }
+  s.disposed = true
+  s.state = 'stopped'
+
+  try { if (s.stopFrameLoop) s.stopFrameLoop() } catch {}
+  for (const sock of [s.videoSocket, s.controlSocket]) {
+    if (sock) { try { sock.destroy() } catch {} }
+  }
+  await removeForward(serial, s.portMinicap)
+  await removeForward(serial, s.portMinitouch)
+  await cleanupAgent(s)
+  dropSession(serial, s.sessionId)
+  pushStatus(serial)
+  return { ok: true }
+}
+
+// 启动会话：探测 → 建会话 → 部署 → 起进程 → forward → 连 socket → 握手 → 开帧循环。
+// 任一步失败都走 stopSession 回收，不留半开进程/端口。
+export async function startSession(serial) {
+  if (!serial) return { ok: false, reason: 'NO_SERIAL' }
+  let info
+  try {
+    info = await probeDevice(serial)
+  } catch (e) {
+    return { ok: false, reason: e.message }
+  }
+
+  const created = createSession({
+    serial, api: info.api, abi: info.abi, mode: 'MINICAP_MINITOUCH'
+  })
+  if (!created.ok) return created
+  const s = created.session
+  s.displayW = info.displayW
+  s.displayH = info.displayH
+
+  try {
+    await deployAgent(s)
+    s.portMinicap = await pickFreePort()
+    s.portMinitouch = await pickFreePort()
+    await addForward(serial, s.portMinicap, 'minicap')
+    await addForward(serial, s.portMinitouch, 'minitouch')
+
+    s.minicapChild = launchMinicap(s, info.orientation)
+    s.minitouchChild = launchMinitouch(s)
+
+    const video = await openMinicapStream(s.portMinicap)
+    s.videoSocket = video.socket
+    s.minicapPid = video.header.pid
+
+    const ctl = await openMinitouch(s.portMinitouch)
+    s.controlSocket = ctl.socket
+    s.bounds = ctl.bounds
+    s.minitouchPid = ctl.pid
+
+    s.stopFrameLoop = startFrameLoop(s.videoSocket, s, pushFrame, (e) => {
+      s.state = 'error'
+      s.error = e && e.message ? e.message : 'MIRROR_FRAME_ERROR'
+      pushStatus(serial)
+    })
+    s.state = 'running'
+    s.error = ''
+    pushStatus(serial)
+    return {
+      ok: true,
+      sessionId: s.sessionId,
+      mode: s.mode,
+      bounds: s.bounds,
+      display: { w: s.displayW, h: s.displayH }
+    }
+  } catch (e) {
+    s.state = 'error'
+    s.error = e && e.message ? e.message : 'MIRROR_START_ERROR'
+    await stopSession(serial, s.sessionId).catch(() => {})
+    // 保留一条错误状态给 UI；会话已移除
+    pushStatus(serial)
+    return { ok: false, reason: s.error, paths: e && e.paths }
+  }
+}
+
+export function registerMirrorIpc(win) {
+  winRef = win
+
+  ipcMain.handle(MIRROR_START, async (_e, { serial }) => startSession(serial))
+  ipcMain.handle(MIRROR_STOP, async (_e, { serial, sessionId }) => stopSession(serial, sessionId))
+  ipcMain.handle(MIRROR_STATUS, async (_e, { serial }) => {
+    if (serial) {
+      const s = getSession(serial)
+      return s ? { serial, sessionId: s.sessionId, state: s.state, mode: s.mode, error: s.error } : { serial, state: 'idle' }
+    }
+    return listSessions()
+  })
+  ipcMain.handle(MIRROR_TOUCH, async (_e, { serial, sessionId, action, x, y }) => {
+    const r = requireSession(serial, sessionId)
+    if (!r.ok) return { ok: false, reason: r.reason }
+    const cmd = mapTouch(action, x, y, r.session)
+    if (!cmd) return { ok: false, reason: 'BAD_TOUCH' }
+    return { ok: sendTouch(r.session, cmd) }
+  })
+  ipcMain.handle(MIRROR_TEXT, async (_e, { serial, sessionId, text }) => {
+    const r = requireSession(serial, sessionId)
+    if (!r.ok) return { ok: false, reason: r.reason }
+    return injectText(r.session, text)
+  })
+  ipcMain.handle(MIRROR_KEY, async (_e, { serial, sessionId, keycode }) => {
+    const r = requireSession(serial, sessionId)
+    if (!r.ok) return { ok: false, reason: r.reason }
+    return { ok: await injectKey(r.session, keycode) }
+  })
+}
+
+// before-quit 同步收尾：所有存活会话强制 stop，3 秒兜底由调用方控制。
+export function stopAllMirrorSessions() {
+  return Promise.all(allLiveSessions().map((s) => stopSession(s.serial, s.sessionId).catch(() => {})))
+}

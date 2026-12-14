@@ -8,6 +8,7 @@ import { registerAdbIpc } from './adb.js'
 import { registerDeviceFileIpc } from './devicefile.js'
 import { registerLogcatIpc, stopAllLogcatSessions } from './logcat.js'
 import { registerMediaIpc } from './media.js'
+import { registerMirrorIpc, stopAllMirrorSessions } from './mirror.js'
 import { registerNetcapIpc } from './netcap.js'
 import { registerOfflineLogIpc } from './offlinelog.js'
 import { registerApkIpc } from './apk.js'
@@ -68,6 +69,7 @@ function createWindow() {
   registerAdbIpc()
   registerDeviceFileIpc()   // 设备文件浏览：主进程校验路径、执行 ls 与写操作
   registerMediaIpc()
+  registerMirrorIpc(win)   // 投屏：minicap 帧流 + minitouch 控制（需 win 推送帧与状态）
   registerNetcapIpc(win)   // 网络抓包：设备端 tcpdump 常驻 + 停止刷盘 + 按需 pull（需 win 推送事件）
   registerOfflineLogIpc(win) // 离线日志：设备端 nohup logcat 后台落盘，adbd 断开也不中断
   registerApkIpc()
@@ -158,6 +160,7 @@ app.on('before-quit', (e) => {
   e.preventDefault()
   const cleanup = (async () => {
     stopAllLogcatSessions()
+    stopAllMirrorSessions()
     stopDeviceTracker()
   })()
   let timer

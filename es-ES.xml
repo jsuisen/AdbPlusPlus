@@ -1146,4 +1146,23 @@ Archivo: </string>
   <string name="settings.sidebarEmptyGroup">Sin elementos. Haga clic en Añadir elemento para elegir acciones integradas.</string>
   <string name="settings.sidebarPkgNoCopy">El campo de nombre de paquete es único y no se puede copiar</string>
   <string name="settings.sidebarPkgOnly">Entrada de paquete</string>
+  <string name="tab.mirror">Duplicación</string>
+  <string name="action.mirrorStart">Iniciar duplicación</string>
+  <string name="action.mirrorStop">Detener duplicación</string>
+  <string name="mirror.status">Estado</string>
+  <string name="mirror.textPlaceholder">Escriba y pulse Enter para inyectar (v1 no compatible)</string>
+  <string name="mirror.home">Inicio</string>
+  <string name="mirror.back">Atrás</string>
+  <string name="mirror.alt">Pantalla del dispositivo</string>
+  <string name="mirror.waitingFrame">Esperando el primer fotograma…</string>
+  <string name="mirror.idleHint">Seleccione un dispositivo y pulse Iniciar duplicación</string>
+  <string name="mirror.foot">v1 admite API 19 y 21-28; API >=29 necesita v1.5</string>
+  <string name="mirror.contacts">Contactos máx.</string>
+  <string name="status.mirrorStarting">Iniciando duplicación…</string>
+  <string name="status.mirrorRunning">Duplicación conectada</string>
+  <string name="status.mirrorStopped">Duplicación detenida</string>
+  <string name="toast.mirrorError">Error de duplicación: </string>
+  <string name="toast.mirrorTextUnsupported">Error al inyectar texto (portapapeles sin instalación); verificar en dispositivo o usar IME: </string>
+  <string name="toast.mirrorTextUnverified">Pegado enviado, pero la lectura del portapapeles no coincidió; compruebe el campo</string>
+  <string name="toast.mirrorTextOk">Texto inyectado</string>
 </resources>

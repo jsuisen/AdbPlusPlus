@@ -1146,4 +1146,23 @@
   <string name="settings.sidebarEmptyGroup">Элементов нет. Нажмите Добавить элемент, чтобы выбрать встроенное действие.</string>
   <string name="settings.sidebarPkgNoCopy">Поле имени пакета является одиночным и не копируется</string>
   <string name="settings.sidebarPkgOnly">Ввод пакета</string>
+  <string name="tab.mirror">Дублирование</string>
+  <string name="action.mirrorStart">Начать дублирование</string>
+  <string name="action.mirrorStop">Остановить дублирование</string>
+  <string name="mirror.status">Состояние</string>
+  <string name="mirror.textPlaceholder">Введите и нажмите Enter (v1 не поддерживается)</string>
+  <string name="mirror.home">Главная</string>
+  <string name="mirror.back">Назад</string>
+  <string name="mirror.alt">Экран устройства</string>
+  <string name="mirror.waitingFrame">Ожидание первого кадра…</string>
+  <string name="mirror.idleHint">Выберите устройство и нажмите «Начать дублирование»</string>
+  <string name="mirror.foot">v1 поддерживает API 19 и 21-28; для API >=29 нужна v1.5</string>
+  <string name="mirror.contacts">Макс. касаний</string>
+  <string name="status.mirrorStarting">Запуск дублирования…</string>
+  <string name="status.mirrorRunning">Дублирование подключено</string>
+  <string name="status.mirrorStopped">Дублирование остановлено</string>
+  <string name="toast.mirrorError">Ошибка дублирования: </string>
+  <string name="toast.mirrorTextUnsupported">Не удалось ввести текст (буфер без установки); нужна проверка на устройстве или IME: </string>
+  <string name="toast.mirrorTextUnverified">Вставка отправлена, но обратное чтение буфера не совпало; проверьте поле ввода</string>
+  <string name="toast.mirrorTextOk">Текст введён</string>
 </resources>
