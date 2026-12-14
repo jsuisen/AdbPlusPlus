@@ -102,9 +102,12 @@ export async function startSession(serial) {
     }
 
     s.stopFrameLoop = startFrameLoop(s.videoSocket, video.reader, s, pushFrame, (e) => {
+      // 帧流出错（设备端进程死/EOF/协议错乱）必须走完整清理并 dropSession。
+      // 旧实现只把 state 设 error 就留在 sessions Map 里，createSession 判定非 idle/stopped
+      // → 下次启动报 ALREADY_RUNNING，而设备进程早已没了，会话表永久泄漏。
       s.state = 'error'
       s.error = e && e.message ? e.message : 'MIRROR_FRAME_ERROR'
-      pushStatus(serial)
+      stopSession(serial, s.sessionId).catch(() => {})
     })
     s.state = 'running'
     s.error = ''
