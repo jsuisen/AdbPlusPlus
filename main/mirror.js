@@ -154,7 +154,14 @@ export function registerMirrorIpc(win) {
   ipcMain.handle(MIRROR_TEXT, async (_e, { serial, sessionId, text }) => {
     const r = requireSession(serial, sessionId)
     if (!r.ok) return { ok: false, reason: r.reason }
-    return injectText(r.session, text)
+    // injectText 返回 {injected:true|false, reason?}，与本通道其余 IPC 的 {ok} 契约不同。
+    // 统一映射成 ok，否则成功结果 {injected:true} 在渲染层 r.ok 为 undefined → 误报"注入失败"。
+    const injected = await injectText(r.session, text)
+    return {
+      ok: !!injected.injected,
+      reason: injected.reason || '',
+      detail: injected.detail || ''
+    }
   })
   ipcMain.handle(MIRROR_KEY, async (_e, { serial, sessionId, keycode }) => {
     const r = requireSession(serial, sessionId)
