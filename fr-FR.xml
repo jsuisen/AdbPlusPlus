@@ -1156,7 +1156,7 @@ Fichier : </string>
   <string name="mirror.alt">Écran de l'appareil</string>
   <string name="mirror.waitingFrame">En attente de la première image…</string>
   <string name="mirror.idleHint">Sélectionnez un appareil, puis Démarrer la duplication</string>
-  <string name="mirror.foot">v1 prend en charge API 19 et 21-28 ; API >=29 nécessite v1.5</string>
+  <string name="mirror.foot">API 19 utilise minicap ; API >=21 utilise la fenetre scrcpy</string>
   <string name="mirror.contacts">Contacts max.</string>
   <string name="status.mirrorStarting">Démarrage de la duplication…</string>
   <string name="status.mirrorRunning">Duplication connectée</string>

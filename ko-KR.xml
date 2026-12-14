@@ -1156,7 +1156,7 @@
   <string name="mirror.alt">기기 화면</string>
   <string name="mirror.waitingFrame">첫 프레임 대기 중…</string>
   <string name="mirror.idleHint">기기를 선택한 후 미러링 시작을 클릭하세요</string>
-  <string name="mirror.foot">v1은 API 19 및 21~28 지원, API 29 이상은 v1.5 필요</string>
+  <string name="mirror.foot">API 19는 minicap, API 21 이상은 scrcpy 창</string>
   <string name="mirror.contacts">최대 접점</string>
   <string name="status.mirrorStarting">미러링 시작 중…</string>
   <string name="status.mirrorRunning">미러링 연결됨</string>

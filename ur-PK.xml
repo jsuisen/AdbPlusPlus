@@ -1156,7 +1156,7 @@
   <string name="mirror.alt">ڈیوائس اسکرین</string>
   <string name="mirror.waitingFrame">پہلی تصویر کا انتظار…</string>
   <string name="mirror.idleHint">ڈیوائس منتخب کریں پھر شیئرنگ شروع کریں</string>
-  <string name="mirror.foot">v1, API 19 اور 21-28 کو سپورٹ کرتا ہے؛ API >=29 کے لیے v1.5 چاہیے</string>
+  <string name="mirror.foot">API 19 minicap استعمال کرتا ہے؛ API >=21 scrcpy ونڈو</string>
   <string name="mirror.contacts">زیادہ سے زیادہ ٹچ</string>
   <string name="status.mirrorStarting">شیئرنگ شروع ہو رہی ہے…</string>
   <string name="status.mirrorRunning">شیئرنگ جاری ہے</string>

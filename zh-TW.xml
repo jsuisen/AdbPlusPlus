@@ -1156,7 +1156,7 @@
   <string name="mirror.alt">裝置畫面</string>
   <string name="mirror.waitingFrame">等待首幀…</string>
   <string name="mirror.idleHint">選擇裝置後點擊「開始投屏」</string>
-  <string name="mirror.foot">v1 支援 API 19 與 21–28；≥29 需 v1.5 元件</string>
+  <string name="mirror.foot">API 19 走 minicap；≥21 走 scrcpy 獨立視窗</string>
   <string name="mirror.contacts">最大觸點</string>
   <string name="status.mirrorStarting">投屏啟動中…</string>
   <string name="status.mirrorRunning">投屏已連線</string>

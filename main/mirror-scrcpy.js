@@ -1,4 +1,5 @@
-// v1.5 scrcpy 栈：API ≥29 走官方 scrcpy 二进制（独立原生窗口），免 root、零安装。
+// v1.5 scrcpy 栈：API ≥21 走官方 scrcpy 二进制（独立原生窗口），免 root、零安装。
+// API19 保留 minicap（scrcpy 官方最低 API21，覆盖不了 4.4）。
 // 集成方式参考 Escrcpy（viarotel-org/escrcpy）：spawn 官方 scrcpy.exe，
 // 投屏画面由 scrcpy 自己的 SDL 窗口渲染，ADB++ 不接管帧流/触摸/文本。
 // scrcpy.exe 与 scrcpy-server 严格同版本，随包放 resources/scrcpy/。

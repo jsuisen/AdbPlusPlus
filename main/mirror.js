@@ -61,7 +61,7 @@ export async function stopSession(serial, sessionId) {
   return { ok: true }
 }
 
-// v1.5：API ≥29 走 scrcpy 独立窗口。复用 session 表，让 stopSession / before-quit 统一清理。
+// v1.5：API ≥21 走 scrcpy 独立窗口。复用 session 表，让 stopSession / before-quit 统一清理。
 async function startScrcpySession(serial, info) {
   if (!scrcpyAvailable()) return { ok: false, reason: 'SCRCPY_RESOURCE_MISSING' }
   const created = createSession({ serial, api: info.api, abi: info.abi, mode: 'SCRCPY' })
@@ -96,7 +96,8 @@ async function startScrcpySession(serial, info) {
 }
 
 // 启动会话：探测 → API 分流 →（minicap 栈 | scrcpy 独立窗口栈）。
-// API ≥29 走 scrcpy：官方二进制窗口自己渲染画面并处理键鼠，ADB++ 不接管帧/触摸/文本。
+// API ≥21 走 scrcpy：官方二进制窗口自己渲染画面并处理键鼠，ADB++ 不接管帧/触摸/文本。
+// API19 走 minicap（scrcpy 官方最低 API21）。
 // 任一步失败都走 stopSession 回收，不留半开进程/端口。
 export async function startSession(serial) {
   if (!serial) return { ok: false, reason: 'NO_SERIAL' }

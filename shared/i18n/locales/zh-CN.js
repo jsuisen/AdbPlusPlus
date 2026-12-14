@@ -889,7 +889,7 @@ export default {
   'mirror.alt': '设备屏幕',
   'mirror.waitingFrame': '等待首帧…',
   'mirror.idleHint': '选择设备后点击「开始投屏」',
-  'mirror.foot': 'v1 支持 API 19 与 21–28；≥29 需 v1.5 组件',
+  'mirror.foot': 'API 19 走 minicap；≥21 走 scrcpy 独立窗口',
   'mirror.contacts': '最大触点',
   'status.mirrorStarting': '投屏启动中…',
   'status.mirrorRunning': '投屏已连接',

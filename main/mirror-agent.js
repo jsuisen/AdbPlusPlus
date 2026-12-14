@@ -17,10 +17,12 @@ export async function probeDevice(serial) {
   if (!/^\d+$/.test(api)) throw new Error('MIRROR_SDK_UNKNOWN')
   if (!abi || /[^\w-]/.test(abi)) throw new Error('MIRROR_ABI_UNKNOWN')
   const n = Number(api)
-  // 用户裁定：API 20 放弃不处理；≥29 走 v1.5 scrcpy（独立二进制窗口）；v1 minicap 只覆盖 19 与 21..28
+  // 用户裁定 2026-12-14：API 20 放弃；API 19 走 minicap；API ≥21 统一走 scrcpy 独立窗口。
+  // 理由：scrcpy 走 MediaCodec 编码，能绕开 minicap 抓 layer stack 0 的视频 overlay 黑块；
+  // 且 scrcpy 官方最低 API21，覆盖 21..28 与 ≥29 全段，收敛为单栈。
   if (n === 20) throw new Error('UNSUPPORTED_WEAR')
   if (n < 19) throw new Error('UNSUPPORTED_API_LOW')
-  const needsScrcpy = n >= 29
+  const needsScrcpy = n >= 21
 
   const size = await probeDisplaySize(serial)
   const orientation = await probeOrientation(serial)

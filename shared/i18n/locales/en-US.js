@@ -888,7 +888,7 @@ export default {
   'mirror.alt': 'Device screen',
   'mirror.waitingFrame': 'Waiting for first frame…',
   'mirror.idleHint': 'Select a device, then click Start mirroring',
-  'mirror.foot': 'v1 supports API 19 and 21-28; API >=29 needs v1.5',
+  'mirror.foot': 'API 19 uses minicap; API >=21 uses scrcpy standalone window',
   'mirror.contacts': 'Max contacts',
   'status.mirrorStarting': 'Starting mirror…',
   'status.mirrorRunning': 'Mirror connected',

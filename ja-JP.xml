@@ -1153,7 +1153,7 @@
   <string name="mirror.alt">デバイス画面</string>
   <string name="mirror.waitingFrame">最初のフレームを待機中…</string>
   <string name="mirror.idleHint">デバイスを選択して「ミラーリング開始」をクリック</string>
-  <string name="mirror.foot">v1 は API 19 と 21〜28 をサポート、API 29 以上は v1.5 が必要</string>
+  <string name="mirror.foot">API 19 は minicap、API 21 以上は scrcpy ウィンドウ</string>
   <string name="mirror.contacts">最大接触点</string>
   <string name="status.mirrorStarting">ミラーリング開始中…</string>
   <string name="status.mirrorRunning">ミラーリング接続済み</string>

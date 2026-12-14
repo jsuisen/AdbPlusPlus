@@ -1156,7 +1156,7 @@ Archivo: </string>
   <string name="mirror.alt">Pantalla del dispositivo</string>
   <string name="mirror.waitingFrame">Esperando el primer fotograma…</string>
   <string name="mirror.idleHint">Seleccione un dispositivo y pulse Iniciar duplicación</string>
-  <string name="mirror.foot">v1 admite API 19 y 21-28; API >=29 necesita v1.5</string>
+  <string name="mirror.foot">API 19 usa minicap; API >=21 usa la ventana scrcpy</string>
   <string name="mirror.contacts">Contactos máx.</string>
   <string name="status.mirrorStarting">Iniciando duplicación…</string>
   <string name="status.mirrorRunning">Duplicación conectada</string>
