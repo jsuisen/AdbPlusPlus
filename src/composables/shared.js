@@ -96,9 +96,12 @@ export function matchLogLine(l, c) {
     // 不把映射后的包名纳入谓词，就会出现「肉眼可见包名但关键字过滤 0 命中」。
     const pkg = (c.pidMap && c.pidMap[String(l.pid)]) || ''
     if (c.re) {
+      // regex 模式历史上就同时查 tag；合并模式下语义一致，无需额外分支。
       if (!c.re.test(l.msg || '') && !c.re.test(l.tag || '') && !(pkg && c.re.test(pkg))) return false
     } else {
-      if (!(l.msg || '').toLowerCase().includes(c.txt) && !(pkg && pkg.toLowerCase().includes(c.txt))) return false
+      // 普通模式默认只查正文 / 包名；只有「合并 Tag 与关键字」开启时才把 Tag 纳入命中。
+      const tagHit = c.txtMatchTag && (l.tag || '').toLowerCase().includes(c.txt)
+      if (!(l.msg || '').toLowerCase().includes(c.txt) && !tagHit && !(pkg && pkg.toLowerCase().includes(c.txt))) return false
     }
   }
   if (c.pkg) {

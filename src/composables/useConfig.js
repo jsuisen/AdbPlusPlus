@@ -332,6 +332,8 @@ function applyConfig(c, { applyDeviceState = true } = {}) {
   if (Object.prototype.hasOwnProperty.call(c, 'autoReconnect')) cfg.value.autoReconnect = !!c.autoReconnect
   // 调试点击提示：显式 false 才开；缺字段按配置的默认值处理，不继承旧的脏值
   cfg.value.debugClickToast = !!c.debugClickToast
+  // 合并过滤：旧配置/导入文件缺字段一律关闭，不继承当前会话的临时值
+  cfg.value.mergeTagKeywordFilter = !!c.mergeTagKeywordFilter
   if (Object.prototype.hasOwnProperty.call(c, 'autoReconnectInterval')) cfg.value.autoReconnectInterval = normalizeAutoReconnectInterval(c.autoReconnectInterval)
   // 旧配置缺字段时保持默认开启：只有明确关闭过才关掉「底部再下滚锁定」
   if (Object.prototype.hasOwnProperty.call(c, 'wheelDownLockBottom')) cfg.value.wheelDownLockBottom = !!c.wheelDownLockBottom

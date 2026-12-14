@@ -449,6 +449,8 @@
   <string name="settings.contentColorDesc">按關鍵字給日誌行上色：Tag / 日誌內容 的匹配邏輯同日誌視窗的「Tag 過濾」「關鍵字過濾」；命中規則的顏色優先級高於「日誌級別顏色」按級別的顏色。規則隨配置持久化。</string>
   <string name="settings.cursorDesc">開啟後，日誌區出現光標（鼠標點擊日誌）時，上下左右方向鍵移動的是光標本身：左右到行尾 / 行首會自動跨到上一行末 / 下一行首，上下到頂 / 底會帶動垂直滾動條。關閉則方向鍵照常滾動日誌視窗。該選項僅影響「日誌區已有光標」的場景；未點擊日誌時光標鍵仍正常滾動。</string>
   <string name="settings.cursorNoScroll">光標移動不滾動日誌區視窗（預設開啟）</string>
+  <string name="settings.mergeTagKeywordFilter">合併 Tag 過濾與關鍵字過濾（預設關閉）</string>
+  <string name="settings.mergeTagKeywordFilterDesc">開啟後日誌工具欄只保留一個「關鍵字過濾」框，同時比對 Tag、訊息正文與 PID 對應的包名；Tag 歷史、Tag 過濾框與全詞比對不再顯示。</string>
   <string name="settings.defaultConfigPath">(預設：exe/工程根同級的 adbtool-config.json)</string>
   <string name="settings.deleteEntry">刪除該條</string>
   <string name="settings.effectiveImmediately">設置即時生效並自動保存，重啟後保留。</string>

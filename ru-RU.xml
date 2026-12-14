@@ -449,6 +449,8 @@
   <string name="settings.contentColorDesc">Раскрашивать строки лога по ключевым словам. Логика сопоставления Tag / содержимого такая же, как в фильтрах окна логов; цвет правила имеет приоритет над цветом уровня лога. Правила сохраняются в конфигурации.</string>
   <string name="settings.cursorDesc">Если включено и в области логов есть курсор (после щелчка), стрелки перемещают курсор, а не прокручивают: влево/вправо на конце строки переходят на предыдущую/следующую строку, вверх/вниз у границ прокручивают лог. Если выключено, стрелки обычно прокручивают окно логов. Опция влияет только на случай «курсор в логе»; без щелчка по логу стрелки прокручивают как обычно.</string>
   <string name="settings.cursorNoScroll">Перемещать курсор без прокрутки окна логов (включено по умолчанию)</string>
+  <string name="settings.mergeTagKeywordFilter">Merge Tag filter and keyword filter (off by default)</string>
+  <string name="settings.mergeTagKeywordFilterDesc">When enabled, the log toolbar keeps a single keyword filter that matches Tag, message text and the PID-mapped package name. Tag history, the Tag filter box and whole-word matching are hidden.</string>
   <string name="settings.defaultConfigPath">(по умолчанию: adbtool-config.json рядом с exe/корнем проекта)</string>
   <string name="settings.deleteEntry">Удалить запись</string>
   <string name="settings.effectiveImmediately">Изменения применяются сразу и сохраняются.</string>

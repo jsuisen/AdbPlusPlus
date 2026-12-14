@@ -79,3 +79,26 @@ test('displayLogs 关键字过滤命中 PID→包名映射，且进程下拉/快
   m._logFilter[serial].pkg = 'com.other.app'
   assert.deepEqual(m.displayLogs.value.map((x) => x.id), [])
 })
+
+test('合并模式：隐藏的 Tag 条件不参与过滤，普通关键字命中 Tag；切回普通模式恢复原语义', async () => {
+  const m = await import('../src/composables/state/logcat.js')
+  const { activeLogSerial } = await import('../src/composables/state/devices.js')
+  const { cfg } = await import('../src/composables/state/core.js')
+  const serial = 'display-merged-filter-serial'
+  m.logsMap[serial] = [
+    { id: 'l_tag', pid: 30455, tid: 30455, level: 'I', tag: 'ait_ShortcutKeyReceiver', msg: 'onReceive|keyCode:501' }
+  ]
+  m.procsMap[serial] = [{ pid: '30455', pkg: 'com.ain.ipc.hall.launcher' }]
+  // tag 是合并前遗留的隐藏条件；合并开启后必须被忽略，否则单框模式仍会被旧 Tag 条件污染。
+  m._logFilter[serial] = { ...m.LOG_FILTER_DEFAULTS(), level: 'D', tag: 'NoSuchTag', text: 'ShortcutKeyReceiver' }
+  activeLogSerial.value = serial
+
+  cfg.value.mergeTagKeywordFilter = true
+  try {
+    assert.deepEqual(m.displayLogs.value.map((x) => x.id), ['l_tag'], '合并模式：关键字普通文本命中 Tag，且忽略隐藏 Tag 条件')
+    cfg.value.mergeTagKeywordFilter = false
+    assert.deepEqual(m.displayLogs.value.map((x) => x.id), [], '普通模式：隐藏 Tag 条件恢复生效，普通关键字不查 Tag')
+  } finally {
+    cfg.value.mergeTagKeywordFilter = false
+  }
+})

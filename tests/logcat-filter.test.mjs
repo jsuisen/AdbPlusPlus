@@ -85,3 +85,9 @@ test('过滤条件叠加：Tag + 关键字包名 + 级别 + 包名进程下拉�
   assert.equal(matchLogLine({ ...realLine, level: 'D' }, c), false, '级别不匹配必须丢弃')
   assert.equal(matchLogLine({ ...realLine, pid: 999 }, c), false, '进程下拉必须仍然限制 PID')
 })
+
+test('合并模式开关：普通关键字仅在开启时命中 Tag', () => {
+  const base = { ...ctx('', realPidMap), txt: 'shortcutkeyreceiver' }
+  assert.equal(matchLogLine(realLine, base), false, '未开启时普通关键字不查 Tag')
+  assert.equal(matchLogLine(realLine, { ...base, txtMatchTag: true }), true, '合并模式普通关键字命中 Tag')
+})

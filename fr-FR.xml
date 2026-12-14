@@ -449,6 +449,8 @@ Fichier : </string>
   <string name="settings.contentColorDesc">Colorer les lignes du journal par mot-clé. La correspondance Tag/contenu suit les filtres Tag/mot-clé de la fenêtre de journal. La couleur d'une règle prime sur la couleur de niveau. Les règles sont persistées avec la configuration.</string>
   <string name="settings.cursorDesc">Si activé et qu'un curseur est présent dans la zone de journal (après un clic), les flèches déplacent le curseur au lieu de faire défiler : gauche/droite passent d'une ligne à l'autre, haut/bas font défiler aux limites. Si désactivé, les flèches font défiler la fenêtre. N'affecte que le cas « curseur dans le journal ».</string>
   <string name="settings.cursorNoScroll">Déplacer le curseur sans faire défiler la fenêtre du journal (activé par défaut)</string>
+  <string name="settings.mergeTagKeywordFilter">Merge Tag filter and keyword filter (off by default)</string>
+  <string name="settings.mergeTagKeywordFilterDesc">When enabled, the log toolbar keeps a single keyword filter that matches Tag, message text and the PID-mapped package name. Tag history, the Tag filter box and whole-word matching are hidden.</string>
   <string name="settings.defaultConfigPath">(par défaut : adbtool-config.json à côté de l'exe/à la racine du projet)</string>
   <string name="settings.deleteEntry">Supprimer l'entrée</string>
   <string name="settings.effectiveImmediately">Les modifications s'appliquent immédiatement et sont enregistrées.</string>

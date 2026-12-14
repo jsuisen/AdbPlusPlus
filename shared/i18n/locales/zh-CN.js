@@ -470,6 +470,8 @@ export default {
   'settings.appLogHint': '是否写入程序日志（开启后程序自身的运行 / 调试日志落盘到下方目录）',
   'settings.maxRender': '日志渲染上限（行）',
   'settings.cursorNoScroll': '光标移动不滚动日志区窗口（默认开启）',
+  'settings.mergeTagKeywordFilter': '合并 Tag 过滤与关键字过滤（默认关闭）',
+  'settings.mergeTagKeywordFilterDesc': '开启后日志工具栏只保留一个「关键字过滤」框，同时匹配 Tag、消息正文和 PID 对应的包名；Tag 历史、Tag 过滤框与全词匹配不再显示。',
   'settings.wheelDownLockBottom': '日志滚到底后再向下滚轮自动锁定底部（默认开启）',
   'settings.wheelDownLockBottomHint': '日志已贴底且未跟随时，再向下滚动一下即可锁定底部，后续日志继续自动跟随。',
   'settings.wheelSpeed': '滚轮滚动速度（倍率）',

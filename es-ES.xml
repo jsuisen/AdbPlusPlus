@@ -449,6 +449,8 @@ Archivo: </string>
   <string name="settings.contentColorDesc">Colorea las líneas del log por palabra clave. La coincidencia de Tag / contenido sigue los filtros de Tag / palabras clave de la ventana de log. El color de una regla coincidente tiene prioridad sobre el color por nivel. Las reglas se guardan con la configuración.</string>
   <string name="settings.cursorDesc">Si se activa y hay un cursor en el área de log (tras hacer clic), las flechas mueven el cursor en lugar de desplazar la vista: izquierda/derecha saltan entre líneas, arriba/abajo desplazan en los bordes. Si se desactiva, las flechas desplazan la ventana de log. Solo afecta cuando hay un cursor en el log.</string>
   <string name="settings.cursorNoScroll">Mover el cursor sin desplazar la ventana de log (activado por defecto)</string>
+  <string name="settings.mergeTagKeywordFilter">Merge Tag filter and keyword filter (off by default)</string>
+  <string name="settings.mergeTagKeywordFilterDesc">When enabled, the log toolbar keeps a single keyword filter that matches Tag, message text and the PID-mapped package name. Tag history, the Tag filter box and whole-word matching are hidden.</string>
   <string name="settings.defaultConfigPath">(predeterminado: adbtool-config.json junto al exe/raíz del proyecto)</string>
   <string name="settings.deleteEntry">Eliminar entrada</string>
   <string name="settings.effectiveImmediately">Los cambios se aplican de inmediato y se guardan.</string>

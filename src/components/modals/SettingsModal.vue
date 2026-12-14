@@ -241,6 +241,11 @@ async function exportLangTemplate() {
             </label>
             <p class="muted small">{{ t('settings.cursorDesc') }}</p>
             <label class="switch-row">
+              <input type="checkbox" v-model="cfg.mergeTagKeywordFilter" @change="saveCfg" />
+              <span>{{ t('settings.mergeTagKeywordFilter') }}</span>
+            </label>
+            <p class="muted small">{{ t('settings.mergeTagKeywordFilterDesc') }}</p>
+            <label class="switch-row">
               <input type="checkbox" v-model="cfg.checkUpdateOnStartup" @change="saveCfg" />
               <span>{{ t('settings.checkUpdate') }}</span>
             </label>

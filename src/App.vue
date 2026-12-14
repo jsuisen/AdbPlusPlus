@@ -433,29 +433,31 @@ onBeforeUnmount(() => { if (getpropTimer) clearInterval(getpropTimer) })
                          :options="[{ value: '', label: procFilterByPkg ? t('log.pkgOnly') : t('log.pkgProc') }, ...(procsLoading[activeLogSerial] ? [{ value: '', label: t('common.loading'), disabled: true }] : []), ...procOptions]" />
               <button type="button" class="proc-refresh" :title="t('log.refreshProcs')" @click="() => refreshProcs()">↻</button>
             </span>
-            <span class="toolbar-gap"></span>
-            <span class="kwfilter-wrap tag-wrap">
-              <span class="filter-history">
-                <button class="fh-btn" type="button" :title="t('log.tagHistoryHint')"
-                        @click="toggleFilterHistoryMenu('tag')">
-                  <svg viewBox="0 0 10 6" width="9" height="6" aria-hidden="true"><path d="M0 0h10L5 6z" fill="currentColor" /></svg>
-                </button>
-                <div v-if="filterHistoryOpen === 'tag'" class="fh-menu">
-                  <div class="fh-menu-head">{{ t('log.tagHistory') }}<span class="fh-menu-tip">{{ t('log.clickToFill') }}</span></div>
-                  <div v-if="!tagHistory.length" class="fh-empty">{{ t('log.noHistory') }}</div>
-                  <div v-for="h in tagHistory" :key="h.text" class="fh-item" :class="{ locked: h.locked }"
-                       :title="h.locked ? t('log.lockedHint') : t('log.clickToFill')" @click="pickFilterHistory('tag', h)">
-                    <span class="fh-item-text">{{ h.text }}</span><span v-if="h.locked" class="fh-lock-tag">{{ t('log.lockTag') }}</span>
-                    <button class="fh-x" type="button" :disabled="h.locked"
-                            :title="h.locked ? t('log.lockedNoDelete') : t('log.deleteHistory')"
-                            @click.stop="removeFilterHistory('tag', h.text)">×</button>
+            <template v-if="!cfg.mergeTagKeywordFilter">
+              <span class="toolbar-gap"></span>
+              <span class="kwfilter-wrap tag-wrap">
+                <span class="filter-history">
+                  <button class="fh-btn" type="button" :title="t('log.tagHistoryHint')"
+                          @click="toggleFilterHistoryMenu('tag')">
+                    <svg viewBox="0 0 10 6" width="9" height="6" aria-hidden="true"><path d="M0 0h10L5 6z" fill="currentColor" /></svg>
+                  </button>
+                  <div v-if="filterHistoryOpen === 'tag'" class="fh-menu">
+                    <div class="fh-menu-head">{{ t('log.tagHistory') }}<span class="fh-menu-tip">{{ t('log.clickToFill') }}</span></div>
+                    <div v-if="!tagHistory.length" class="fh-empty">{{ t('log.noHistory') }}</div>
+                    <div v-for="h in tagHistory" :key="h.text" class="fh-item" :class="{ locked: h.locked }"
+                         :title="h.locked ? t('log.lockedHint') : t('log.clickToFill')" @click="pickFilterHistory('tag', h)">
+                      <span class="fh-item-text">{{ h.text }}</span><span v-if="h.locked" class="fh-lock-tag">{{ t('log.lockTag') }}</span>
+                      <button class="fh-x" type="button" :disabled="h.locked"
+                              :title="h.locked ? t('log.lockedNoDelete') : t('log.deleteHistory')"
+                              @click.stop="removeFilterHistory('tag', h.text)">×</button>
+                    </div>
                   </div>
-                </div>
+                </span>
+                <input v-model="tagFilter" :placeholder="t('log.tagFilterPlaceholder')" @keydown.enter="commitFilterHistory('tag')" @change="commitFilterHistory('tag')" />
+                <button v-if="tagFilter" class="kw-clear" type="button" @click="clearTagFilter" :title="t('log.clearTagFilter')">×</button>
               </span>
-              <input v-model="tagFilter" :placeholder="t('log.tagFilterPlaceholder')" @keydown.enter="commitFilterHistory('tag')" @change="commitFilterHistory('tag')" />
-              <button v-if="tagFilter" class="kw-clear" type="button" @click="clearTagFilter" :title="t('log.clearTagFilter')">×</button>
-            </span>
-            <label :title="t('log.wholeWordHint')"><input type="checkbox" v-model="tagWholeWord" />{{ t('log.wholeWord') }}</label>
+              <label :title="t('log.wholeWordHint')"><input type="checkbox" v-model="tagWholeWord" />{{ t('log.wholeWord') }}</label>
+            </template>
             <span class="toolbar-gap"></span>
             <label><input type="checkbox" v-model="regexFilter" />Regex</label>
             <span class="kwfilter-wrap">

@@ -149,8 +149,10 @@ export const displayLogs = computed(() => {
   const serial = activeLogSerial.value
   const arr = logsMap[serial] || []
   const lvl = levelFilter.value
-  const tag = tagFilter.value.trim().toLowerCase()
-  const tagWhole = tagWholeWord.value
+  // 合并模式：工具栏只剩关键字框，隐藏的 Tag 条件不得继续参与过滤。
+  const merged = !!cfg.value.mergeTagKeywordFilter
+  const tag = merged ? '' : tagFilter.value.trim().toLowerCase()
+  const tagWhole = merged ? false : tagWholeWord.value
   const txt = textFilter.value.trim()
   const regex = regexFilter.value
   const pkg = selectedProc.value
@@ -163,11 +165,12 @@ export const displayLogs = computed(() => {
   // 查不到映射的日志行（典型是 system_server）必须丢弃，否则选中进程后仍混入别的进程日志。
   const allowUnknownPid = !!pkg && !!pidMap && Object.keys(pidMap).length === 0
   const maxRender = Math.min(cfg.value.maxRender ?? DEFAULT_MAX_RENDER, MAX_RENDER_HARD_CAP)
-  const key = [lvl, tag, tagWhole ? '1' : '0', txt, regex ? '1' : '0', pkg, byPkg ? '1' : '0', allowUnknownPid ? '1' : '0'].join('\u0000')
+  const key = [merged ? '1' : '0', lvl, tag, tagWhole ? '1' : '0', txt, regex ? '1' : '0', pkg, byPkg ? '1' : '0', allowUnknownPid ? '1' : '0'].join('\u0000')
   const ctx = {
     hasLvl: !!lvl, lvlPri: LEVEL_PRI[lvl],
     tag, tagWhole: !!tagWhole,
     txt: txt.toLowerCase(), re: regex ? textFilterRe.value : null,
+    txtMatchTag: merged,
     pkg, byPkg: !!byPkg, pidMap, allowUnknownPid
   }
 

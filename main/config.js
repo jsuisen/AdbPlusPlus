@@ -161,6 +161,7 @@ const DEFAULT = {
   wheelDownLockBottom: true, // 日志已滚到底时再向下滚轮是否重新锁定底部跟随（默认开启）
   logWheelSpeed: 1,    // 日志区滚轮滚动速度倍率，0.25~99，1=系统默认
   checkUpdateOnStartup: true, // 启动后是否异步检测一次版本升级（默认开启）
+  mergeTagKeywordFilter: false, // 日志工具栏把 Tag 过滤与关键字过滤合并为一个关键字框（默认关闭）
   updateDismissedDate: ''     // 本日已「取消提醒」的日期（YYYY-MM-DD），当天不再弹升级对话框
 }
 
@@ -182,6 +183,8 @@ export function loadConfig() {
   merged.autoReconnect = !!merged.autoReconnect
   // 调试点击提示：旧配置缺字段一律 false，避免升级后突然冒出「已点击」toast
   merged.debugClickToast = !!merged.debugClickToast
+  // 合并过滤：旧配置缺字段一律 false，避免升级后突然变成单框模式
+  merged.mergeTagKeywordFilter = !!merged.mergeTagKeywordFilter
   let retrySec = Number(merged.autoReconnectInterval)
   if (!Number.isFinite(retrySec)) retrySec = 5
   merged.autoReconnectInterval = Math.max(1, Math.min(3600, Math.floor(retrySec)))

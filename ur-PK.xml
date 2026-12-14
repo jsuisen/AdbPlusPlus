@@ -449,6 +449,8 @@
   <string name="settings.contentColorDesc">کلیدی لفظ کے ذریعے لاگ سطروں کو رنگ دیں: Tag / لاگ مواد کا ملانا لاگ ونڈو کے «Tag فلٹر» اور «کلیدی لفظ فلٹر» جیسا ہے؛ قاعدے سے ملنے والا رنگ «لاگ لیول رنگ» پر فوقیت رکھتا ہے۔ قاعدے کنفیگ کے ساتھ محفوظ رہتے ہیں۔</string>
   <string name="settings.cursorDesc">فعال ہونے اور لاگ علاقے میں کرسر موجود ہونے (کلک کے بعد) پر تیر والی کیز سکرول کی بجائے کرسر کو حرکت دیتی ہیں: دائیں/بائیں سطر کے آخر/شروع سے اگلی/پچھلی سطر پر چلی جاتی ہیں، اوپر/نیچے کناروں پر عمودی سکرول ہوتا ہے۔ بند ہونے پر تیر والی کیز معمول کے مطابق لاگ ونڈو سکرول کرتی ہیں۔ یہ صرف اُس وقت اثر انداز ہوتا ہے جب «لاگ میں کرسر» موجود ہو؛ کرسر نہ ہونے پر کیز معمول کے مطابق سکرول کرتی ہیں۔</string>
   <string name="settings.cursorNoScroll">کرسر حرکت دے وقت لاگ ونڈو سکرول نہ ہو (پہلے سے طے شدہ: آن)</string>
+  <string name="settings.mergeTagKeywordFilter">Merge Tag filter and keyword filter (off by default)</string>
+  <string name="settings.mergeTagKeywordFilterDesc">When enabled, the log toolbar keeps a single keyword filter that matches Tag, message text and the PID-mapped package name. Tag history, the Tag filter box and whole-word matching are hidden.</string>
   <string name="settings.defaultConfigPath">(پہلے سے طے شدہ: exe/پروجیکٹ روٹ کے ساتھ adbtool-config.json)</string>
   <string name="settings.deleteEntry">اندراج حذف کریں</string>
   <string name="settings.effectiveImmediately">تبدیلیاں فوراً اثر انداز ہوتی ہیں اور خودکار محفوظ ہوتی ہیں۔</string>

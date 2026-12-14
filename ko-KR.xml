@@ -449,6 +449,8 @@
   <string name="settings.contentColorDesc">키워드로 로그 줄에 색 지정: Tag / 로그 내용 매칭은 로그 창의 "Tag 필터" / "키워드 필터"와 동일합니다. 매칭된 규칙 색상이 "로그 레벨 색상"보다 우선합니다. 규칙은 설정과 함께 저장됩니다.</string>
   <string name="settings.cursorDesc">켜고 로그 영역에 캐럿이 있으면(클릭 후) 방향키가 스크롤 대신 캐럿을 이동합니다: 좌/우는 줄 끝/시작에서 이전 줄 끝/다음 줄 시작으로 이어지고, 상/하는 위/아래 끝에서 수직 스크롤바를 움직입니다. 끄면 방향키가 로그 창을 스크롤합니다. "로그 영역에 캐럿이 있을 때"만 적용됩니다.</string>
   <string name="settings.cursorNoScroll">캐럿 이동 시 로그 창을 스크롤하지 않음 (기본 켜짐)</string>
+  <string name="settings.mergeTagKeywordFilter">Merge Tag filter and keyword filter (off by default)</string>
+  <string name="settings.mergeTagKeywordFilterDesc">When enabled, the log toolbar keeps a single keyword filter that matches Tag, message text and the PID-mapped package name. Tag history, the Tag filter box and whole-word matching are hidden.</string>
   <string name="settings.defaultConfigPath">(기본값: exe/프로젝트 루트 옆의 adbtool-config.json)</string>
   <string name="settings.deleteEntry">이 항목 삭제</string>
   <string name="settings.effectiveImmediately">설정이 즉시 적용되고 자동 저장되며 재시작 후에도 유지됩니다.</string>

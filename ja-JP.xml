@@ -446,6 +446,8 @@
   <string name="settings.contentColorDesc">キーワードでログ行に色を付けます。Tag / ログ内容の一致判定はログウィンドウの「Tag フィルタ」「キーワードフィルタ」と同じです。ルール色は「ログレベルの色」より優先され、設定と一緒に保存されます。</string>
   <string name="settings.cursorDesc">有効にするとログ欄にキャレットがある場合（ログをクリック後）、矢印キーはキャレットを移動します。左右は行末/行頭で前後の行へ移動し、上下は端で垂直スクロールします。無効なら矢印キーは通常どおりログ欄をスクロールします。この設定は「ログ欄にキャレットがある」場合のみ有効で、未クリック時は通常スクロールです。</string>
   <string name="settings.cursorNoScroll">キャレット移動でログ欄をスクロールしない（既定は有効）</string>
+  <string name="settings.mergeTagKeywordFilter">Merge Tag filter and keyword filter (off by default)</string>
+  <string name="settings.mergeTagKeywordFilterDesc">When enabled, the log toolbar keeps a single keyword filter that matches Tag, message text and the PID-mapped package name. Tag history, the Tag filter box and whole-word matching are hidden.</string>
   <string name="settings.defaultConfigPath">（既定: exe/プロジェクトルートと同じ階層の adbtool-config.json）</string>
   <string name="settings.deleteEntry">この項目を削除</string>
   <string name="settings.effectiveImmediately">設定は即時反映され自動保存されます。再起動後も保持されます。</string>
