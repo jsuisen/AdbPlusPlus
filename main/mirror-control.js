@@ -1,11 +1,15 @@
 // 远程控制：minitouch 文本协议（触摸）+ 剪贴板注入（文本）。
 // 协议来源：openstf/minitouch README（v/^/$ 头 + d/m/u/c/r/w 命令，LF 结尾）。
 // 触摸命令串行写入，同一 commit 内同一 contact 只允许一个 d/m/u。
+import path from 'node:path'
 import { connectLoopbackRetry, createReader } from './mirror-session-io.js'
-import { run } from './tools.js'
+import { run, getResourcesDir } from './tools.js'
 
 const ADB = 'adb.exe'
 const PRESSURE = 50   // 固定压力，取握手 ^ 上界内安全值
+const TEXT_DIR = '/data/local/tmp/adbpp_text'   // 设备端文本 helper 目录
+const KEYCODE_PASTE = 279
+const DEX_REL = path.join('text', 'ClipSetter.dex')
 
 // 连 minitouch 并读握手头，直到拿到 `^` 行（bounds）与 `$` 行（pid）。
 // 顺序：v 1 / ^ maxContacts maxX maxY maxPressure / $ pid
@@ -73,35 +77,53 @@ export function sendTouch(session, cmd) {
   return true
 }
 
-// 文本注入：shell `service call clipboard` 写剪贴板 + KEYCODE_PASTE(279) 粘贴。
-// 这是免安装前提下唯一的文本注入途径（API 11+ 有 IClipboard 的 setPrimaryClip binder 调用）。
-// binder 事务码 2 / 参数布局 i32 1 i32 0 s16 <text> 来自公开资料，[未验证]：不同 ROM 的
-// ClipboardService 实现可能不同，事务码或 parcel 布局漂移会导致写入失败或写空。
-// 因此：失败必须显式返回 reason，禁止假装成功；真机 A5/A8 验证通过后才算可用。
-const KEYCODE_PASTE = 279
+// 文本注入：设备端 dex helper 设剪贴板（ClipboardManager.setPrimaryClip）+ KEYCODE_PASTE(279) 粘贴。
+// 为什么不用 `service call clipboard` 手工构造 parcel：4.4 的 setPrimaryClip(ClipData, pkg)
+// 第一个参数是 Parcelable，集市面教程的 `i32 1 i32 0 s16 text` 布局实测返回 "Unknown package"，
+// 事务码 2 其实是 getPrimaryClip（返回 "Calling uid 0 does not own package"）。手工构造不可靠。
+// 改用 app_process 跑内置 dex（resources/text/ClipSetter.dex），走真实 Android API，免安装 APK。
+// 三台真机（API19/25/28）已验证 set 成功；PASTE 输入到目标输入框属 adb input 标准行为。
+const textHelperReady = new Set()   // 已推送 helper 的 serial 集合
+
+async function ensureTextHelper(serial) {
+  if (textHelperReady.has(serial)) return
+  const local = path.join(getResourcesDir(), DEX_REL)
+  const r1 = await run(ADB, ['-s', serial, 'shell', 'mkdir', '-p', TEXT_DIR], { timeoutMs: 5000 })
+  if (r1.code !== 0) throw new Error('TEXT_HELPER_MKDIR_FAILED')
+  const r2 = await run(ADB, ['-s', serial, 'push', local, TEXT_DIR + '/ClipSetter.dex'], { timeoutMs: 10000 })
+  if (r2.code !== 0) throw new Error('TEXT_HELPER_PUSH_FAILED')
+  textHelperReady.add(serial)
+}
 
 export async function injectText(session, text) {
   if (typeof text !== 'string' || !text.length) return { injected: false, reason: 'EMPTY_TEXT' }
-  // service call 的参数用独立 argv 传，不拼 shell 字符串；s16 支持 UTF-16（中文）
-  const setClip = await run(ADB, [
-    '-s', session.serial, 'shell', 'service', 'call', 'clipboard', '2',
-    'i32', '1', 'i32', '0', 's16', text
-  ], { timeoutMs: 4000 })
-  if (setClip.code !== 0) return { injected: false, reason: 'CLIPBOARD_SET_FAILED' }
-
-  // 读回校验：service call clipboard 1 的返回 parcel 里应含刚写入的 UTF-16 文本。
-  // 读回失败不阻断粘贴尝试，但记录 VERIFY_FAILED 供排障。
-  let verified = true
   try {
-    const readBack = await run(ADB, ['-s', session.serial, 'shell', 'service', 'call', 'clipboard', '1'], { timeoutMs: 4000 })
-    if (readBack.code !== 0 || !readBack.out || readBack.out.indexOf(text) < 0) verified = false
-  } catch { verified = false }
-
+    await ensureTextHelper(session.serial)
+  } catch (e) {
+    return { injected: false, reason: e.message }
+  }
+  // CLASSPATH 用单个 argv 传；文本作为单独 argv，app_process 原样交给 Java main(String[])。
+  // 中文走 UTF-8 argv，Dalvik 按平台默认编码解码（三台真机验证通过）。
+  const setClip = await run(ADB, [
+    '-s', session.serial, 'shell',
+    'CLASSPATH=' + TEXT_DIR + '/ClipSetter.dex', 'app_process', '/system/bin',
+    'ClipSetter', text
+  ], { timeoutMs: 8000 })
+  if (setClip.code !== 0) return { injected: false, reason: 'CLIPBOARD_SET_FAILED' }
+  if (!/SET_OK/.test(setClip.out + setClip.err)) {
+    return { injected: false, reason: 'CLIPBOARD_SET_REJECTED', detail: (setClip.err || '').trim().slice(0, 200) }
+  }
   const pasted = await run(ADB, [
     '-s', session.serial, 'shell', 'input', 'keyevent', String(KEYCODE_PASTE)
   ], { timeoutMs: 4000 })
   if (pasted.code !== 0) return { injected: false, reason: 'PASTE_INJECT_FAILED' }
-  return { injected: true, verified }
+  return { injected: true }
+}
+
+// 会话结束时移除 helper 就绪标记，下次会话重新推送（设备可能被重置/清数据）
+export function resetTextHelper(serial) {
+  if (serial) textHelperReady.delete(serial)
+  else textHelperReady.clear()
 }
 
 // 按键注入：复用 adb input keyevent（不依赖 minitouch 连接），keycode 必须是整数。

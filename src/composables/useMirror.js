@@ -127,15 +127,16 @@ function onPointerUp() {
   sendTouch('up', 0, 0)
 }
 
-// 文本注入：service call clipboard + KEYCODE_PASTE（免安装，真机未验证 A5/A8）
+// 文本注入：设备端 dex helper 设剪贴板 + KEYCODE_PASTE（免安装，API19/25/28 真机验证 set 成功）
 async function injectMirrorText(text) {
   if (!text) return
   const r = await api.invoke('mirror:text', {
     serial: selectedSerial.value, sessionId: mirrorSessionId.value, text
   })
-  if (!r || !r.ok) toast(t('toast.mirrorTextUnsupported') + (r && r.reason ? ' [' + r.reason + ']' : ''))
-  else if (r.verified === false) toast(t('toast.mirrorTextUnverified'))
-  else toast(t('toast.mirrorTextOk'))
+  if (!r || !r.ok) {
+    toast(t('toast.mirrorTextUnsupported') + (r && r.reason ? ' [' + r.reason + ']' : ''))
+    if (r && r.detail) console.warn('[mirror:text]', r.detail)
+  } else toast(t('toast.mirrorTextOk'))
 }
 
 async function sendMirrorKey(keycode) {

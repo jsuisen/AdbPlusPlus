@@ -13,7 +13,7 @@ import {
   addForward, removeForward, cleanupAgent
 } from './mirror-agent.js'
 import { openMinicapStream, startFrameLoop } from './mirror-video.js'
-import { openMinitouch, mapTouch, sendTouch, injectText, injectKey } from './mirror-control.js'
+import { openMinitouch, mapTouch, sendTouch, injectText, injectKey, resetTextHelper } from './mirror-control.js'
 
 let winRef = null
 
@@ -46,6 +46,7 @@ export async function stopSession(serial, sessionId) {
   await removeForward(serial, s.portMinicap)
   await removeForward(serial, s.portMinitouch)
   await cleanupAgent(s)
+  resetTextHelper(serial)
   dropSession(serial, s.sessionId)
   pushStatus(serial)
   return { ok: true }
