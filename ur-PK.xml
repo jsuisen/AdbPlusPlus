@@ -1167,4 +1167,6 @@
   <string name="toast.mirrorTextOk">ٹیکسٹ داخل کیا گیا</string>
   <string name="toast.mirrorTouchUnavailable">یہ ڈیوائس ٹچ اسکرین کے بغیر ہے (صرف ریموٹ)۔ ویڈیو چلے گی، نیچے والے بٹن استعمال کریں</string>
   <string name="mirror.touchOff">ٹچ دستیاب نہیں (ٹچ اسکرین کے بغیر ڈیوائس)</string>
+  <string name="mirror.frames">فریمز</string>
+  <string name="mirror.noFramesHint">چل رہا ہے لیکن فریم نہیں ملے: ساکن اسکرین والی ڈیوائس پر فریم تبھی آتے ہیں جب اسکرین یا ریموٹ دبائیں</string>
 </resources>

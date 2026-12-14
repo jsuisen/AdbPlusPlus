@@ -1167,4 +1167,6 @@ Archivo: </string>
   <string name="toast.mirrorTextOk">Texto inyectado</string>
   <string name="toast.mirrorTouchUnavailable">Dispositivo sin pantalla táctil (solo mando); el vídeo funciona, use los botones de abajo</string>
   <string name="mirror.touchOff">Táctil no disponible (dispositivo sin pantalla táctil)</string>
+  <string name="mirror.frames">Fotogramas</string>
+  <string name="mirror.noFramesHint">En ejecución pero sin fotogramas: en dispositivos de pantalla estática, toque la pantalla o pulse el mando para generarlos</string>
 </resources>

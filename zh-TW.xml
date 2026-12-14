@@ -1167,4 +1167,6 @@
   <string name="toast.mirrorTextOk">文字已注入</string>
   <string name="toast.mirrorTouchUnavailable">裝置無觸控螢幕（僅遙控器），畫面可用但觸控不可用；請用下方按鍵控制</string>
   <string name="mirror.touchOff">觸控不可用（無觸控螢幕裝置）</string>
+  <string name="mirror.frames">幀數</string>
+  <string name="mirror.noFramesHint">執行中但未收到幀：靜止畫面裝置需觸碰螢幕/按遙控器才會發幀</string>
 </resources>

@@ -1167,4 +1167,6 @@
   <string name="toast.mirrorTextOk">Текст введён</string>
   <string name="toast.mirrorTouchUnavailable">Устройство без сенсорного экрана (только пульт); видео работает, используйте кнопки ниже</string>
   <string name="mirror.touchOff">Касания недоступны (устройство без сенсорного экрана)</string>
+  <string name="mirror.frames">Кадры</string>
+  <string name="mirror.noFramesHint">Работает, но кадры не поступают: на устройствах со статичным экраном кадры идут только при изменении — коснитесь экрана или нажмите пульт</string>
 </resources>

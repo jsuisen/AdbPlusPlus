@@ -5,7 +5,7 @@ import { t } from '@/i18n'
 import { useMirror } from '@/composables/useMirror'
 import {
   selectedSerial, mirrorFrame, mirrorState, mirrorError, mirrorMode,
-  mirrorDisplay, mirrorBounds, mirrorTouchAvailable
+  mirrorDisplay, mirrorBounds, mirrorTouchAvailable, mirrorFrameCount, mirrorLastFrameBytes
 } from '@/composables/state'
 
 const { startMirror, stopMirror, onPointerDown, onPointerMove, onPointerUp, injectMirrorText, sendMirrorKey } = useMirror()
@@ -40,8 +40,10 @@ function onTextSubmit(e) {
         <span v-if="mirrorState === 'running'">{{ t('mirror.waitingFrame') }}</span>
         <span v-else>{{ t('mirror.idleHint') }}</span>
       </div>
+      <div v-if="mirrorState === 'running' && mirrorFrameCount === 0" class="mirror-noflag">{{ t('mirror.noFramesHint') }}</div>
     </div>
     <div class="mirror-foot">
+      {{ t('mirror.frames') }}: {{ mirrorFrameCount }}<template v-if="mirrorLastFrameBytes"> / {{ mirrorLastFrameBytes }} B</template> ·
       {{ t('mirror.foot') }}
       <span v-if="!mirrorTouchAvailable && mirrorState === 'running'"> · {{ t('mirror.touchOff') }}</span>
       <span v-else> · {{ t('mirror.contacts') }}: {{ mirrorBounds.maxContacts }}</span>

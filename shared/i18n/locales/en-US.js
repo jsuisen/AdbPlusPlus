@@ -899,4 +899,6 @@ export default {
   'toast.mirrorTextOk': 'Text injected',
   'toast.mirrorTouchUnavailable': 'No touchscreen on device (remote only); video works, use the buttons below for control',
   'mirror.touchOff': 'Touch unavailable (no touchscreen)',
+  'mirror.frames': 'Frames',
+  'mirror.noFramesHint': 'Running but no frame: static-screen devices emit frames only on change (touch screen / press remote)',
 }

@@ -5,7 +5,8 @@ import { t } from '@/i18n'
 import {
   api, selectedSerial, lastMsg,
   mirrorSessionId, mirrorState, mirrorMode, mirrorError, mirrorFrame,
-  mirrorBounds, mirrorDisplay, mirrorPointerDown, mirrorTouchAvailable
+  mirrorBounds, mirrorDisplay, mirrorPointerDown, mirrorTouchAvailable,
+  mirrorFrameCount, mirrorLastFrameBytes
 } from './state'
 import { toast } from './useUi'
 
@@ -13,8 +14,19 @@ let unsubFrame = null
 let unsubStatus = null
 
 function onFrame(payload) {
-  if (!payload || payload.sessionId !== mirrorSessionId.value) return  // 旧会话迟到帧丢弃
+  if (!payload) return
+  // 竞态修复：主进程在帧循环启动后才推 status，首帧可能先于 mirrorSessionId 就绪到达。
+  // 若会话尚未分配 id（starting 且 id=0），接受首帧并回填 id，避免静止画面设备（Android 4.4
+  // 只在画面变化时发帧）因丢首帧而永久黑屏。id 已就绪时仍严格校验，丢弃旧会话迟到帧。
+  if (mirrorSessionId.value === 0) {
+    if (mirrorState.value !== 'starting' && mirrorState.value !== 'running') return
+    mirrorSessionId.value = payload.sessionId || 0
+  } else if (payload.sessionId !== mirrorSessionId.value) {
+    return
+  }
   mirrorFrame.value = payload.dataUrl || ''
+  mirrorFrameCount.value++
+  mirrorLastFrameBytes.value = Math.floor((payload.dataUrl || '').length * 3 / 4)
 }
 
 function onStatus(p) {
@@ -44,6 +56,9 @@ async function startMirror() {
   subscribe()
   mirrorState.value = 'starting'
   mirrorError.value = ''
+  mirrorFrame.value = ''
+  mirrorFrameCount.value = 0
+  mirrorLastFrameBytes.value = 0
   lastMsg.value = t('status.mirrorStarting')
   try {
     const r = await api.invoke('mirror:start', { serial })
@@ -81,6 +96,8 @@ async function stopMirror() {
   mirrorSessionId.value = 0
   mirrorState.value = 'idle'
   mirrorFrame.value = ''
+  mirrorFrameCount.value = 0
+  mirrorLastFrameBytes.value = 0
   mirrorPointerDown.value = false
   lastMsg.value = t('status.mirrorStopped')
 }

@@ -900,4 +900,6 @@ export default {
   'toast.mirrorTextOk': '文本已注入',
   'toast.mirrorTouchUnavailable': '设备无触摸屏（仅遥控器），画面可用但触摸不可用；用下方按键控制',
   'mirror.touchOff': '触摸不可用（无触摸屏设备）',
+  'mirror.frames': '帧数',
+  'mirror.noFramesHint': '运行中但未收到帧：静止画面设备需触碰屏幕/按遥控器才发帧',
 }

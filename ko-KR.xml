@@ -1167,4 +1167,6 @@
   <string name="toast.mirrorTextOk">텍스트 주입됨</string>
   <string name="toast.mirrorTouchUnavailable">터치 화면 없는 기기(리모컨 전용)입니다. 영상은 표시되며 아래 버튼으로 조작하세요</string>
   <string name="mirror.touchOff">터치 사용 불가(터치 화면 없는 기기)</string>
+  <string name="mirror.frames">프레임</string>
+  <string name="mirror.noFramesHint">실행 중이나 프레임 없음: 정지 화면 기기는 화면을 터치하거나 리모컨을 눌러야 프레임이 전송됩니다</string>
 </resources>

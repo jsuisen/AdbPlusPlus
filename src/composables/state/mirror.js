@@ -15,3 +15,7 @@ export const mirrorPointerDown = ref(false)
 
 // 触摸可用性：机顶盒常只有遥控器无触摸屏，minitouch 起不来；画面仍可用，触摸禁用并提示
 export const mirrorTouchAvailable = ref(false)
+
+// 诊断：累计收到的帧数 + 最后帧字节数。黑屏时用于区分「没收到帧」与「收到但没渲染」。
+export const mirrorFrameCount = ref(0)
+export const mirrorLastFrameBytes = ref(0)

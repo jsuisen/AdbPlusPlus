@@ -1164,4 +1164,6 @@
   <string name="toast.mirrorTextOk">テキストを送信しました</string>
   <string name="toast.mirrorTouchUnavailable">タッチ画面なし端末（リモコンのみ）です。映像は表示されます。下のボタンで操作してください</string>
   <string name="mirror.touchOff">タッチ操作不可（タッチ画面なし端末）</string>
+  <string name="mirror.frames">フレーム数</string>
+  <string name="mirror.noFramesHint">実行中だがフレーム未受信：静止画面端末は画面に触れる/リモコン操作でフレームが送られます</string>
 </resources>
