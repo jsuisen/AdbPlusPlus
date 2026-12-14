@@ -8,8 +8,8 @@ import { run, getResourcesDir } from './tools.js'
 const ADB = 'adb.exe'
 const PRESSURE = 50   // 固定压力，取握手 ^ 上界内安全值
 const TEXT_DIR = '/data/local/tmp/adbpp_text'   // 设备端文本 helper 目录
-const KEYCODE_PASTE = 279
-const DEX_REL = path.join('text', 'ClipSetter.dex')
+const CLIP_DEX_REL = path.join('text', 'ClipSetter.dex')
+const PASTE_DEX_REL = path.join('text', 'PasteInjector.dex')
 
 // 连 minitouch 并读握手头，直到拿到 `^` 行（bounds）与 `$` 行（pid）。
 // 顺序：v 1 / ^ maxContacts maxX maxY maxPressure / $ pid
@@ -87,11 +87,13 @@ const textHelperReady = new Set()   // 已推送 helper 的 serial 集合
 
 async function ensureTextHelper(serial) {
   if (textHelperReady.has(serial)) return
-  const local = path.join(getResourcesDir(), DEX_REL)
+  const base = getResourcesDir()
   const r1 = await run(ADB, ['-s', serial, 'shell', 'mkdir', '-p', TEXT_DIR], { timeoutMs: 5000 })
   if (r1.code !== 0) throw new Error('TEXT_HELPER_MKDIR_FAILED')
-  const r2 = await run(ADB, ['-s', serial, 'push', local, TEXT_DIR + '/ClipSetter.dex'], { timeoutMs: 10000 })
-  if (r2.code !== 0) throw new Error('TEXT_HELPER_PUSH_FAILED')
+  for (const [rel, name] of [[CLIP_DEX_REL, 'ClipSetter.dex'], [PASTE_DEX_REL, 'PasteInjector.dex']]) {
+    const r = await run(ADB, ['-s', serial, 'push', path.join(base, rel), TEXT_DIR + '/' + name], { timeoutMs: 10000 })
+    if (r.code !== 0) throw new Error('TEXT_HELPER_PUSH_FAILED:' + name)
+  }
   textHelperReady.add(serial)
 }
 
@@ -113,10 +115,17 @@ export async function injectText(session, text) {
   if (!/SET_OK/.test(setClip.out + setClip.err)) {
     return { injected: false, reason: 'CLIPBOARD_SET_REJECTED', detail: (setClip.err || '').trim().slice(0, 200) }
   }
+  // 4.4 上 `input keyevent 279`(KEYCODE_PASTE) 是硬件键事件，EditText 不响应（真机实测 text 不变）。
+  // 改用 PasteInjector dex 注入 KEYCODE_V + META_CTRL_ON，走标准 Ctrl+V 粘贴路径（真机实测中文进框）。
   const pasted = await run(ADB, [
-    '-s', session.serial, 'shell', 'input', 'keyevent', String(KEYCODE_PASTE)
-  ], { timeoutMs: 4000 })
+    '-s', session.serial, 'shell',
+    'CLASSPATH=' + TEXT_DIR + '/PasteInjector.dex', 'app_process', '/system/bin',
+    'PasteInjector'
+  ], { timeoutMs: 8000 })
   if (pasted.code !== 0) return { injected: false, reason: 'PASTE_INJECT_FAILED' }
+  if (!/PASTE_OK/.test(pasted.out + pasted.err)) {
+    return { injected: false, reason: 'PASTE_INJECT_REJECTED', detail: (pasted.err || '').trim().slice(0, 200) }
+  }
   return { injected: true }
 }
 
