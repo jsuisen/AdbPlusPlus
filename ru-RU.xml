@@ -1166,6 +1166,10 @@
   <string name="toast.mirrorTextUnverified">Вставка отправлена, но обратное чтение буфера не совпало; проверьте поле ввода</string>
   <string name="toast.mirrorTextOk">Текст введён</string>
   <string name="toast.mirrorTouchUnavailable">Устройство без сенсорного экрана (только пульт); видео работает, используйте кнопки ниже</string>
+<string name="mirror.scrcpyHint">Открыто окно scrcpy
+Используйте его для видео и ввода</string>
+<string name="mirror.scrcpyFoot">Режим scrcpy v1.5: видео в отдельном окне</string>
+<string name="toast.mirrorScrcpyWindow">Окно scrcpy запущено</string>
   <string name="mirror.touchOff">Касания недоступны (устройство без сенсорного экрана)</string>
   <string name="mirror.frames">Кадры</string>
   <string name="mirror.noFramesHint">Работает, но кадры не поступают: на устройствах со статичным экраном кадры идут только при изменении — коснитесь экрана или нажмите пульт</string>

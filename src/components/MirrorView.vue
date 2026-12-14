@@ -35,18 +35,26 @@ function onTextSubmit(e) {
     <div class="mirror-stage" :class="{ live: mirrorState === 'running' }"
          @mousedown="onPointerDown" @mousemove="onPointerMove"
          @mouseup="onPointerUp" @mouseleave="onPointerUp">
-      <img v-if="mirrorFrame" :src="mirrorFrame" :alt="t('mirror.alt')" draggable="false" />
-      <div v-else class="mirror-placeholder">
-        <span v-if="mirrorState === 'running'">{{ t('mirror.waitingFrame') }}</span>
-        <span v-else>{{ t('mirror.idleHint') }}</span>
-      </div>
-      <div v-if="mirrorState === 'running' && mirrorFrameCount === 0" class="mirror-noflag">{{ t('mirror.noFramesHint') }}</div>
+      <template v-if="mirrorMode === 'SCRCPY'">
+        <div class="mirror-placeholder">
+          <span>{{ t('mirror.scrcpyHint') }}</span>
+        </div>
+      </template>
+      <template v-else>
+        <img v-if="mirrorFrame" :src="mirrorFrame" :alt="t('mirror.alt')" draggable="false" />
+        <div v-else class="mirror-placeholder">
+          <span v-if="mirrorState === 'running'">{{ t('mirror.waitingFrame') }}</span>
+          <span v-else>{{ t('mirror.idleHint') }}</span>
+        </div>
+        <div v-if="mirrorState === 'running' && mirrorFrameCount === 0" class="mirror-noflag">{{ t('mirror.noFramesHint') }}</div>
+      </template>
     </div>
-    <div class="mirror-foot">
+    <div class="mirror-foot" v-if="mirrorMode !== 'SCRCPY'">
       {{ t('mirror.frames') }}: {{ mirrorFrameCount }}<template v-if="mirrorLastFrameBytes"> / {{ mirrorLastFrameBytes }} B</template> ·
       {{ t('mirror.foot') }}
       <span v-if="!mirrorTouchAvailable && mirrorState === 'running'"> · {{ t('mirror.touchOff') }}</span>
       <span v-else> · {{ t('mirror.contacts') }}: {{ mirrorBounds.maxContacts }}</span>
     </div>
+    <div class="mirror-foot" v-else>{{ t('mirror.scrcpyFoot') }}</div>
   </div>
 </template>

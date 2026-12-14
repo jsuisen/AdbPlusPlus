@@ -1163,6 +1163,10 @@
   <string name="toast.mirrorTextUnverified">貼り付けを送信しましたが、クリップボードの読み戻しが一致しません。入力欄を確認してください</string>
   <string name="toast.mirrorTextOk">テキストを送信しました</string>
   <string name="toast.mirrorTouchUnavailable">タッチ画面なし端末（リモコンのみ）です。映像は表示されます。下のボタンで操作してください</string>
+<string name="mirror.scrcpyHint">scrcpy ウィンドウを開きました
+新しいウィンドウで操作してください</string>
+<string name="mirror.scrcpyFoot">v1.5 scrcpy モード：映像は別ウィンドウで表示</string>
+<string name="toast.mirrorScrcpyWindow">scrcpy ウィンドウを起動しました</string>
   <string name="mirror.touchOff">タッチ操作不可（タッチ画面なし端末）</string>
   <string name="mirror.frames">フレーム数</string>
   <string name="mirror.noFramesHint">実行中だがフレーム未受信：静止画面端末は画面に触れる/リモコン操作でフレームが送られます</string>

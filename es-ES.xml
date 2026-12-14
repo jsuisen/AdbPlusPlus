@@ -1166,6 +1166,10 @@ Archivo: </string>
   <string name="toast.mirrorTextUnverified">Pegado enviado, pero la lectura del portapapeles no coincidió; compruebe el campo</string>
   <string name="toast.mirrorTextOk">Texto inyectado</string>
   <string name="toast.mirrorTouchUnavailable">Dispositivo sin pantalla táctil (solo mando); el vídeo funciona, use los botones de abajo</string>
+<string name="mirror.scrcpyHint">Ventana scrcpy abierta
+Utilice la nueva ventana para video y entrada</string>
+<string name="mirror.scrcpyFoot">Modo scrcpy v1.5: video en ventana independiente</string>
+<string name="toast.mirrorScrcpyWindow">Ventana scrcpy iniciada</string>
   <string name="mirror.touchOff">Táctil no disponible (dispositivo sin pantalla táctil)</string>
   <string name="mirror.frames">Fotogramas</string>
   <string name="mirror.noFramesHint">En ejecución pero sin fotogramas: en dispositivos de pantalla estática, toque la pantalla o pulse el mando para generarlos</string>

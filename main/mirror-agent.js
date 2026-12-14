@@ -17,14 +17,14 @@ export async function probeDevice(serial) {
   if (!/^\d+$/.test(api)) throw new Error('MIRROR_SDK_UNKNOWN')
   if (!abi || /[^\w-]/.test(abi)) throw new Error('MIRROR_ABI_UNKNOWN')
   const n = Number(api)
-  // 用户裁定：API 20 放弃不处理；≥29 走 v1.5 scrcpy；v1 只覆盖 19 与 21..28
+  // 用户裁定：API 20 放弃不处理；≥29 走 v1.5 scrcpy（独立二进制窗口）；v1 minicap 只覆盖 19 与 21..28
   if (n === 20) throw new Error('UNSUPPORTED_WEAR')
   if (n < 19) throw new Error('UNSUPPORTED_API_LOW')
-  if (n >= 29) throw new Error('NEEDS_V15_SCRCPY')
+  const needsScrcpy = n >= 29
 
   const size = await probeDisplaySize(serial)
   const orientation = await probeOrientation(serial)
-  return { api: n, abi, displayW: size.w, displayH: size.h, orientation }
+  return { api: n, abi, displayW: size.w, displayH: size.h, orientation, needsScrcpy }
 }
 
 async function adbOut(serial, args, timeoutMs = 6000) {

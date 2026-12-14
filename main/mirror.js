@@ -14,6 +14,7 @@ import {
 } from './mirror-agent.js'
 import { openMinicapStream, startFrameLoop } from './mirror-video.js'
 import { openMinitouch, mapTouch, sendTouch, injectText, injectKey, resetTextHelper } from './mirror-control.js'
+import { startScrcpy, stopScrcpy, scrcpyAvailable } from './mirror-scrcpy.js'
 
 let winRef = null
 
@@ -39,6 +40,14 @@ export async function stopSession(serial, sessionId) {
   s.disposed = true
   s.state = 'stopped'
 
+  // v1.5 scrcpy 会话：无 socket/forward/设备 agent，只需杀进程树。
+  if (s.mode === 'SCRCPY') {
+    await stopScrcpy(s.scrcpyChild)
+    dropSession(serial, s.sessionId)
+    pushStatus(serial)
+    return { ok: true }
+  }
+
   try { if (s.stopFrameLoop) s.stopFrameLoop() } catch {}
   for (const sock of [s.videoSocket, s.controlSocket]) {
     if (sock) { try { sock.destroy() } catch {} }
@@ -52,7 +61,42 @@ export async function stopSession(serial, sessionId) {
   return { ok: true }
 }
 
-// 启动会话：探测 → 建会话 → 部署 → 起进程 → forward → 连 socket → 握手 → 开帧循环。
+// v1.5：API ≥29 走 scrcpy 独立窗口。复用 session 表，让 stopSession / before-quit 统一清理。
+async function startScrcpySession(serial, info) {
+  if (!scrcpyAvailable()) return { ok: false, reason: 'SCRCPY_RESOURCE_MISSING' }
+  const created = createSession({ serial, api: info.api, abi: info.abi, mode: 'SCRCPY' })
+  if (!created.ok) return created
+  const s = created.session
+  s.displayW = info.displayW
+  s.displayH = info.displayH
+  try {
+    const title = 'ADB++ ' + serial
+    const launched = startScrcpy(serial, title, '')
+    s.scrcpyChild = launched.child
+    const ready = await launched.ready
+    if (!ready.ok) throw new Error('SCRCPY_NOT_READY')
+    s.scrcpyPid = ready.pid
+    s.state = 'running'
+    s.error = ''
+    s.touchAvailable = false
+    s.bounds = null
+    pushStatus(serial)
+    return {
+      ok: true, sessionId: s.sessionId, mode: s.mode,
+      bounds: null, touchAvailable: false, touchError: 'SCRCPY_EXTERNAL_WINDOW',
+      display: { w: info.displayW, h: info.displayH }
+    }
+  } catch (e) {
+    s.state = 'error'
+    s.error = e && e.message ? e.message : 'SCRCPY_START_ERROR'
+    await stopSession(serial, s.sessionId).catch(() => {})
+    pushStatus(serial)
+    return { ok: false, reason: s.error }
+  }
+}
+
+// 启动会话：探测 → API 分流 →（minicap 栈 | scrcpy 独立窗口栈）。
+// API ≥29 走 scrcpy：官方二进制窗口自己渲染画面并处理键鼠，ADB++ 不接管帧/触摸/文本。
 // 任一步失败都走 stopSession 回收，不留半开进程/端口。
 export async function startSession(serial) {
   if (!serial) return { ok: false, reason: 'NO_SERIAL' }
@@ -62,6 +106,8 @@ export async function startSession(serial) {
   } catch (e) {
     return { ok: false, reason: e.message }
   }
+
+  if (info.needsScrcpy) return startScrcpySession(serial, info)
 
   const created = createSession({
     serial, api: info.api, abi: info.abi, mode: 'MINICAP_MINITOUCH'

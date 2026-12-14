@@ -23,6 +23,7 @@ docs/
 
 # ===== 本地测试脚手架（headless 真机验证用，不入库）=====
 tmp_mirror_dl/
+tmp_scrcpy_dl/
 resources/mirror/minicap-so/android-tmp/
 
 # ===== 系统文件 =====

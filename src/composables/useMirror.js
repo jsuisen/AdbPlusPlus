@@ -72,7 +72,10 @@ async function startMirror() {
     mirrorMode.value = r.mode
     mirrorState.value = 'running'
     mirrorTouchAvailable.value = !!r.touchAvailable
-    if (r.touchAvailable === false) toast(t('toast.mirrorTouchUnavailable'))
+    if (r.touchError === 'SCRCPY_EXTERNAL_WINDOW') {
+      // v1.5：scrcpy 独立窗口自己渲染画面与处理键鼠，投屏区内嵌视图无帧
+      toast(t('toast.mirrorScrcpyWindow'))
+    } else if (r.touchAvailable === false) toast(t('toast.mirrorTouchUnavailable'))
     if (r.bounds) Object.assign(mirrorBounds, r.bounds)
     if (r.display) Object.assign(mirrorDisplay, r.display)
     lastMsg.value = t('status.mirrorRunning')

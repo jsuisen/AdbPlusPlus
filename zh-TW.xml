@@ -1166,6 +1166,10 @@
   <string name="toast.mirrorTextUnverified">已傳送貼上，但剪貼簿讀回未相符，請檢查輸入框</string>
   <string name="toast.mirrorTextOk">文字已注入</string>
   <string name="toast.mirrorTouchUnavailable">裝置無觸控螢幕（僅遙控器），畫面可用但觸控不可用；請用下方按鍵控制</string>
+<string name="mirror.scrcpyHint">已啟動 scrcpy 獨立投屏視窗
+請在新視窗中操作畫面與輸入</string>
+<string name="mirror.scrcpyFoot">v1.5 scrcpy 模式：畫面由獨立視窗渲染</string>
+<string name="toast.mirrorScrcpyWindow">已啟動獨立投屏視窗（scrcpy）</string>
   <string name="mirror.touchOff">觸控不可用（無觸控螢幕裝置）</string>
   <string name="mirror.frames">幀數</string>
   <string name="mirror.noFramesHint">執行中但未收到幀：靜止畫面裝置需觸碰螢幕/按遙控器才會發幀</string>

@@ -1166,6 +1166,10 @@ Fichier : </string>
   <string name="toast.mirrorTextUnverified">Collage envoyé, mais la relecture du presse-papiers ne correspond pas ; vérifiez le champ</string>
   <string name="toast.mirrorTextOk">Texte injecté</string>
   <string name="toast.mirrorTouchUnavailable">Appareil sans écran tactile (télécommande uniquement) ; la vidéo fonctionne, utilisez les boutons ci-dessous</string>
+<string name="mirror.scrcpyHint">Fenetre scrcpy ouverte
+Utilisez-la pour video et saisie</string>
+<string name="mirror.scrcpyFoot">Mode scrcpy v1.5 : video dans une fenetre separee</string>
+<string name="toast.mirrorScrcpyWindow">Fenetre scrcpy ouverte</string>
   <string name="mirror.touchOff">Tactile indisponible (appareil sans écran tactile)</string>
   <string name="mirror.frames">Images</string>
   <string name="mirror.noFramesHint">En cours mais aucune image reçue : sur les écrans statiques, touchez l'écran ou appuyez sur la télécommande</string>
