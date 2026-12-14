@@ -27,21 +27,35 @@ export async function probeDevice(serial) {
   return { api: n, abi, displayW: size.w, displayH: size.h, orientation }
 }
 
-async function adbOut(serial, args) {
-  const r = await run(ADB, ['-s', serial, ...args], { timeoutMs: 6000 })
+async function adbOut(serial, args, timeoutMs = 6000) {
+  const r = await run(ADB, ['-s', serial, ...args], { timeoutMs })
   if (r.code !== 0) throw new Error('ADB_FAILED:' + args.join(' '))
   return r.out
 }
 
 async function probeDisplaySize(serial) {
-  // `wm size` 输出如 "Physical size: 1080x1920"；override size 优先（用户改过分辨率时才是当前值）
+  // `wm size` 输出如 "Physical size: 1280x720" + "Override size: 1920x1080"。
+  // minicap 要的是「当前显示尺寸」，override 优先。
+  // 现场（TX3 Mini / API25）实测 wm size 偶发超过 6s 被杀 → 超时放宽到 12s，
+  // 再失败则回退 dumpsys display 的 mOverrideDisplayInfo/mBaseDisplayInfo real 字段。
   let out = ''
-  try { out = await adbOut(serial, ['shell', 'wm', 'size']) } catch { /* 老设备可能无 wm */ }
+  try { out = await adbOut(serial, ['shell', 'wm', 'size'], 12000) } catch { /* 慢设备/老设备可能无 wm */ }
   const override = /Override size:\s*(\d+)x(\d+)/.exec(out)
   const physical = /Physical size:\s*(\d+)x(\d+)/.exec(out)
-  const m = override || physical
-  if (!m) throw new Error('MIRROR_SIZE_UNKNOWN')
-  return { w: Number(m[1]), h: Number(m[2]) }
+  let m = override || physical
+  if (m) return { w: Number(m[1]), h: Number(m[2]), source: override ? 'wm-override' : 'wm-physical' }
+
+  // 回退：dumpsys display。优先 mOverrideDisplayInfo 的 real W x H（与 wm override 同义），
+  // 其次 mBaseDisplayInfo 的 real，最后 DisplayViewport logicalFrame 右/下边界。
+  let dump = ''
+  try { dump = await adbOut(serial, ['shell', 'dumpsys', 'display'], 15000) } catch { /* 交给最终报错 */ }
+  const overrideInfo = /mOverrideDisplayInfo=DisplayInfo\{[^}]*?real\s+(\d+)\s+x\s+(\d+)/.exec(dump)
+  const baseInfo = /mBaseDisplayInfo=DisplayInfo\{[^}]*?real\s+(\d+)\s+x\s+(\d+)/.exec(dump)
+  const viewport = /logicalFrame=Rect\(0,\s*0\s*-\s*(\d+),\s*(\d+)\)/.exec(dump)
+  m = overrideInfo || baseInfo || viewport
+  if (m) return { w: Number(m[1]), h: Number(m[2]), source: overrideInfo ? 'dumpsys-override' : (baseInfo ? 'dumpsys-base' : 'dumpsys-viewport') }
+
+  throw new Error('MIRROR_SIZE_UNKNOWN')
 }
 
 async function probeOrientation(serial) {
