@@ -69,11 +69,16 @@ async function probeOrientation(serial) {
   return 0
 }
 
-// 随包资源：resources/mirror/<abi>/{minicap,minitouch}
-//            resources/mirror/minicap-so/android-<api>/<abi>/minicap.so
+// 随包资源（按 API 选二进制集）：
+//   API ≥21：resources/mirror/<abi>/{minicap,minitouch}        —— DeviceFarmer 2.7.4/1.3.3（NDK r29，目标 Android 21+）
+//   API ≤20：resources/mirror-legacy/<abi>/{minicap,minitouch} —— openstf 2.3.0/1.2.0（NDK r15，目标 Android 14，兼容 4.4）
+//   minicap.so 统一：resources/mirror/minicap-so/android-<api>/<abi>/minicap.so（按设备 SDK 选）
+// 原因：NDK r29 产物依赖 atof / __strncpy_chk2 等符号，Android 4.4 的 bionic 无此符号，link 失败。
 export function resolveMirrorResources(abi, api) {
   const base = path.join(getResourcesDir(), 'mirror')
-  const binDir = path.join(base, abi)
+  const useLegacy = Number(api) <= 20
+  const binBase = useLegacy ? path.join(getResourcesDir(), 'mirror-legacy') : base
+  const binDir = path.join(binBase, abi)
   const minicap = path.join(binDir, 'minicap')
   const minitouch = path.join(binDir, 'minitouch')
   const so = path.join(base, 'minicap-so', 'android-' + api, abi, 'minicap.so')
@@ -81,9 +86,11 @@ export function resolveMirrorResources(abi, api) {
   if (missing.length) {
     const e = new Error('MIRROR_RESOURCE_MISSING')
     e.paths = missing
+    e.api = api
+    e.tier = useLegacy ? 'legacy' : 'modern'
     throw e
   }
-  return { minicap, minitouch, so }
+  return { minicap, minitouch, so, tier: useLegacy ? 'legacy' : 'modern' }
 }
 
 // push 三个二进制到设备会话目录，chmod 755。目录名含 sessionId，多会话互不覆盖。

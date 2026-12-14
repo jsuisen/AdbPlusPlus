@@ -51,7 +51,9 @@ export function mapTouch(action, displayX, displayY, session) {
   const h = session.displayH || 1
   const x = clamp(Math.round((Number(displayX) / w) * b.maxX), 0, b.maxX)
   const y = clamp(Math.round((Number(displayY) / h) * b.maxY), 0, b.maxY)
-  const p = clamp(PRESSURE, 0, b.maxPressure)
+  // 部分 Type B 触摸设备上界 maxPressure=0（4.4 机顶盒实测 ^ 5 1280 720 0）。
+  // 此时钳制会得到压力 0，可能被设备判为无效触点。上界<=0 时不钳制，用协议安全默认值 50。
+  const p = b.maxPressure > 0 ? clamp(PRESSURE, 0, b.maxPressure) : PRESSURE
   switch (action) {
     case 'down': return 'd 0 ' + x + ' ' + y + ' ' + p + '\nc\n'
     case 'move': return 'm 0 ' + x + ' ' + y + ' ' + p + '\nc\n'
