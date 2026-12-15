@@ -132,3 +132,29 @@ test('合并模式：隐藏的 Tag 条件不参与过滤，普通关键字命中
     cfg.value.mergeTagKeywordFilter = false
   }
 })
+
+test('mergedView：注释锚定行滚出显示窗口后随日志滚出，不再残留末尾', async () => {
+  const m = await import('../src/composables/state/logcat.js')
+  const { activeLogSerial } = await import('../src/composables/state/devices.js')
+  const { cfg } = await import('../src/composables/state/core.js')
+  const serial = 'merged-note-anchor-serial'
+  const mk = (i) => ({ id: 'l' + i, pid: 100, tid: 1, level: 'I', tag: 'Tag', msg: 'line ' + i })
+  m.logsMap[serial] = [mk(1), mk(2), mk(3)]
+  m._logFilter[serial] = { ...m.LOG_FILTER_DEFAULTS(), level: 'D' }
+  // 注释锚定在 l3（当时的最后一行），模拟「底部回车新增空白行」
+  m.notesMap[serial] = [{ id: 'n1', kind: 'note', text: '', anchorId: 'l3', editing: true, savedLen: 0 }]
+  activeLogSerial.value = serial
+  const prevMax = cfg.value.maxRender
+  cfg.value.maxRender = 3   // 只显示尾部 3 行，让锚定行尽快滚出窗口
+  try {
+    assert.deepEqual(m.mergedView.value.map((x) => x.id), ['l1', 'l2', 'l3', 'n1'], '锚定行在窗口内时注释紧跟其后')
+    m.logsMap[serial].push(mk(4), mk(5), mk(6))
+    // 窗口滑到 l4/l5/l6，l3 已滚出；注释必须随之滚出，不能被补到末尾「残留」
+    assert.deepEqual(m.mergedView.value.map((x) => x.id), ['l4', 'l5', 'l6'], '锚定行滚出后注释不得补到末尾')
+    // __tail__ 锚点（空日志时插入）没有对应日志行，仍应显示在末尾
+    m.notesMap[serial].push({ id: 'n2', kind: 'note', text: '', anchorId: '__tail__', editing: true, savedLen: 0 })
+    assert.equal(m.mergedView.value.map((x) => x.id).pop(), 'n2', '__tail__ 注释仍显示在末尾')
+  } finally {
+    cfg.value.maxRender = prevMax
+  }
+})

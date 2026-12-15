@@ -225,8 +225,11 @@ export const mergedView = computed(() => {
     const hit = byAnchor.get(l.id)
     if (hit) for (const n of hit) { out.push(n); placed.add(n.id) }
   }
-  // 锚定行已被缓冲截断的注释仍按原顺序落到末尾
-  for (const n of notes) if (!placed.has(n.id)) out.push(n)
+  // 注释锚定到具体日志行：该行滚出显示窗口（尾部 maxRender 截断 / 缓冲截断）后，
+  // 注释应随之一并滚出视野，不能再补到末尾 —— 否则回车新增的空白行会「残留」在底部不再上移。
+  // 只有 __tail__ 锚点（日志为空时插入，没有对应日志行）仍显示在末尾。
+  // 注释本体仍在 notesMap / 自动落盘 / 导出中，滚出视图不等于丢失。
+  for (const n of notes) if (!placed.has(n.id) && n.anchorId === '__tail__') out.push(n)
   return out
 })
 
