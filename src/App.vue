@@ -551,8 +551,7 @@ onBeforeUnmount(() => { if (getpropTimer) clearInterval(getpropTimer) })
             <div v-if="logCaret.visible" class="log-caret" :style="{ left: logCaret.x + 'px', top: logCaret.y + 'px' }"></div>
             <div v-if="!mergedView.length" class="muted">{{ t('log.emptyHint', { dev: activeLogSerial || t('common.device') }) }}</div>
             <template v-for="e in mergedView" :key="e.id">
-              <div v-if="e.kind !== 'note'" class="logline" :class="{ 'find-line': findHitsByLine.has(e.id) }" :style="logLineStyle(e)" :data-log-id="e.id"
-                   :title="t('log.lineHint')">
+              <div v-if="e.kind !== 'note'" class="logline" :class="{ 'find-line': findHitsByLine.has(e.id) }" :style="logLineStyle(e)" :data-log-id="e.id">
                 <template v-for="segs in [findSegsFor(e)]" :key="e.id + '-segs'">
                   <template v-if="segs">
                     <span v-for="(s, i) in segs" :key="i" :class="{ 'find-hit': s.hit, 'find-cur': s.cur }">{{ s.t }}</span>
@@ -573,7 +572,7 @@ onBeforeUnmount(() => { if (getpropTimer) clearInterval(getpropTimer) })
                           @keydown.stop="onNoteKey($event, e)" @input="onNoteInput($event, e)" @blur="commitNote(e)"></textarea>
               </div>
             </template>
-            <div class="logview-tail" :title="t('log.tailHint')"></div>
+            <div class="logview-tail"></div>
           </div>
             </div><!-- /.log-body -->
           <!-- 右键菜单：Teleport 到 body，彻底脱离日志区 overflow 容器，避免被裁剪看不见 -->
