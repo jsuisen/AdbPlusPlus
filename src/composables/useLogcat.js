@@ -1,7 +1,7 @@
 // 由 split_app2.cjs 自动拆分生成（logcat）
 import { ref, reactive, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { t } from '@/i18n'
-import {MAX_BUFFER, TOP_PKG_POLL_MS, _noteSaveTimers, activeLogSerial, api, appLogEnabled, appPkg, autoLog, autoLogBufMap, autoLogMeta, autoscroll, beginBlockingBusy, cfg, ctxMenu, deviceLabel, displayLogs, editingNoteId, endBlockingBusy, ensureLogFilter, escapeRegExp, findBox, findCur, findDraft, findEl, findFocused, findHistory, findHitsByLine, findIndex, findMatches, findOpen, findPos, findSize, findSnap, findTargetInput, fmtDraft, fmtModalOpen, lockTopPkg, logEl, logErrMap, logFmt, logFont, logsMap, mergedView, wrapLines, manualProcMap, nextLogId, nextNoteId, notesMap, pidPkgMap, procsMap, procsLoading, procFilterByPkg, qfOpen, qfTags, regexFilter, runningMap, scrollPosMap, selectedProc, tagFilter, textFilter, topPkgMap, ymd, ymdhms, showResult} from './state'
+import {MAX_BUFFER, TOP_PKG_POLL_MS, _noteSaveTimers, activeLogSerial, api, appLogEnabled, appPkg, autoLog, autoLogBufMap, autoLogMeta, autoscroll, beginBlockingBusy, cfg, ctxMenu, deviceLabel, displayLogs, editingNoteId, endBlockingBusy, ensureLogFilter, escapeRegExp, findBox, findCur, findDraft, findEl, findFocused, findHistory, findHitsByLine, findIndex, findMatches, findOpen, findPos, findSize, findSnap, findTargetInput, fmtDraft, fmtModalOpen, levelFilter, lockTopPkg, logEl, logErrMap, logFmt, logFont, logsMap, mergedView, wrapLines, manualProcMap, nextLogId, nextNoteId, notesMap, pidPkgMap, procsMap, procsLoading, procFilterByPkg, qfOpen, qfTags, regexFilter, runningMap, scrollPosMap, selectedProc, tagFilter, tagWholeWord, textFilter, topPkgMap, ymd, ymdhms, showResult} from './state'
 import { escapeRegexTag, getCaretRect, sanitizeSerial, sortPkgs, unescapeRegexTag } from './shared'
 import { toast } from './useUi'
 import { saveCfg } from './useConfig'
@@ -19,23 +19,17 @@ function onLogScrollSave() {
   const s = activeLogSerial.value
   if (!s || !logEl.value) return
   scrollPosMap[s] = logEl.value.scrollTop
-  if (autoscroll.value && !suppressScrollCancel && !suppressWrapScrollCancel && !editingNoteId.value) {
+  if (autoscroll.value && !suppressScrollCancel && !suppressWrapScrollCancel && !suppressFilterScrollCancel && !editingNoteId.value) {
     const el = logEl.value
     const atBottomNow = el.scrollHeight - el.scrollTop - el.clientHeight < 4
     if (!atBottomNow) autoscroll.value = false
   }
 }
 
+// 鼠标点击日志窗口不再取消「底部」跟随：光标定位（onLogClick）与选区操作不应影响
+// 是否跟随新日志。保留函数仅为了向后兼容模板绑定，实际不再改动 autoscroll。
 function onLogMouseDown(e) {
-  if (e.button !== 0) return   // 仅左键；右键菜单等不取消
-  const el = logEl.value
-  if (el) {
-    const rect = el.getBoundingClientRect()
-    // 点/拖在水平或垂直滚动条上时不取消「底部」跟随：否则点水平滚动条会被误判为点击正文而误关跟随
-    const onScrollbar = e.clientX >= rect.left + el.clientWidth || e.clientY >= rect.top + el.clientHeight
-    if (onScrollbar) return
-  }
-  autoscroll.value = false
+  void e
 }
 
 function onData(payload) {
@@ -1031,6 +1025,9 @@ let suppressScrollCancel = false
 // 切换「换行」会改变日志区高度并派发一次 scroll，不能把它当作用户手动上滚而取消底部跟随
 let suppressWrapScrollCancel = false
 let wrapScrollTimer = null
+// 过滤条件改变会让显示行数变化（DOM 高度变化 → 派发 scroll），也不能当成用户手动上滚而取消底部跟随
+let suppressFilterScrollCancel = false
+let filterScrollTimer = null
 // 日志每 200ms 推一批：逐批 nextTick 贴底会把布局重算堆在渲染主线程上。
 // 合并到每帧最多一次，视觉上仍是实时跟随，且不改变「上滚取消跟随」的判定。
 let scrollRaf = 0
@@ -1114,6 +1111,23 @@ watch(wrapLines, () => {
     wrapScrollTimer = setTimeout(() => {
       suppressWrapScrollCancel = false
       wrapScrollTimer = null
+    }, 100)
+  })
+})
+// 日志窗口上方的过滤条件（级别/Tag/全词/关键字/正则/进程/按包名/锁定顶层包/合并过滤）
+// 改变时，显示行数变化会派发 scroll。底部跟随开启时必须忽略这次 scroll 并重新贴底，
+// 否则用户一旦改过滤条件就被误判为「上滚」而关掉跟随（需求：过滤改变不取消底部状态）。
+watch([levelFilter, tagFilter, tagWholeWord, textFilter, regexFilter, selectedProc, procFilterByPkg, lockTopPkg,
+  () => cfg.value.mergeTagKeywordFilter], () => {
+  if (!autoscroll.value || !logEl.value) return
+  suppressFilterScrollCancel = true
+  if (filterScrollTimer) clearTimeout(filterScrollTimer)
+  nextTick(() => {
+    const el = logEl.value
+    if (el && autoscroll.value) el.scrollTop = el.scrollHeight
+    filterScrollTimer = setTimeout(() => {
+      suppressFilterScrollCancel = false
+      filterScrollTimer = null
     }, 100)
   })
 })

@@ -808,9 +808,12 @@ button.danger:disabled:hover,
 .find-rsz.w { left: 0; top: 10px; bottom: 10px; width: 6px; cursor: ew-resize; }
 
 /* 命中项高亮：外边框用 outline（不占布局，日志行不会因高亮而抖动）；
-   当前定位到的那一处换成更粗的红框 + 淡黄底，便于「查找下一个」后一眼看到 */
-.logline .find-hit, .note-line .find-hit { outline: 2px solid #e08a1e; }
-.logline .find-hit.find-cur, .note-line .find-hit.find-cur { outline: 4px solid var(--danger); background: var(--warn-bg); }
+   颜色/粗细由设置-日志搜索注入 CSS 变量（findHighlightVars），默认红框 2px。
+   当前定位到的那一处框加粗 2px + 淡黄底，便于「查找下一个」后一眼看到。
+   整行高亮 .find-line 用 !important 盖过 logLineStyle 行内级别底色，确保查找时整行可见。 */
+.logline .find-hit, .note-line .find-hit { outline: var(--find-outline-color, #d9483b) var(--find-outline-width, 2px) solid; }
+.logline .find-hit.find-cur, .note-line .find-hit.find-cur { outline-color: var(--find-outline-color, #d9483b); outline-width: calc(var(--find-outline-width, 2px) + 2px); background: var(--find-line-bg, #fff3c4); }
+.logline.find-line, .note-line.find-line { background: var(--find-line-bg, #fff3c4) !important; }
 
 /* 设置-历史过滤设置：上限、手动增删、清空、锁定 */
 .fh-settings-box { padding-right: 4px; }

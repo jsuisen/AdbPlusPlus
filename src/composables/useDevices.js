@@ -1,6 +1,6 @@
 // 由 split_app2.cjs 自动拆分生成（devices）
 import { ref, reactive, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
-import {activeLogSerial, api, appPkg, autoLogBufMap, autoLogMeta, capturing, captureList, cfg, colorSessionMap, connectAlias, offlineLogCapturing, offlineLogList, connectHistorySel, connectIp, connectOpen, connectPort, connecting, connectTimedOut, CONNECT_TIMEOUT_MS, effectiveSidebarGroups, devInvoke, deviceAlias, deviceCtxMenu, devices, fileModalMode, fileModalOpen, groupOpen, keyModalOpen, logErrMap, logsMap, monkeyModalOpen, permModalOpen, permMode, procsMap, quickCommands, rebootModalOpen, recording, refreshing, renameOpen, renameSerial, renameValue, runningMap, screenshotting, selectedProc, selectedSerial, cmdDetail, showResult} from './state'
+import {activeLogSerial, api, appPkg, autoLogBufMap, autoLogMeta, beginBlockingBusy, endBlockingBusy, capturing, captureList, cfg, colorSessionMap, connectAlias, offlineLogCapturing, offlineLogList, connectHistorySel, connectIp, connectOpen, connectPort, connecting, connectTimedOut, CONNECT_TIMEOUT_MS, effectiveSidebarGroups, devInvoke, deviceAlias, deviceCtxMenu, devices, fileModalMode, fileModalOpen, groupOpen, keyModalOpen, logErrMap, logsMap, monkeyModalOpen, permModalOpen, permMode, procsMap, quickCommands, rebootModalOpen, recording, refreshing, renameOpen, renameSerial, renameValue, runningMap, screenshotting, selectedProc, selectedSerial, cmdDetail, showResult} from './state'
 import { t } from '@/i18n'
 import { enableAutoscroll, ensureLogFilter, loadProcToPkg, refreshProcs, startLogcat, stopLogcat } from './useLogcat'
 import { toast } from './useUi'
@@ -351,7 +351,19 @@ async function runAction(item) {
   if (item.needPkg && !appPkg.value) { showResult(t('modal.deviceAction'), t('err.inputPkg'), false); return }
   switch (item.act) {
     case 'appStart': return devInvoke(t('action.appStart'), 'adb:appStart', { pkg: appPkg.value })
-    case 'appStop': return devInvoke(t('action.appStop'), 'adb:appStop', { pkg: appPkg.value })
+    case 'appStop': {
+      // 停止应用走阻断式加载遮罩：先绘制再执行，避免 force-stop 太快导致动画一闪而过看不到。
+      // 与 exportLogs 同构：finally 保证无论成功失败都关遮罩，devInvoke 内部已吞异常并弹结果窗。
+      beginBlockingBusy(t('busy.stoppingApp'))
+      try {
+        await nextTick()
+        await new Promise((resolve) => requestAnimationFrame(resolve))
+        await devInvoke(t('action.appStop'), 'adb:appStop', { pkg: appPkg.value })
+      } finally {
+        endBlockingBusy()
+      }
+      return
+    }
     case 'procKill': {
       // 停止进程：优先杀掉日志窗口当前选中的具体进程；否则杀掉该包名下所有运行进程的 pid。
       // 与「停止应用」(am force-stop 整包) 区分：可精确终止某一私有进程(如 :remote)。

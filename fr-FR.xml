@@ -702,6 +702,11 @@ Fichier : </string>
   <string name="settings.bgLogHint">Les couleurs de niveau et de règle des lignes sont opaques et priment sur la transparence de la zone ; une transparence faible peut augmenter la charge de rendu pendant le défilement des journaux.</string>
   <string name="settings.bgReset">Réinitialiser l'arrière-plan</string>
   <string name="settings.logScrolling">Défilement des journaux</string>
+  <string name="settings.logSearch">Recherche de journaux</string>
+  <string name="settings.findOutlineColor">Couleur du contour</string>
+  <string name="settings.findOutlineWidth">Épaisseur du contour</string>
+  <string name="settings.findLineBg">Couleur de fond de la ligne correspondante</string>
+  <string name="settings.findStyleHint">Définit la couleur/épaisseur du contour et le fond de la ligne correspondante ; effet immédiat.</string>
   <string name="settings.wheelDownLockBottom">Verrouiller le bas lors d'un défilement vers le bas en fin de journal (activé par défaut)</string>
   <string name="settings.wheelDownLockBottomHint">Quand le journal est déjà en bas sans suivi, un nouveau défilement vers le bas verrouille le bas et reprend le suivi automatique.</string>
   <string name="settings.wheelSpeed">Vitesse de défilement (multiplicateur)</string>
@@ -721,6 +726,7 @@ Fichier : </string>
   <string name="busy.bugreport">Génération du bugreport en cours…</string>
   <string name="busy.export">Exportation en cours…</string>
   <string name="busy.save">Enregistrement en cours…</string>
+  <string name="busy.stoppingApp">Arrêt de l’application…</string>
   <!-- 補充：新增功能條目 -->
   <string name="info.bugreport">Exporter le bugreport</string>
   <string name="info.bugreportHint">Exporter un rapport système complet ; peut prendre du temps et produire un fichier volumineux</string>

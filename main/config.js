@@ -162,6 +162,9 @@ const DEFAULT = {
   logWheelSpeed: 1,    // 日志区滚轮滚动速度倍率，0.25~99，1=系统默认
   checkUpdateOnStartup: true, // 启动后是否异步检测一次版本升级（默认开启）
   mergeTagKeywordFilter: false, // 日志工具栏把 Tag 过滤与关键字过滤合并为一个关键字框（默认关闭）
+  findOutlineColor: '#d9483b', // 查找命中红框颜色（CSS 合法颜色值）
+  findOutlineWidth: 2,         // 查找命中红框粗细（px），1~12
+  findLineBg: '#fff3c4',       // 查找命中整行高亮背景色（CSS 合法颜色值）
   updateDismissedDate: ''     // 本日已「取消提醒」的日期（YYYY-MM-DD），当天不再弹升级对话框
 }
 
@@ -185,6 +188,18 @@ export function loadConfig() {
   merged.debugClickToast = !!merged.debugClickToast
   // 合并过滤：旧配置缺字段一律 false，避免升级后突然变成单框模式
   merged.mergeTagKeywordFilter = !!merged.mergeTagKeywordFilter
+  // 查找高亮：颜色只接受 #RGB/#RRGGBB（与设置页颜色选择器一致），异常回落默认；框粗细 1~12
+  const normFindHex = (v, def) => {
+    const s = typeof v === 'string' ? v.trim() : ''
+    if (/^#[0-9a-fA-F]{3}$/.test(s)) return '#' + s.slice(1).split('').map((c) => c + c).join('').toLowerCase()
+    if (/^#[0-9a-fA-F]{6}$/.test(s)) return s.toLowerCase()
+    return def
+  }
+  merged.findOutlineColor = normFindHex(merged.findOutlineColor, '#d9483b')
+  merged.findLineBg = normFindHex(merged.findLineBg, '#fff3c4')
+  let findWidth = Number(merged.findOutlineWidth)
+  if (!Number.isFinite(findWidth)) findWidth = 2
+  merged.findOutlineWidth = Math.max(1, Math.min(12, Math.round(findWidth)))
   let retrySec = Number(merged.autoReconnectInterval)
   if (!Number.isFinite(retrySec)) retrySec = 5
   merged.autoReconnectInterval = Math.max(1, Math.min(3600, Math.floor(retrySec)))

@@ -199,7 +199,13 @@ export const displayLogs = computed(() => {
   // rows 只增不减会无界增长：按内存缓冲上限裁掉旧行，不影响尾部 maxRender 窗口
   if (displayCache.rows.length > MAX_BUFFER) displayCache.rows.splice(0, displayCache.rows.length - MAX_BUFFER)
   const rows = displayCache.rows
-  return rows.length > maxRender ? rows.slice(rows.length - maxRender) : rows
+  // 关键：增量命中必须返回「新数组引用」。rows 是普通数组且被 displayCache 长期持有，
+  // 当命中行数 < maxRender 时旧实现返回同一 rows 引用，Vue 的 computed 判定值未变化，
+  // 不会通知 mergedView / 模板重渲染 —— 表现为窄过滤（如 ait_）下后续新日志「始终为空」，
+  // 直到清空再填过滤条件改变 key 触发整表重建、换了引用才刷新。
+  // slice() 在命中行数 <= maxRender 时复制整个数组（上限受 MAX_BUFFER 约束，通常远小于此），
+  // 行数 > maxRender 时只复制尾部窗口，代价可控。
+  return rows.length > maxRender ? rows.slice(rows.length - maxRender) : rows.slice()
 })
 
 export const mergedView = computed(() => {
@@ -363,5 +369,13 @@ export const findWinStyle = computed(() => {
   if (findSize.h) s.height = findSize.h + 'px'
   return s
 })
+
+// 查找命中高亮样式（设置-日志搜索可配）：以 CSS 变量形式下发到 logview，
+// 红框颜色/粗细作用于 .find-hit/.find-cur 的 outline，整行高亮作用于 .find-line 背景。
+export const findHighlightVars = computed(() => ({
+  '--find-outline-color': cfg.value.findOutlineColor || '#d9483b',
+  '--find-outline-width': (Number(cfg.value.findOutlineWidth) || 2) + 'px',
+  '--find-line-bg': cfg.value.findLineBg || '#fff3c4'
+}))
 
 export let _noteSaveTimers = {}

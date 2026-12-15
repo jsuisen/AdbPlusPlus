@@ -699,6 +699,11 @@
   <string name="settings.bgLogHint">行内のレベル色とルール色は実色で、領域の透明度より優先されます。透明度を下げるとログスクロール時の描画負荷が増える場合があります。</string>
   <string name="settings.bgReset">背景を既定に戻す</string>
   <string name="settings.logScrolling">ログのスクロール</string>
+  <string name="settings.logSearch">ログ検索</string>
+  <string name="settings.findOutlineColor">枠線の色</string>
+  <string name="settings.findOutlineWidth">枠線の太さ</string>
+  <string name="settings.findLineBg">一致行のハイライト背景色</string>
+  <string name="settings.findStyleHint">一致項目の枠線の色・太さと一致行全体の背景色を設定します。即時反映されます。</string>
   <string name="settings.wheelDownLockBottom">ログ末尾で下スクロールすると最下部に固定（デフォルト有効）</string>
   <string name="settings.wheelDownLockBottomHint">ログが最下部にあり追従していないとき、もう一度下へスクロールすると最下部に固定され、以降は自動追従します。</string>
   <string name="settings.wheelSpeed">スクロール速度（倍率）</string>
@@ -718,6 +723,7 @@
   <string name="busy.bugreport">bugreport を生成中…</string>
   <string name="busy.export">エクスポート中…</string>
   <string name="busy.save">保存中…</string>
+  <string name="busy.stoppingApp">アプリを停止中…</string>
   <!-- 補充：新增功能條目 -->
   <string name="info.bugreport">bugreport をエクスポート</string>
   <string name="info.bugreportHint">完全なシステム診断レポートをエクスポートします。時間がかかり、ファイルが大きくなる場合があります</string>

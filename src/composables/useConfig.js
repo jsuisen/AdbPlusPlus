@@ -83,6 +83,13 @@ function normalizeWheelSpeed(v) {
   return Math.max(0.25, Math.min(99, n))
 }
 
+// 查找高亮框粗细：1~12 px，异常值回落 2。与主进程 loadConfig 同规则。
+function normalizeFindWidth(v) {
+  let n = Number(v)
+  if (!Number.isFinite(n)) n = 2
+  return Math.max(1, Math.min(12, Math.round(n)))
+}
+
 // 兼容旧配置 / 导入文件：忽略非对象、非数组、空文本、重复项，锁定标志强制布尔化。
 function normalizeFilterHistory(fh) {
   const out = { tag: [], text: [] }
@@ -264,6 +271,20 @@ function onWheelSpeedChange() {
   saveCfg()
 }
 
+function onFindHighlightChange() {
+  cfg.value.findOutlineColor = normalizeHex(cfg.value.findOutlineColor) || '#d9483b'
+  cfg.value.findLineBg = normalizeHex(cfg.value.findLineBg) || '#fff3c4'
+  cfg.value.findOutlineWidth = normalizeFindWidth(cfg.value.findOutlineWidth)
+  saveCfg()
+}
+
+// 查找高亮色的 hex 文本框输入：只接受两个明确的 key，写回并即时落盘。
+function onFindHexInput(key, val) {
+  if (key !== 'findOutlineColor' && key !== 'findLineBg') return
+  const h = normalizeHex(val)
+  if (h) { cfg.value[key] = h; saveCfg() }
+}
+
 function openFontPicker() { fontPickerOpen.value = true }
 
 function pickFont(opt) {
@@ -334,6 +355,10 @@ function applyConfig(c, { applyDeviceState = true } = {}) {
   cfg.value.debugClickToast = !!c.debugClickToast
   // 合并过滤：旧配置/导入文件缺字段一律关闭，不继承当前会话的临时值
   cfg.value.mergeTagKeywordFilter = !!c.mergeTagKeywordFilter
+  // 查找高亮：颜色走 normalizeHex（异常值保留默认），粗细钳制 1~12
+  cfg.value.findOutlineColor = normalizeHex(c.findOutlineColor) || cfg.value.findOutlineColor || '#d9483b'
+  cfg.value.findLineBg = normalizeHex(c.findLineBg) || cfg.value.findLineBg || '#fff3c4'
+  cfg.value.findOutlineWidth = normalizeFindWidth(c.findOutlineWidth)
   if (Object.prototype.hasOwnProperty.call(c, 'autoReconnectInterval')) cfg.value.autoReconnectInterval = normalizeAutoReconnectInterval(c.autoReconnectInterval)
   // 旧配置缺字段时保持默认开启：只有明确关闭过才关掉「底部再下滚锁定」
   if (Object.prototype.hasOwnProperty.call(c, 'wheelDownLockBottom')) cfg.value.wheelDownLockBottom = !!c.wheelDownLockBottom
@@ -455,7 +480,7 @@ async function doImportSettings(p) {
     return { ok: false, text: t('toast.invalidConfig') + t('common.fileLine') + p }
   }
   // 至少含一个已知配置键，避免误导入无关 JSON 把当前配置清空
-  const known = ['quickCommands', 'terminalShortcuts', 'levelFilter', 'tagFilter', 'textFilter', 'lastSerial', 'hiddenSerials', 'outDir', 'targetPkg', 'configPath', 'autoLog', 'appLogEnabled', 'appLogDir', 'logColors', 'logColorBold', 'logBgColors', 'logBgOn', 'logColorRules', 'logFont', 'keyButtons', 'textButtons', 'tapButtons', 'swipeButtons', 'captureArgs', 'captureDeviceDir', 'captureLocalDir', 'captureAsRoot', 'screenshotDir', 'screenshotInterval', 'maxRender', 'filterHistoryMax', 'filterHistory', 'lastConnectIp', 'lastConnectPort', 'connectHistory', 'autoReconnect', 'autoReconnectInterval', 'wheelDownLockBottom', 'logWheelSpeed', 'debugClickToast', 'closeOnOuterClick', 'cursorMoveNoScroll', 'theme', 'sidebarWidth', 'sidebarLayout', 'bgEnabled', 'bgImage', 'bgZones']
+  const known = ['quickCommands', 'terminalShortcuts', 'levelFilter', 'tagFilter', 'textFilter', 'lastSerial', 'hiddenSerials', 'outDir', 'targetPkg', 'configPath', 'autoLog', 'appLogEnabled', 'appLogDir', 'logColors', 'logColorBold', 'logBgColors', 'logBgOn', 'logColorRules', 'logFont', 'keyButtons', 'textButtons', 'tapButtons', 'swipeButtons', 'captureArgs', 'captureDeviceDir', 'captureLocalDir', 'captureAsRoot', 'screenshotDir', 'screenshotInterval', 'maxRender', 'filterHistoryMax', 'filterHistory', 'lastConnectIp', 'lastConnectPort', 'connectHistory', 'autoReconnect', 'autoReconnectInterval', 'wheelDownLockBottom', 'logWheelSpeed', 'debugClickToast', 'closeOnOuterClick', 'cursorMoveNoScroll', 'mergeTagKeywordFilter', 'findOutlineColor', 'findOutlineWidth', 'findLineBg', 'theme', 'sidebarWidth', 'sidebarLayout', 'bgEnabled', 'bgImage', 'bgZones']
   if (!known.some(k => k in data)) {
     return { ok: false, text: t('toast.noConfigItems') + t('common.fileLine') + p }
   }
@@ -514,6 +539,6 @@ async function browseScreenshotDir() {
 
 export function useConfig() {
 
-  return { addFilterHistory, applyConfig, browseCaptureLocalDir, browseConfigPath, browseOfflineLogLocalDir, browseOutDir, browseScreenshotDir, clearFilterHistory, exportSettings, importSettings, loadSystemFonts, maskClose, normalizeAutoReconnectInterval, normalizeHex, onBgInput, onDocMouseDown, onFilterHistoryMaxChange, onFontChange, onHexInput, onLogColorChange, onMaxRenderChange, onWheelSpeedChange, openFontPicker, pickFont, removeFilterHistory, resetLogColors, saveCfg, setTab, syncFontQuery, syncLogColorsForTheme, toggleFilterHistoryLock }
+  return { addFilterHistory, applyConfig, browseCaptureLocalDir, browseConfigPath, browseOfflineLogLocalDir, browseOutDir, browseScreenshotDir, clearFilterHistory, exportSettings, importSettings, loadSystemFonts, maskClose, normalizeAutoReconnectInterval, normalizeHex, onBgInput, onDocMouseDown, onFilterHistoryMaxChange, onFindHexInput, onFindHighlightChange, onFontChange, onHexInput, onLogColorChange, onMaxRenderChange, onWheelSpeedChange, openFontPicker, pickFont, removeFilterHistory, resetLogColors, saveCfg, setTab, syncFontQuery, syncLogColorsForTheme, toggleFilterHistoryLock }
 }
-export { addFilterHistory, applyConfig, browseCaptureLocalDir, browseConfigPath, browseOfflineLogLocalDir, browseOutDir, browseScreenshotDir, clearFilterHistory, exportSettings, importSettings, loadSystemFonts, maskClose, normalizeAutoReconnectInterval, normalizeHex, onBgInput, onDocMouseDown, onFilterHistoryMaxChange, onFontChange, onHexInput, onLogColorChange, onMaxRenderChange, onWheelSpeedChange, openFontPicker, pickFont, removeFilterHistory, resetLogColors, saveCfg, setTab, syncFontQuery, toggleFilterHistoryLock }
+export { addFilterHistory, applyConfig, browseCaptureLocalDir, browseConfigPath, browseOfflineLogLocalDir, browseOutDir, browseScreenshotDir, clearFilterHistory, exportSettings, importSettings, loadSystemFonts, maskClose, normalizeAutoReconnectInterval, normalizeHex, onBgInput, onDocMouseDown, onFilterHistoryMaxChange, onFindHexInput, onFindHighlightChange, onFontChange, onHexInput, onLogColorChange, onMaxRenderChange, onWheelSpeedChange, openFontPicker, pickFont, removeFilterHistory, resetLogColors, saveCfg, setTab, syncFontQuery, toggleFilterHistoryLock }

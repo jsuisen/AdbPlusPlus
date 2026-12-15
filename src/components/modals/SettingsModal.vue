@@ -13,7 +13,7 @@ import * as State from '@/composables/state'
 import {
   maskClose, setTab, resetLogColors, onLogColorChange, onHexInput, onBgInput,
   browseOutDir, onMaxRenderChange, browseConfigPath, exportSettings, importSettings,
-  onFontChange, onWheelSpeedChange, openFontPicker, pickFont, saveCfg, syncLogColorsForTheme,
+  onFontChange, onWheelSpeedChange, onFindHighlightChange, onFindHexInput, openFontPicker, pickFont, saveCfg, syncLogColorsForTheme,
   browseCaptureLocalDir, browseOfflineLogLocalDir, browseScreenshotDir,
   addFilterHistory, clearFilterHistory, removeFilterHistory, toggleFilterHistoryLock, onFilterHistoryMaxChange
 } from '@/composables/useConfig'
@@ -121,6 +121,7 @@ async function exportLangTemplate() {
           <button :class="{ active: settingsTab === 'applog' }" @click="setTab('applog')">{{ t('settings.appLog') }}</button>
           <button :class="{ active: settingsTab === 'font' }" @click="setTab('font')">{{ t('settings.font') }}</button>
           <button :class="{ active: settingsTab === 'logscroll' }" @click="setTab('logscroll')">{{ t('settings.logScrolling') }}</button>
+          <button :class="{ active: settingsTab === 'logfind' }" @click="setTab('logfind')">{{ t('settings.logSearch') }}</button>
           <button :class="{ active: settingsTab === 'colors' }" @click="setTab('colors')">{{ t('settings.colors') }}</button>
           <button :class="{ active: settingsTab === 'contentcolor' }" @click="setTab('contentcolor')">{{ t('settings.contentColor') }}</button>
           <button :class="{ active: settingsTab === 'autolog' }" @click="setTab('autolog')">{{ t('settings.autoLog') }}</button>
@@ -330,6 +331,24 @@ async function exportLangTemplate() {
               <span>日志滚到底后再向下滚轮自动锁定底部（默认开启）</span>
             </label>
             <p class="muted small">日志已贴底且未跟随时，再向下滚动一下即可锁定底部，后续日志继续自动跟随。</p>
+          </div>
+          <div v-if="settingsTab === 'logfind'" class="logfind-box">
+            <label class="switch-row">
+              <span class="outdir-label">{{ t('settings.findOutlineColor') }}</span>
+              <input type="color" v-model="cfg.findOutlineColor" @change="onFindHighlightChange" />
+              <input type="text" class="color-hex-input" :value="cfg.findOutlineColor" @input="onFindHexInput('findOutlineColor', $event.target.value)" maxlength="7" spellcheck="false" />
+            </label>
+            <label class="switch-row">
+              <span class="outdir-label">{{ t('settings.findOutlineWidth') }}</span>
+              <input type="number" min="1" max="12" step="1" v-model.number="cfg.findOutlineWidth" @change="onFindHighlightChange" />
+              <span class="muted small">px（1~12）</span>
+            </label>
+            <label class="switch-row">
+              <span class="outdir-label">{{ t('settings.findLineBg') }}</span>
+              <input type="color" v-model="cfg.findLineBg" @change="onFindHighlightChange" />
+              <input type="text" class="color-hex-input" :value="cfg.findLineBg" @input="onFindHexInput('findLineBg', $event.target.value)" maxlength="7" spellcheck="false" />
+            </label>
+            <p class="muted small">{{ t('settings.findStyleHint') }}</p>
           </div>
           <div v-if="settingsTab === 'win'" class="win-box">
             <label class="switch-row">

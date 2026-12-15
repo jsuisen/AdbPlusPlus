@@ -72,7 +72,7 @@ function sbtnMode(it) {
   return it.danger ? 'danger' : it.modal ? 'modal' : ''
 }
 
-const { COLOR_PRESETS, aboutOpen, activeLogSerial, activeMainTab, activityAuto, activityFilter, activityInterval, activityList, activityListFiltered, activityLoading, activityRunning, alwaysOnTop, appPkg, autoscroll, capturing, cmdGroup, cmdGroups, cmdOutput, cfg, collapsedSidebar, colorEditIndex, ctxMenu, currentLogErr, currentRunning, deviceAlias, deviceClockActive, deviceClockOk, deviceClockSerial, deviceClockText, deviceInfo, deviceInfoLoading, devices, displayCmds, dumpsysOut, dumpsysService, editingNoteId, effectiveSidebarGroups, filterHistoryOpen, fmtMB, fmtRss, getpropFilter, getpropList, getpropListFiltered, getpropLoading, groupOpen, lastMsg, levelFilter, lockTopPkg, logEl, logFontStyle, managing, maximized, mergedView, newCmdArgs, newCmdGroup, newCmdIgnore, newCmdName, processAuto, processFilter, processInterval, processList, processListFiltered, processLoading, processRunning, procs, procsLoading, procFilterByPkg, procOptions, quickCommands, quickbarVisible, recording, regexFilter, runningMap, screenshotting, selectedProc, selectedSerial, serviceAuto, serviceFilter, serviceInterval, serviceList, serviceListFiltered, serviceLoading, serviceRunning, settingsOpen, tagFilter, tagHistory, tagWholeWord, terminalAddOpen, terminalCtxIndex, terminalCtxPos, terminalDeleteIndex, terminalEditIndex, terminalNewName, terminalNewPath, terminalNewShell, terminalShortcuts, textFilter, textHistory, threadAuto, threadFilter, threadInterval, threadList, threadListFiltered, threadLoading, threadRunning, toastMsg, toastShow, updateInfo, wrapLines, manualProcMap } = State
+const { COLOR_PRESETS, aboutOpen, activeLogSerial, activeMainTab, activityAuto, activityFilter, activityInterval, activityList, activityListFiltered, activityLoading, activityRunning, alwaysOnTop, appPkg, autoscroll, capturing, cmdGroup, cmdGroups, cmdOutput, cfg, collapsedSidebar, colorEditIndex, ctxMenu, currentLogErr, currentRunning, deviceAlias, deviceClockActive, deviceClockOk, deviceClockSerial, deviceClockText, deviceInfo, deviceInfoLoading, devices, displayCmds, dumpsysOut, dumpsysService, editingNoteId, effectiveSidebarGroups, filterHistoryOpen, findHighlightVars, findHitsByLine, fmtMB, fmtRss, getpropFilter, getpropList, getpropListFiltered, getpropLoading, groupOpen, lastMsg, levelFilter, lockTopPkg, logEl, logFontStyle, managing, maximized, mergedView, newCmdArgs, newCmdGroup, newCmdIgnore, newCmdName, processAuto, processFilter, processInterval, processList, processListFiltered, processLoading, processRunning, procs, procsLoading, procFilterByPkg, procOptions, quickCommands, quickbarVisible, recording, regexFilter, runningMap, screenshotting, selectedProc, selectedSerial, serviceAuto, serviceFilter, serviceInterval, serviceList, serviceListFiltered, serviceLoading, serviceRunning, settingsOpen, tagFilter, tagHistory, tagWholeWord, terminalAddOpen, terminalCtxIndex, terminalCtxPos, terminalDeleteIndex, terminalEditIndex, terminalNewName, terminalNewPath, terminalNewShell, terminalShortcuts, textFilter, textHistory, threadAuto, threadFilter, threadInterval, threadList, threadListFiltered, threadLoading, threadRunning, toastMsg, toastShow, updateInfo, wrapLines, manualProcMap } = State
 const { collapseAll, disconnectDevice, displayName, expandAll, openConnectModal, openDeviceMenu, reconnectDevice, refreshDevices, runAction, selectDevice, toggleGroup } = useDevices()
 const { saveCfg, addFilterHistory, removeFilterHistory } = useConfig()
 const { askDelete: askDeleteTerminal, cancelDelete: cancelDeleteTerminal, closeCtx: closeTerminalCtx, confirmDelete: confirmDeleteTerminal, launchShortcut: launchTerminalShortcut, openAdd: openTerminalAdd, openCtx: openTerminalCtx, openEdit: openEditTerminal } = useTerminal()
@@ -502,11 +502,11 @@ onBeforeUnmount(() => { if (getpropTimer) clearInterval(getpropTimer) })
               <button @click="exportLogs" :title="t('common.export')" :aria-label="t('common.export')"><span class="log-tool-ico" v-html="ExportIcon" /></button>
               <button @click="browseLogDir" :title="t('log.browseHint')" :aria-label="t('common.browse')"><span class="log-tool-ico" v-html="BrowseIcon" /></button>
             </div>
-            <div class="logview" :class="{ nowrap: !wrapLines }" :style="logFontStyle" ref="logEl" tabindex="-1" @keydown="onLogKey" @scroll="onLogScroll" @wheel="onLogWheel" @mousedown="onLogMouseDown" @contextmenu="onLogContextMenu($event)" @click="onLogClick">
+            <div class="logview" :class="{ nowrap: !wrapLines }" :style="[logFontStyle, findHighlightVars]" ref="logEl" tabindex="-1" @keydown="onLogKey" @scroll="onLogScroll" @wheel="onLogWheel" @mousedown="onLogMouseDown" @contextmenu="onLogContextMenu($event)" @click="onLogClick">
             <div v-if="logCaret.visible" class="log-caret" :style="{ left: logCaret.x + 'px', top: logCaret.y + 'px' }"></div>
             <div v-if="!mergedView.length" class="muted">{{ t('log.emptyHint', { dev: activeLogSerial || t('common.device') }) }}</div>
             <template v-for="e in mergedView" :key="e.id">
-              <div v-if="e.kind !== 'note'" class="logline" :style="logLineStyle(e)" :data-log-id="e.id"
+              <div v-if="e.kind !== 'note'" class="logline" :class="{ 'find-line': findHitsByLine.has(e.id) }" :style="logLineStyle(e)" :data-log-id="e.id"
                    :title="t('log.lineHint')">
                 <template v-for="segs in [findSegsFor(e)]" :key="e.id + '-segs'">
                   <template v-if="segs">
@@ -515,7 +515,7 @@ onBeforeUnmount(() => { if (getpropTimer) clearInterval(getpropTimer) })
                   <template v-else>{{ formatLogLine(e) }}</template>
                 </template>
               </div>
-              <div v-else class="note-line" :class="{ editing: e.id === editingNoteId }" :data-log-id="e.id" @click="editNote(e)">
+              <div v-else class="note-line" :class="{ editing: e.id === editingNoteId, 'find-line': findHitsByLine.has(e.id) }" :data-log-id="e.id" @click="editNote(e)">
                 <span v-if="e.id !== editingNoteId" class="note-text" :title="t('log.noteHint')">
                   <template v-for="segs in [findSegsFor(e)]" :key="e.id + '-segs'">
                     <template v-if="segs">

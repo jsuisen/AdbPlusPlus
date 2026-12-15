@@ -702,6 +702,11 @@ Archivo: </string>
   <string name="settings.bgLogHint">Los colores de nivel y de reglas de las líneas son sólidos y prevalecen sobre la transparencia de la zona; reducir la transparencia puede aumentar la carga al desplazar los registros.</string>
   <string name="settings.bgReset">Restablecer fondo</string>
   <string name="settings.logScrolling">Desplazamiento de registros</string>
+  <string name="settings.logSearch">Búsqueda de registros</string>
+  <string name="settings.findOutlineColor">Color del contorno</string>
+  <string name="settings.findOutlineWidth">Grosor del contorno</string>
+  <string name="settings.findLineBg">Color de fondo de la línea coincidente</string>
+  <string name="settings.findStyleHint">Ajusta el color/grosor del contorno y el fondo de la línea coincidente; se aplica al instante.</string>
   <string name="settings.wheelDownLockBottom">Fijar al final al desplazarse hacia abajo en el final de los registros (activado por defecto)</string>
   <string name="settings.wheelDownLockBottomHint">Cuando los registros están al final y no hay seguimiento, un nuevo desplazamiento hacia abajo fija el final y reanuda el seguimiento automático.</string>
   <string name="settings.wheelSpeed">Velocidad de desplazamiento (multiplicador)</string>
@@ -721,6 +726,7 @@ Archivo: </string>
   <string name="busy.bugreport">Generando bugreport…</string>
   <string name="busy.export">Exportando…</string>
   <string name="busy.save">Guardando…</string>
+  <string name="busy.stoppingApp">Deteniendo la aplicación…</string>
   <!-- 補充：新增功能條目 -->
   <string name="info.bugreport">Exportar bugreport</string>
   <string name="info.bugreportHint">Exportar un informe de diagnóstico completo; puede tardar y generar un archivo grande</string>

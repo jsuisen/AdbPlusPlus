@@ -702,6 +702,11 @@
   <string name="settings.bgLogHint">سطر کے اندر لیول اور اصول کے رنگ مضبوط ہوتے ہیں اور علاقے کی شفافیت پر غالب آتے ہیں؛ شفافیت کم کرنے سے لاگ اسکرول پر رینڈرنگ کا بوجھ بڑھ سکتا ہے۔</string>
   <string name="settings.bgReset">پس منظر کو پہلے والا بنائیں</string>
   <string name="settings.logScrolling">لاگ اسکرول</string>
+  <string name="settings.logSearch">لاگ تلاش</string>
+  <string name="settings.findOutlineColor">Outline رنگ</string>
+  <string name="settings.findOutlineWidth">Outline موٹائی</string>
+  <string name="settings.findLineBg">ملتی لائن کی پس منظر رنگ</string>
+  <string name="settings.findStyleHint">ملتی لائن کے Outline رنگ/موٹائی اور پس منظر رنگ مقرر کریں؛ فوراً لاگو ہوتا ہے۔</string>
   <string name="settings.wheelDownLockBottom">لاگ کے آخر میں نیچے اسکرول پر نیچے کو لاک کریں (پہلے سے طے شدہ آن)</string>
   <string name="settings.wheelDownLockBottomHint">جب لاگ نیچے ہو اور پیروی نہ ہو، ایک بار مزید نیچے اسکرول کرنے سے نیچے لاک ہو جاتا ہے اور خودکار پیروی دوبارہ شروع ہوتی ہے۔</string>
   <string name="settings.wheelSpeed">اسکرول کی رفتار (گنا)</string>
@@ -721,6 +726,7 @@
   <string name="busy.bugreport">bugreport تیار کیا جا رہا ہے…</string>
   <string name="busy.export">برآمد کیا جا رہا ہے…</string>
   <string name="busy.save">محفوظ کیا جا رہا ہے…</string>
+  <string name="busy.stoppingApp">ایپ بند کی جا رہی ہے…</string>
   <!-- 補充：新增功能條目 -->
   <string name="info.bugreport">bugreport برآمد کریں</string>
   <string name="info.bugreportHint">مکمل سسٹم تشخیصی رپورٹ برآمد کریں؛ اس میں وقت لگ سکتا ہے اور فائل بڑی ہو سکتی ہے</string>

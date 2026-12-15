@@ -702,6 +702,11 @@
   <string name="settings.bgLogHint">行內級別色與內容規則色為實色，覆蓋本區透明度；調低透明度可能增加日誌捲動時的渲染開銷。</string>
   <string name="settings.bgReset">還原背景預設值</string>
   <string name="settings.logScrolling">日誌捲動</string>
+  <string name="settings.logSearch">日誌搜尋</string>
+  <string name="settings.findOutlineColor">命中框顏色</string>
+  <string name="settings.findOutlineWidth">命中框粗細</string>
+  <string name="settings.findLineBg">命中行高亮背景色</string>
+  <string name="settings.findStyleHint">設定查找命中項紅框的顏色/粗細，以及命中行整行高亮的背景色；即時生效。</string>
   <string name="settings.wheelDownLockBottom">日誌捲到底後再向下滾輪自動鎖定底部（預設開啟）</string>
   <string name="settings.wheelDownLockBottomHint">日誌已貼底且未跟隨時，再向下捲動一下即可鎖定底部，後續日誌繼續自動跟隨。</string>
   <string name="settings.wheelSpeed">滾輪捲動速度（倍率）</string>
@@ -721,6 +726,7 @@
   <string name="busy.bugreport">正在產生 bugreport…</string>
   <string name="busy.export">正在匯出…</string>
   <string name="busy.save">正在儲存…</string>
+  <string name="busy.stoppingApp">正在停止應用程式…</string>
   <!-- 補充：新增功能條目 -->
   <string name="info.bugreport">匯出 bugreport</string>
   <string name="info.bugreportHint">匯出完整系統診斷報告，耗時較長且檔案較大</string>

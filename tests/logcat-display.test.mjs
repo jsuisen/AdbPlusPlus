@@ -80,6 +80,36 @@ test('displayLogs 关键字过滤命中 PID→包名映射，且进程下拉/快
   assert.deepEqual(m.displayLogs.value.map((x) => x.id), [])
 })
 
+test('窄过滤下追加命中日志必须触发 displayLogs 依赖更新（同一引用 bug 回归）', async () => {
+  const { watch, nextTick } = await import('vue')
+  const m = await import('../src/composables/state/logcat.js')
+  const { activeLogSerial } = await import('../src/composables/state/devices.js')
+  const serial = 'display-delta-ref-serial'
+  m.logsMap[serial] = [
+    { id: 'l_1', pid: 100, tid: 1, level: 'I', tag: 'ait_Foo', msg: 'first line' }
+  ]
+  // 窄过滤：命中行数远小于 maxRender，旧实现会走「返回同一 rows 引用」的增量分支
+  m._logFilter[serial] = { ...m.LOG_FILTER_DEFAULTS(), level: 'D', tag: 'ait_' }
+  activeLogSerial.value = serial
+
+  assert.deepEqual(m.displayLogs.value.map((x) => x.id), ['l_1'])
+
+  let changed = 0
+  const stop = watch(m.displayLogs, () => { changed++ })
+  try {
+    await nextTick()
+    changed = 0
+    // 追加一条同样命中的日志：响应式依赖 logsMap 变化会令 computed 重新求值，
+    // 必须返回新引用才能通知 watch（否则窄过滤下新日志「始终为空」）
+    m.logsMap[serial].push({ id: 'l_2', pid: 100, tid: 1, level: 'I', tag: 'ait_Bar', msg: 'second line' })
+    await nextTick()
+    assert.ok(changed > 0, '追加命中日志后 displayLogs 必须触发依赖更新')
+    assert.deepEqual(m.displayLogs.value.map((x) => x.id), ['l_1', 'l_2'])
+  } finally {
+    stop()
+  }
+})
+
 test('合并模式：隐藏的 Tag 条件不参与过滤，普通关键字命中 Tag；切回普通模式恢复原语义', async () => {
   const m = await import('../src/composables/state/logcat.js')
   const { activeLogSerial } = await import('../src/composables/state/devices.js')

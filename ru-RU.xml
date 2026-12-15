@@ -702,6 +702,11 @@
   <string name="settings.bgLogHint">Цвета уровней и правил в строках непрозрачны и перекрывают прозрачность зоны; снижение прозрачности может увеличить нагрузку при прокрутке логов.</string>
   <string name="settings.bgReset">Сбросить фон</string>
   <string name="settings.logScrolling">Прокрутка логов</string>
+  <string name="settings.logSearch">Поиск по логам</string>
+  <string name="settings.findOutlineColor">Цвет контура</string>
+  <string name="settings.findOutlineWidth">Толщина контура</string>
+  <string name="settings.findLineBg">Фон выделенной строки</string>
+  <string name="settings.findStyleHint">Задаёт цвет/толщину контура и фон целой совпадающей строки; применяется сразу.</string>
   <string name="settings.wheelDownLockBottom">Закрепление у нижнего края при прокрутке вниз в конце логов (включено по умолчанию)</string>
   <string name="settings.wheelDownLockBottomHint">Когда логи уже внизу и слежение выключено, ещё одна прокрутка вниз закрепляет нижний край и возобновляет автослежение.</string>
   <string name="settings.wheelSpeed">Скорость прокрутки (множитель)</string>
@@ -721,6 +726,7 @@
   <string name="busy.bugreport">Создание bugreport…</string>
   <string name="busy.export">Экспорт…</string>
   <string name="busy.save">Сохранение…</string>
+  <string name="busy.stoppingApp">Остановка приложения…</string>
   <!-- 補充：新增功能條目 -->
   <string name="info.bugreport">Экспорт bugreport</string>
   <string name="info.bugreportHint">Экспорт полного диагностического отчета; может занять время и создать большой файл</string>
