@@ -3,6 +3,7 @@ node_modules/
 dist/
 release/
 release-tmp/
+release-210/
 out/
 
 # ===== 日志 =====
