@@ -182,7 +182,7 @@ function commitFilterHistory(kind) {
 
 // 日志区点击光标：纯视觉闪烁光标，落在点击处；同时放置一个真实折叠选区，
 // 使浏览器原生 Shift+方向键 能从该点扩展文本选区（跨行/换行均有效）
-const logCaret = reactive({ visible: false, x: 0, y: 0 })
+const logCaret = reactive({ visible: false, x: 0, y: 0, pinned: false })
 // 跨浏览器取点击处的文本坐标，返回折叠 Range（无文本处返回 null）
 function caretRangeFromPoint(x, y) {
   if (document.caretRangeFromPoint) return document.caretRangeFromPoint(x, y)
@@ -202,7 +202,7 @@ function onLogClick(ev) {
   // 鼠标拖拽（或双击/三击）选完文本后，浏览器仍会派发 click；此时选区是非折叠的，
   // 若继续按「单击定位光标」处理会把它折叠掉，用户刚选中的文本随之消失、无法复制 —— 直接返回，原样保留选区
   const cur = window.getSelection()
-  if (cur && !cur.isCollapsed) { logCaret.visible = false; return }
+  if (cur && !cur.isCollapsed) { logCaret.visible = false; logCaret.pinned = false; return }
   // 先确保日志区聚焦（方向键 keydown 才能被接收到）；聚焦后再放置选区，避免聚焦动作清掉刚放的折叠选区
   if (document.activeElement !== el) el.focus({ preventScroll: true })
   // 视觉光标：内容坐标系（扣边框、加滚动量），随内容滚动保持相对位置
@@ -210,6 +210,35 @@ function onLogClick(ev) {
   logCaret.x = ev.clientX - rect.left - el.clientLeft + el.scrollLeft
   logCaret.y = ev.clientY - rect.top - el.clientTop + el.scrollTop
   logCaret.visible = true
+  // 点击底部预留空白区(logview-tail)：这里 user-select:none，caretRangeFromPoint 返回 null，
+  // 真实选区放不进去；若放任选区留在区外，随后的 selectionchange 会让 syncCaretFromSel
+  // 误判「选区离开日志区」而关掉视觉光标 —— 表现为「点底部没有闪动光标」。
+  // 解决：钉住视觉光标于点击处；真实选区折叠到最后一条日志文本末尾（保证 anchor 在日志区内），
+  // 这样既保住光标，又让回车 / 方向键仍从末尾开始（与 insertTailNote 语义一致）。
+  const inTail = !!(ev.target && ev.target.closest && ev.target.closest('.logview-tail'))
+  if (inTail) {
+    logCaret.pinned = true
+    // 取最后一条日志/注释行的可定位文本节点；找不到则退而求其次用 logview 自身
+    let anchorNode = el
+    let anchorOffset = 0
+    const rows = el.querySelectorAll('.logline, .note-line')
+    if (rows.length) {
+      const last = rows[rows.length - 1]
+      const walker = document.createTreeWalker(last, NodeFilter.SHOW_TEXT)
+      let n
+      while ((n = walker.nextNode())) { anchorNode = n; anchorOffset = n.textContent.length }
+    }
+    try {
+      const r = document.createRange()
+      r.setStart(anchorNode, Math.min(anchorOffset, anchorNode.textContent ? anchorNode.textContent.length : 0))
+      r.collapse(true)
+      const sel = window.getSelection()
+      sel.removeAllRanges()
+      sel.addRange(r)
+    } catch (_) { /* 极端 DOM 下放选区失败也不影响钉住的视觉光标 */ }
+    return
+  }
+  logCaret.pinned = false
   // 放置真实折叠选区：作为 Shift+方向键（onLogKey 用 Selection.modify）扩展选区的起点
   const r = caretRangeFromPoint(ev.clientX, ev.clientY)
   if (r) {
@@ -233,6 +262,9 @@ function caretPixelPos() {
 // 将视觉光标与日志区真实折叠选区对齐：折叠→显示并定位（点击 / 方向键移动 / 滚动后均保持贴合）；
 // 扩展选区（Shift+方向键）→隐藏，避免与浏览器高亮重复；无选区 / 不在日志区→隐藏
 function syncCaretFromSel() {
+  // 点击底部空白区时视觉光标被钉在点击处（那里 user-select:none 放不了真实选区），
+  // 不能让随后的 selectionchange 因选区位置把它关掉或挪走
+  if (logCaret.pinned) return
   const sel = window.getSelection()
   const el = logEl.value
   if (!sel || !el || !sel.anchorNode || !el.contains(sel.anchorNode)) {
@@ -256,12 +288,22 @@ function onLogScroll() {
 function onSelectionChange() {
   syncCaretFromSel()
 }
+// 焦点进入注释输入框（底部回车插入）时解除钉住的光标：textarea 有自己的原生输入光标，
+// 钉住的视觉光标若继续显示会与它重叠。
+function onLogFocusIn(e) {
+  if (e.target && e.target.classList && e.target.classList.contains('note-input')) {
+    logCaret.pinned = false
+    logCaret.visible = false
+  }
+}
 onMounted(() => {
   document.addEventListener('selectionchange', onSelectionChange)
+  document.addEventListener('focusin', onLogFocusIn)
   window.addEventListener('mousemove', onGlobalMouseMove, { passive: true })
 })
 onBeforeUnmount(() => {
   document.removeEventListener('selectionchange', onSelectionChange)
+  document.removeEventListener('focusin', onLogFocusIn)
   window.removeEventListener('mousemove', onGlobalMouseMove)
   cleanupScrollbarHot()
   if (sidebarDragCleanup) sidebarDragCleanup()
