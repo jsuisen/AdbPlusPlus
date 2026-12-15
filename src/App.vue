@@ -199,10 +199,17 @@ function caretRangeFromPoint(x, y) {
 function onLogClick(ev) {
   const el = logEl.value
   if (!el) return
+  // 先判定是否点在底部预留空白区(logview-tail)：这里 user-select:none，caretRangeFromPoint 返回 null，
+  // 真实选区放不进去；若放任选区留在区外，随后的 selectionchange 会让 syncCaretFromSel
+  // 误判「选区离开日志区」而关掉视觉光标 —— 表现为「点底部没有闪动光标」。
+  const inTail = !!(ev.target && ev.target.closest && ev.target.closest('.logview-tail'))
   // 鼠标拖拽（或双击/三击）选完文本后，浏览器仍会派发 click；此时选区是非折叠的，
-  // 若继续按「单击定位光标」处理会把它折叠掉，用户刚选中的文本随之消失、无法复制 —— 直接返回，原样保留选区
+  // 若继续按「单击定位光标」处理会把它折叠掉，用户刚选中的文本随之消失、无法复制 —— 原样保留选区。
+  // 但「点底部空白区」是明确的重新定位意图（哪怕此前框选了文字），必须放行到下面的钉住逻辑，
+  // 否则框选后点底部会被这个守卫挡掉、光标不出现（实测 bug）。
+  // 拖拽选区派发的 click 其 target 是日志行文本节点，不会是 .logview-tail，故不会误伤。
   const cur = window.getSelection()
-  if (cur && !cur.isCollapsed) { logCaret.visible = false; logCaret.pinned = false; return }
+  if (!inTail && cur && !cur.isCollapsed) { logCaret.visible = false; logCaret.pinned = false; return }
   // 先确保日志区聚焦（方向键 keydown 才能被接收到）；聚焦后再放置选区，避免聚焦动作清掉刚放的折叠选区
   if (document.activeElement !== el) el.focus({ preventScroll: true })
   // 视觉光标：内容坐标系（扣边框、加滚动量），随内容滚动保持相对位置
@@ -210,12 +217,8 @@ function onLogClick(ev) {
   logCaret.x = ev.clientX - rect.left - el.clientLeft + el.scrollLeft
   logCaret.y = ev.clientY - rect.top - el.clientTop + el.scrollTop
   logCaret.visible = true
-  // 点击底部预留空白区(logview-tail)：这里 user-select:none，caretRangeFromPoint 返回 null，
-  // 真实选区放不进去；若放任选区留在区外，随后的 selectionchange 会让 syncCaretFromSel
-  // 误判「选区离开日志区」而关掉视觉光标 —— 表现为「点底部没有闪动光标」。
-  // 解决：钉住视觉光标于点击处；真实选区折叠到最后一条日志文本末尾（保证 anchor 在日志区内），
+  // 钉住视觉光标于点击处；真实选区折叠到最后一条日志文本末尾（保证 anchor 在日志区内），
   // 这样既保住光标，又让回车 / 方向键仍从末尾开始（与 insertTailNote 语义一致）。
-  const inTail = !!(ev.target && ev.target.closest && ev.target.closest('.logview-tail'))
   if (inTail) {
     logCaret.pinned = true
     // 取最后一条日志/注释行的可定位文本节点；找不到则退而求其次用 logview 自身
