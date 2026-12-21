@@ -64,10 +64,12 @@ async function takeScreenshot() {
   })
 }
 
-async function startRec() {
-  if (!selectedSerial.value) { showResult(t('modal.record'), t('err.noDevice'), false); return }
+async function startRec(serialArg) {
+  // 投屏 tab 显式传会话 serial，避免切设备后录错设备；侧栏调用仍走 selectedSerial。
+  const serial = serialArg || selectedSerial.value
+  if (!serial) { showResult(t('modal.record'), t('err.noDevice'), false); return }
   try {
-    await api.invoke('media:recordStart', { serial: selectedSerial.value })
+    await api.invoke('media:recordStart', { serial })
     recording.value = true
     // 「录屏中」是进行中的状态、不是结果：保留在状态栏，不弹窗
     lastMsg.value = t('status.recording')

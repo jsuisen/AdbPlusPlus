@@ -4,9 +4,10 @@ import { onBeforeUnmount } from 'vue'
 import { t } from '@/i18n'
 import {
   api, selectedSerial, lastMsg,
-  mirrorSessionId, mirrorState, mirrorMode, mirrorError, mirrorFrame,
+  mirrorSerial, mirrorSessionId, mirrorState, mirrorMode, mirrorError, mirrorFrame,
   mirrorBounds, mirrorDisplay, mirrorPointerDown, mirrorTouchAvailable,
-  mirrorFrameCount, mirrorLastFrameBytes
+  mirrorFrameCount, mirrorLastFrameBytes,
+  mirrorRecording, mirrorRecordPath, mirrorRecordMode
 } from './state'
 import { toast } from './useUi'
 
@@ -50,25 +51,30 @@ function unsubscribe() {
   if (unsubStatus) { unsubStatus(); unsubStatus = null }
 }
 
-async function startMirror() {
+async function startMirror({ record = false, recordPath = '' } = {}) {
   const serial = selectedSerial.value
-  if (!serial) { toast(t('err.noDevice')); return }
+  if (!serial) { toast(t('err.noDevice')); return null }
   subscribe()
   mirrorState.value = 'starting'
   mirrorError.value = ''
   mirrorFrame.value = ''
   mirrorFrameCount.value = 0
   mirrorLastFrameBytes.value = 0
+  // 录屏态先清，避免上次会话残留（失败路径同样干净）
+  mirrorRecording.value = false
+  mirrorRecordPath.value = ''
+  mirrorRecordMode.value = ''
   lastMsg.value = t('status.mirrorStarting')
   try {
-    const r = await api.invoke('mirror:start', { serial })
+    const r = await api.invoke('mirror:start', { serial, record, recordPath })
     if (!r || !r.ok) {
       mirrorState.value = 'error'
       mirrorError.value = (r && r.reason) || 'MIRROR_START_ERROR'
       toast(t('toast.mirrorError') + mirrorError.value)
-      return
+      return r
     }
     mirrorSessionId.value = r.sessionId
+    mirrorSerial.value = serial
     mirrorMode.value = r.mode
     mirrorState.value = 'running'
     mirrorTouchAvailable.value = !!r.touchAvailable
@@ -78,31 +84,52 @@ async function startMirror() {
     } else if (r.touchAvailable === false) toast(t('toast.mirrorTouchUnavailable'))
     if (r.bounds) Object.assign(mirrorBounds, r.bounds)
     if (r.display) Object.assign(mirrorDisplay, r.display)
+    // scrcpy 内建录屏：启动成功即开录；API19 由 MirrorView 补起 screenrecord
+    mirrorRecording.value = !!r.record
+    mirrorRecordPath.value = r.recordPath || ''
+    mirrorRecordMode.value = r.record ? 'SCRCPY' : ''
     lastMsg.value = t('status.mirrorRunning')
+    return r
   } catch (e) {
     mirrorState.value = 'error'
     mirrorError.value = e && e.message ? e.message : 'MIRROR_START_ERROR'
     toast(t('toast.mirrorError') + mirrorError.value)
+    return null
   }
 }
 
 async function stopMirror() {
-  const serial = selectedSerial.value
+  // 必须用会话自己的 serial：切设备后 selectedSerial 已变，用它 stop 会 NO_SESSION，
+  // 旧会话（含 scrcpy 录屏进程）泄漏，MP4 无法 finalize。
+  const serial = mirrorSerial.value || selectedSerial.value
   if (!serial || !mirrorSessionId.value) {
     mirrorState.value = 'idle'
     mirrorFrame.value = ''
+    mirrorSerial.value = ''
+    mirrorRecording.value = false
+    mirrorRecordPath.value = ''
+    mirrorRecordMode.value = ''
     return
   }
+  let r = null
   try {
-    await api.invoke('mirror:stop', { serial, sessionId: mirrorSessionId.value })
+    r = await api.invoke('mirror:stop', { serial, sessionId: mirrorSessionId.value })
   } catch {}
   mirrorSessionId.value = 0
+  mirrorSerial.value = ''
   mirrorState.value = 'idle'
   mirrorFrame.value = ''
   mirrorFrameCount.value = 0
   mirrorLastFrameBytes.value = 0
   mirrorPointerDown.value = false
+  // 录屏收尾：优雅停止即保存成功；强杀/进程异常退出给明确失败提示，别让用户以为文件可用
+  if (r && r.recordSaved) toast(t('toast.mirrorRecordSaved') + r.recordPath)
+  else if (r && r.recordFailed) toast(t('toast.mirrorRecordFailed') + (r.recordPath || ''))
+  mirrorRecording.value = false
+  mirrorRecordPath.value = ''
+  mirrorRecordMode.value = ''
   lastMsg.value = t('status.mirrorStopped')
+  return r
 }
 
 // 鼠标事件 → minitouch 命令。坐标是渲染容器内 CSS 像素，由主进程按 ^ 头映射到触控上界。

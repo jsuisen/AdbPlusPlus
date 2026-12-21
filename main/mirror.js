@@ -1,6 +1,8 @@
 // 投屏 IPC 编排层：会话生命周期、事件推送、退出清理。
 // 所有 adb / socket 细节下沉到 mirror-agent / mirror-video / mirror-control。
 import { ipcMain } from 'electron'
+import fs from 'node:fs'
+import path from 'node:path'
 import {
   MIRROR_START, MIRROR_STOP, MIRROR_STATUS, MIRROR_TOUCH, MIRROR_TEXT, MIRROR_KEY, MIRROR_FRAME, MIRROR_STATUS_CHANGED
 } from '../shared/ipc-channels.js'
@@ -40,12 +42,19 @@ export async function stopSession(serial, sessionId) {
   s.disposed = true
   s.state = 'stopped'
 
-  // v1.5 scrcpy 会话：无 socket/forward/设备 agent，只需杀进程树。
+  // v1.5 scrcpy 会话：无 socket/forward/设备 agent，只需收进程。
+  // 录屏模式必须优雅停止（WM_CLOSE）—— 强杀会让 MP4 缺 moov 尾部，文件打不开。
   if (s.mode === 'SCRCPY') {
-    await stopScrcpy(s.scrcpyChild)
+    const hadRecord = !!s.recordPath
+    const stopped = await stopScrcpy(s.scrcpyChild, { graceful: hadRecord })
     dropSession(serial, s.sessionId)
     pushStatus(serial)
-    return { ok: true }
+    return {
+      ok: true,
+      recordSaved: hadRecord && !!stopped.graceful,
+      recordPath: hadRecord ? s.recordPath : '',
+      recordFailed: hadRecord && !stopped.graceful
+    }
   }
 
   try { if (s.stopFrameLoop) s.stopFrameLoop() } catch {}
@@ -62,16 +71,21 @@ export async function stopSession(serial, sessionId) {
 }
 
 // v1.5：API ≥21 走 scrcpy 独立窗口。复用 session 表，让 stopSession / before-quit 统一清理。
-async function startScrcpySession(serial, info) {
+async function startScrcpySession(serial, info, opts = {}) {
   if (!scrcpyAvailable()) return { ok: false, reason: 'SCRCPY_RESOURCE_MISSING' }
   const created = createSession({ serial, api: info.api, abi: info.abi, mode: 'SCRCPY' })
   if (!created.ok) return created
   const s = created.session
   s.displayW = info.displayW
   s.displayH = info.displayH
+  // 录屏路径由渲染层在启动前生成（cfg.outDir + 时间戳）；scrcpy --record 必须启动时指定。
+  const recordPath = opts.record ? (opts.recordPath || '') : ''
+  s.recordPath = recordPath
+  // 输出目录不存在时 scrcpy 会直接退出，启动前先建好（失败也交给后续 ready 报错，不静默）
+  if (recordPath) { try { fs.mkdirSync(path.dirname(recordPath), { recursive: true }) } catch {} }
   try {
     const title = 'ADB++ ' + serial
-    const launched = startScrcpy(serial, title, '')
+    const launched = startScrcpy(serial, title, '', recordPath)
     s.scrcpyChild = launched.child
     const ready = await launched.ready
     if (!ready.ok) throw new Error('SCRCPY_NOT_READY')
@@ -84,7 +98,9 @@ async function startScrcpySession(serial, info) {
     return {
       ok: true, sessionId: s.sessionId, mode: s.mode,
       bounds: null, touchAvailable: false, touchError: 'SCRCPY_EXTERNAL_WINDOW',
-      display: { w: info.displayW, h: info.displayH }
+      display: { w: info.displayW, h: info.displayH },
+      record: !!recordPath,
+      recordPath
     }
   } catch (e) {
     s.state = 'error'
@@ -96,10 +112,11 @@ async function startScrcpySession(serial, info) {
 }
 
 // 启动会话：探测 → API 分流 →（minicap 栈 | scrcpy 独立窗口栈）。
-// API ≥21 走 scrcpy：官方二进制窗口自己渲染画面并处理键鼠，ADB++ 不接管帧/触摸/文本。
-// API19 走 minicap（scrcpy 官方最低 API21）。
+// API ≥21 走 scrcpy：官方二进制窗口自己渲染画面并处理键鼠，ADB++ 不接管帧/触摸/文本；
+//           录屏走 scrcpy 内建 --record（与投屏同一帧流），由 opts.record/recordPath 控制。
+// API19 走 minicap（scrcpy 官方最低 API21）；录屏由渲染层补起 screenrecord（本函数忽略 record）。
 // 任一步失败都走 stopSession 回收，不留半开进程/端口。
-export async function startSession(serial) {
+export async function startSession(serial, opts = {}) {
   if (!serial) return { ok: false, reason: 'NO_SERIAL' }
   let info
   try {
@@ -108,7 +125,7 @@ export async function startSession(serial) {
     return { ok: false, reason: e.message }
   }
 
-  if (info.needsScrcpy) return startScrcpySession(serial, info)
+  if (info.needsScrcpy) return startScrcpySession(serial, info, opts)
 
   const created = createSession({
     serial, api: info.api, abi: info.abi, mode: 'MINICAP_MINITOUCH'
@@ -181,7 +198,7 @@ export async function startSession(serial) {
 export function registerMirrorIpc(win) {
   winRef = win
 
-  ipcMain.handle(MIRROR_START, async (_e, { serial }) => startSession(serial))
+  ipcMain.handle(MIRROR_START, async (_e, { serial, record, recordPath }) => startSession(serial, { record, recordPath }))
   ipcMain.handle(MIRROR_STOP, async (_e, { serial, sessionId }) => stopSession(serial, sessionId))
   ipcMain.handle(MIRROR_STATUS, async (_e, { serial }) => {
     if (serial) {

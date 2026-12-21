@@ -846,6 +846,12 @@ button.danger:disabled:hover,
 .mirror-status { color: var(--muted); font-size: 12px; margin-left: 4px; }
 .mirror-text { flex: 1 1 220px; min-width: 120px; }
 .mirror-error { color: var(--danger); font-size: 12px; }
+/* 投屏录屏：checkbox 必须限定 type，避免全局 input 规则把它撑成整行 */
+.mirror-rec-chk { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 12px; white-space: nowrap; cursor: pointer; }
+.mirror-rec-chk input[type="checkbox"] { margin: 0; }
+.mirror-rec-chk.disabled { opacity: 0.5; cursor: not-allowed; }
+.mirror-recording { color: var(--danger); font-weight: 600; }
+.mirror-record-path { color: var(--muted); font-size: 11px; word-break: break-all; }
 .mirror-stage { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center;
   border: 1px solid var(--border); border-radius: 6px; background: var(--surface-alt); overflow: hidden;
   user-select: none; }

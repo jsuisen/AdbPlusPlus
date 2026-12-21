@@ -911,4 +911,13 @@ export default {
   'mirror.touchOff': '触摸不可用（无触摸屏设备）',
   'mirror.frames': '帧数',
   'mirror.noFramesHint': '运行中但未收到帧：静止画面设备需触碰屏幕/按遥控器才发帧',
+  // 投屏录屏（方案 C：API≥21 scrcpy 内建 --record / API19 screenrecord）
+  'mirror.recordWithMirror': '投屏时录屏',
+  'mirror.recordHint': '仅在未投屏时可勾选；scrcpy 模式随投屏停止保存 MP4，API19 用 screenrecord 独立录制',
+  'mirror.recording': '录屏中',
+  'mirror.recordPath': '录屏输出：',
+  'mirror.recordHintScrcpy': 'scrcpy 内建录屏，停止投屏即保存 MP4',
+  'mirror.recordHintLegacy': 'screenrecord 独立录屏，单段 ≤3 分钟',
+  'toast.mirrorRecordSaved': '投屏录屏已保存：',
+  'toast.mirrorRecordFailed': '投屏录屏保存失败（进程非正常退出）：',
 }
