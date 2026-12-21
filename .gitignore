@@ -4,6 +4,8 @@ dist/
 release/
 release-tmp/
 release-210/
+release-zip/
+screenrecord_*/
 out/
 
 # ===== 日志 =====
