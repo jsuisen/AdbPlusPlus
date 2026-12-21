@@ -7,7 +7,7 @@ import {
   mirrorSerial, mirrorSessionId, mirrorState, mirrorMode, mirrorError, mirrorFrame,
   mirrorBounds, mirrorDisplay, mirrorPointerDown, mirrorTouchAvailable,
   mirrorFrameCount, mirrorLastFrameBytes,
-  mirrorRecording, mirrorRecordPath, mirrorRecordMode
+  mirrorRecording, mirrorRecordPath, mirrorRecordMode, showResult
 } from './state'
 import { toast } from './useUi'
 
@@ -122,9 +122,9 @@ async function stopMirror() {
   mirrorFrameCount.value = 0
   mirrorLastFrameBytes.value = 0
   mirrorPointerDown.value = false
-  // 录屏收尾：优雅停止即保存成功；强杀/进程异常退出给明确失败提示，别让用户以为文件可用
-  if (r && r.recordSaved) toast(t('toast.mirrorRecordSaved') + r.recordPath)
-  else if (r && r.recordFailed) toast(t('toast.mirrorRecordFailed') + (r.recordPath || ''))
+  // 录屏收尾：与 API19 一样走统一结果弹窗（含路径 + 打开所在文件夹按钮）
+  if (r && r.recordSaved) showResult(t('modal.record'), t('toast.mirrorRecordSaved') + r.recordPath, true, { path: r.recordPath })
+  else if (r && r.recordFailed) showResult(t('modal.record'), t('toast.mirrorRecordFailed') + (r.recordPath || ''), false)
   mirrorRecording.value = false
   mirrorRecordPath.value = ''
   mirrorRecordMode.value = ''

@@ -14,7 +14,7 @@ import {
   maskClose, setTab, resetLogColors, onLogColorChange, onHexInput, onBgInput,
   browseOutDir, onMaxRenderChange, browseConfigPath, exportSettings, importSettings,
   onFontChange, onWheelSpeedChange, onFindHighlightChange, onFindHexInput, openFontPicker, pickFont, saveCfg, syncLogColorsForTheme,
-  browseCaptureLocalDir, browseOfflineLogLocalDir, browseScreenshotDir,
+  browseCaptureLocalDir, browseOfflineLogLocalDir, browseRecordDir, browseScreenshotDir,
   addFilterHistory, clearFilterHistory, removeFilterHistory, toggleFilterHistoryLock, onFilterHistoryMaxChange
 } from '@/composables/useConfig'
 import { onAutoLogChange, onAppLogChange, browseAppLogDir } from '@/composables/useLogcat'
@@ -442,6 +442,12 @@ async function exportLangTemplate() {
               <button class="outdir-btn" @click="browseScreenshotDir">{{ t('common.browse') }}</button>
             </div>
             <p class="muted small">{{ t('settings.screenshotDirDesc') }}</p>
+            <div class="outdir-row">
+              <span class="outdir-label">{{ t('settings.recordDir') }}</span>
+              <input class="outdir-input" :value="cfg.recordDir" readonly />
+              <button class="outdir-btn" @click="browseRecordDir">{{ t('common.browse') }}</button>
+            </div>
+            <p class="muted small">{{ t('settings.recordDirDesc', { dir: cfg.outDir }) }}</p>
             <label class="switch-row">
               <span>{{ t('settings.screenshotInterval') }}</span>
               <input type="number" min="200" max="60000" step="100" v-model.number="cfg.screenshotInterval" @change="saveCfg" />

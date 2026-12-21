@@ -44,11 +44,19 @@ function enqueueRecord(fn) {
   return recQueue
 }
 
-// 只给设备端 screenrecord 发 SIGINT，让它自己写 moov 尾部；严禁先杀本地 adb（会丢 MP4 尾部）
+// 只给设备端 screenrecord 发 SIGINT，让它自己写 moov 尾部；严禁先杀本地 adb（会丢 MP4 尾部）。
+// 坑：旧实现 `kill -2 $(pidof screenrecord)` 走参数数组 spawn，不经过 shell，命令替换永不展开，
+// SIGINT 实际从未发出 → screenrecord 被硬杀，MP4 只有 ftyp/free/mdat 没有 moov，播放器打不开。
+// 改为先 pidof 拿 pid（纯参数数组），再 kill -2 <pid>；pkill 仅作 pidof 缺失时的兜底。
 async function signalStopRecord(serial) {
   if (!serial) return
-  await run('adb.exe', ['-s', serial, 'shell', 'pkill', '-INT', 'screenrecord']).catch(() => {})
-  await run('adb.exe', ['-s', serial, 'shell', 'kill', '-2', '$(pidof screenrecord)']).catch(() => {})
+  const r = await run('adb.exe', ['-s', serial, 'shell', 'pidof', 'screenrecord']).catch(() => null)
+  const pids = String((r && r.out) || '').trim().split(/\s+/).filter((s) => /^\d+$/.test(s))
+  if (pids.length) {
+    for (const pid of pids) await run('adb.exe', ['-s', serial, 'shell', 'kill', '-2', pid]).catch(() => {})
+  } else {
+    await run('adb.exe', ['-s', serial, 'shell', 'pkill', '-INT', 'screenrecord']).catch(() => {})
+  }
   // 等设备完成 moov 写入，宁可多等也别 pull 半截文件
   await new Promise((r) => setTimeout(r, 1500))
 }

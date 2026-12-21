@@ -70,7 +70,9 @@ async function startRec(serialArg) {
   const serial = serialArg || selectedSerial.value
   if (!serial) { showResult(t('modal.record'), t('err.noDevice'), false); return }
   const runId = ymdhms(new Date()) + '_' + sanitizeSerial(serial)
-  const dir = (cfg.value.outDir || '.').replace(/[\\/]$/, '') + '/screenrecord_' + runId
+  // 录屏目录统一走 cfg.recordDir（留空跟随 cfg.outDir），与 API≥21 scrcpy 录屏一致
+  const base = (cfg.value.recordDir || cfg.value.outDir || '.').replace(/[\\/]$/, '')
+  const dir = base + '/screenrecord_' + runId
   try {
     const r = await api.invoke('media:recordStart', { serial, outputDir: dir, runId })
     recording.value = true
@@ -97,7 +99,8 @@ async function stopRec() {
       const body = files.length
         ? t('toast.recordSegmentsSaved') + '\n' + files.map((p, i) => (i + 1) + '. ' + p).join('\n')
         : t('toast.recordNoSegments')
-      return { ok: files.length > 0, text: body, path: dir }
+      // path 传首段文件路径：ResultModal 的「打开目录」取它所在文件夹，多段时正好是本次录屏子目录
+      return { ok: files.length > 0, text: body, path: files[0] || '' }
     }
   })
 }

@@ -537,8 +537,15 @@ async function browseScreenshotDir() {
   saveCfg()
 }
 
+async function browseRecordDir() {
+  const dir = await api.invoke('file:pickDir', { defaultPath: cfg.value.recordDir || cfg.value.outDir || undefined })
+  if (!dir) return
+  cfg.value.recordDir = dir
+  saveCfg()
+}
+
 export function useConfig() {
 
-  return { addFilterHistory, applyConfig, browseCaptureLocalDir, browseConfigPath, browseOfflineLogLocalDir, browseOutDir, browseScreenshotDir, clearFilterHistory, exportSettings, importSettings, loadSystemFonts, maskClose, normalizeAutoReconnectInterval, normalizeHex, onBgInput, onDocMouseDown, onFilterHistoryMaxChange, onFindHexInput, onFindHighlightChange, onFontChange, onHexInput, onLogColorChange, onMaxRenderChange, onWheelSpeedChange, openFontPicker, pickFont, removeFilterHistory, resetLogColors, saveCfg, setTab, syncFontQuery, syncLogColorsForTheme, toggleFilterHistoryLock }
+  return { addFilterHistory, applyConfig, browseCaptureLocalDir, browseConfigPath, browseOfflineLogLocalDir, browseOutDir, browseRecordDir, browseScreenshotDir, clearFilterHistory, exportSettings, importSettings, loadSystemFonts, maskClose, normalizeAutoReconnectInterval, normalizeHex, onBgInput, onDocMouseDown, onFilterHistoryMaxChange, onFindHexInput, onFindHighlightChange, onFontChange, onHexInput, onLogColorChange, onMaxRenderChange, onWheelSpeedChange, openFontPicker, pickFont, removeFilterHistory, resetLogColors, saveCfg, setTab, syncFontQuery, syncLogColorsForTheme, toggleFilterHistoryLock }
 }
-export { addFilterHistory, applyConfig, browseCaptureLocalDir, browseConfigPath, browseOfflineLogLocalDir, browseOutDir, browseScreenshotDir, clearFilterHistory, exportSettings, importSettings, loadSystemFonts, maskClose, normalizeAutoReconnectInterval, normalizeHex, onBgInput, onDocMouseDown, onFilterHistoryMaxChange, onFindHexInput, onFindHighlightChange, onFontChange, onHexInput, onLogColorChange, onMaxRenderChange, onWheelSpeedChange, openFontPicker, pickFont, removeFilterHistory, resetLogColors, saveCfg, setTab, syncFontQuery, toggleFilterHistoryLock }
+export { addFilterHistory, applyConfig, browseCaptureLocalDir, browseConfigPath, browseOfflineLogLocalDir, browseOutDir, browseRecordDir, browseScreenshotDir, clearFilterHistory, exportSettings, importSettings, loadSystemFonts, maskClose, normalizeAutoReconnectInterval, normalizeHex, onBgInput, onDocMouseDown, onFilterHistoryMaxChange, onFindHexInput, onFindHighlightChange, onFontChange, onHexInput, onLogColorChange, onMaxRenderChange, onWheelSpeedChange, openFontPicker, pickFont, removeFilterHistory, resetLogColors, saveCfg, setTab, syncFontQuery, toggleFilterHistoryLock }

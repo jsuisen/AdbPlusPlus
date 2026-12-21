@@ -22,8 +22,10 @@ const recLocked = computed(() => mirrorState.value === 'running' || mirrorState.
 
 // scrcpy --record 必须在启动时确定路径，不能用停止时的保存对话框。
 function makeRecordPath() {
-  const base = (cfg.value.outDir || '.').replace(/[\\/]$/, '')
-  return base + '/mirror_record_' + ymdhms(new Date()) + '_' + sanitizeSerial(selectedSerial.value) + '.mp4'
+  // 与 API19 分段录屏一致：cfg.recordDir（留空跟随 cfg.outDir）下建 screenrecord_<时间戳> 子目录
+  const base = (cfg.value.recordDir || cfg.value.outDir || '.').replace(/[\\/]$/, '')
+  const stamp = ymdhms(new Date())
+  return base + '/screenrecord_' + stamp + '/screenrecord_' + stamp + '_' + sanitizeSerial(selectedSerial.value) + '.mp4'
 }
 
 async function onStartClick() {
