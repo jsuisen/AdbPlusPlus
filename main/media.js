@@ -1,17 +1,183 @@
 // 媒体能力：截图（screencap）、录屏（screenrecord）。
 // 录屏走「设备落盘 -> 停止 -> pull 到本机」流程，规避流式 h264 需要 ffmpeg 的复杂度。
+// API19 分段：screenrecord 硬上限 180s，每段用 --time-limit 170 主动收尾，
+// close 后 pull 到本机再启下一段；所有段生命周期操作串行进 recQueue，避免自动切段与用户停止并发重复 pull。
 import { clipboard, ipcMain, nativeImage } from 'electron'
-import { MEDIA_SCREENSHOT, MEDIA_SCREENSHOT_TO_DIR, MEDIA_SCREENSHOT_MEMORY, MEDIA_EXPORT_PREVIEW, MEDIA_COPY_PREVIEW, MEDIA_RECORD_START, MEDIA_RECORD_STOP } from '../shared/ipc-channels.js'
+import {
+  MEDIA_SCREENSHOT, MEDIA_SCREENSHOT_TO_DIR, MEDIA_SCREENSHOT_MEMORY, MEDIA_EXPORT_PREVIEW, MEDIA_COPY_PREVIEW,
+  MEDIA_RECORD_START, MEDIA_RECORD_STOP, MEDIA_RECORD_SEGMENT, MEDIA_RECORD_ERROR
+} from '../shared/ipc-channels.js'
 import { spawn } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import { run, resolveTool } from './tools.js'
 
+const DEFAULT_SEGMENT_SECONDS = 170     // screenrecord 硬上限 180s，留 10s 余量
+const WATCHDOG_EXTRA_MS = 20000         // --time-limit 在个别设备无效时的兜底触发时刻
+
 let recChild = null
 let recDevicePath = null
+let recLocalName = ''
 let recSerial = null
+let recOutputDir = ''
+let recRunId = ''
+let recSeconds = DEFAULT_SEGMENT_SECONDS
+let recSegIndex = 0
+let recSegFiles = []
+let recFailStreak = 0              // 连续 pull 失败数：设备断连时防止「spawn→立刻 close→再 spawn」无限循环
+let recActive = false
+let recStopping = false
+let recWatchdog = null
+let recWinRef = null
+let recQueue = Promise.resolve()
 
-export function registerMediaIpc() {
+function pushRecordEvent(channel, payload) {
+  if (recWinRef && !recWinRef.isDestroyed()) recWinRef.webContents.send(channel, payload)
+}
+
+// 段生命周期串行化：上一任务失败不阻断下一任务，错误统一推给渲染层
+function enqueueRecord(fn) {
+  recQueue = recQueue.then(fn).catch((e) => {
+    console.error('[media] record task failed:', e)
+    pushRecordEvent(MEDIA_RECORD_ERROR, { serial: recSerial, text: e && e.message ? e.message : String(e) })
+  })
+  return recQueue
+}
+
+// 只给设备端 screenrecord 发 SIGINT，让它自己写 moov 尾部；严禁先杀本地 adb（会丢 MP4 尾部）
+async function signalStopRecord(serial) {
+  if (!serial) return
+  await run('adb.exe', ['-s', serial, 'shell', 'pkill', '-INT', 'screenrecord']).catch(() => {})
+  await run('adb.exe', ['-s', serial, 'shell', 'kill', '-2', '$(pidof screenrecord)']).catch(() => {})
+  // 等设备完成 moov 写入，宁可多等也别 pull 半截文件
+  await new Promise((r) => setTimeout(r, 1500))
+}
+
+function startSegment() {
+  if (!recActive || recStopping || !recSerial) return
+  recSegIndex += 1
+  const segNo = String(recSegIndex).padStart(3, '0')
+  recLocalName = 'screenrecord_' + recRunId + '_seg' + segNo + '.mp4'
+  recDevicePath = '/sdcard/adbtool_rec_seg' + segNo + '.mp4'
+  // 同名设备文件可能来自上次会话，先清掉，避免 pull 到旧段
+  run('adb.exe', ['-s', recSerial, 'shell', 'rm', '-f', recDevicePath]).catch(() => {})
+  const args = ['-s', recSerial, 'shell', 'screenrecord', '--time-limit', String(recSeconds), recDevicePath]
+  recChild = spawn(resolveTool('adb.exe'), args, { windowsHide: true })
+  recChild.on('error', (e) => {
+    console.error('[media] screenrecord spawn 失败:', e)
+    pushRecordEvent(MEDIA_RECORD_ERROR, { serial: recSerial, text: 'spawn: ' + e.message })
+  })
+  recChild.once('close', (code) => { enqueueRecord(() => onSegmentEnd(code)) })
+  // 兜底：--time-limit 在个别设备无效时，超时后主动 SIGINT
+  if (recWatchdog) clearTimeout(recWatchdog)
+  recWatchdog = setTimeout(() => {
+    if (recActive && !recStopping) {
+      pushRecordEvent(MEDIA_RECORD_SEGMENT, { serial: recSerial, index: recSegIndex, phase: 'watchdog' })
+      signalStopRecord(recSerial).catch(() => {})
+    }
+  }, recSeconds * 1000 + WATCHDOG_EXTRA_MS)
+  pushRecordEvent(MEDIA_RECORD_SEGMENT, { serial: recSerial, index: recSegIndex, phase: 'started' })
+}
+
+// 段结束（自动到点或人为 SIGINT）：pull 当前段 -> 删设备文件 -> 启下一段。
+// 不以 recActive 为守卫 —— 用户停止时 recActive 已置 false，但当前段仍必须 pull。
+async function onSegmentEnd(code) {
+  if (!recDevicePath || !recSerial || !recOutputDir) return
+  if (recWatchdog) { clearTimeout(recWatchdog); recWatchdog = null }
+  if (code !== 0 && code !== null) {
+    pushRecordEvent(MEDIA_RECORD_ERROR, { serial: recSerial, text: '第 ' + recSegIndex + ' 段 screenrecord 退出码 ' + code })
+  }
+  const dev = recDevicePath
+  const local = path.join(recOutputDir, recLocalName)
+  const pull = await run('adb.exe', ['-s', recSerial, 'pull', dev, local]).catch((e) => ({ code: -1, err: e.message }))
+  if (pull.code === 0) {
+    recFailStreak = 0
+    if (!recSegFiles.includes(local)) recSegFiles.push(local)
+    pushRecordEvent(MEDIA_RECORD_SEGMENT, { serial: recSerial, index: recSegIndex, phase: 'saved', path: local, files: [...recSegFiles] })
+  } else {
+    recFailStreak += 1
+    pushRecordEvent(MEDIA_RECORD_ERROR, { serial: recSerial, text: '第 ' + recSegIndex + ' 段 pull 失败：' + (pull.err || pull.code) })
+  }
+  await run('adb.exe', ['-s', recSerial, 'shell', 'rm', '-f', dev]).catch(() => {})
+  // 连续两段失败（典型为设备断连）：自动停，避免无限切段刷 adb 命令
+  if (recFailStreak >= 2) {
+    recActive = false
+    recStopping = true
+    if (recWatchdog) { clearTimeout(recWatchdog); recWatchdog = null }
+    pushRecordEvent(MEDIA_RECORD_ERROR, { serial: recSerial, text: '连续 2 段失败，已自动停止录屏' })
+    pushRecordEvent(MEDIA_RECORD_SEGMENT, { serial: recSerial, index: recSegIndex, phase: 'stopped', files: [...recSegFiles] })
+    return
+  }
+  if (!recActive || recStopping) return   // 用户已停止：收尾，不再启下一段
+  startSegment()
+}
+
+async function recordStart({ serial, outputDir, runId, segmentSeconds } = {}) {
+  if (!serial) throw new Error('serial 必填')
+  if (recActive) throw new Error('已有进行中的录屏')
+  if (!outputDir) throw new Error('outputDir 必填')
+  fs.mkdirSync(outputDir, { recursive: true })
+  // 环境变量优先（便于短时验证多段），其次 IPC 参数，最后默认 170
+  const pick = (n) => Number.isFinite(n) && n >= 5 && n <= 170 ? Math.floor(n) : 0
+  recSeconds = pick(Number(process.env.ADBPP_RECORD_SEGMENT_SEC)) || pick(Number(segmentSeconds)) || DEFAULT_SEGMENT_SECONDS
+  recSerial = serial
+  recOutputDir = outputDir
+  recRunId = runId || 'run'
+  recSegIndex = 0
+  recSegFiles = []
+  recFailStreak = 0
+  recActive = true
+  recStopping = false
+  enqueueRecord(() => startSegment())
+  return { dir: outputDir, segmentSeconds: recSeconds }
+}
+
+async function recordStop() {
+  if (!recActive && !recSerial) throw new Error('没有进行中的录屏')
+  const serial = recSerial
+  recStopping = true
+  recActive = false
+  if (recWatchdog) { clearTimeout(recWatchdog); recWatchdog = null }
+  await signalStopRecord(serial)
+  // 等当前段 close：onSegmentEnd 会被 enqueue 并 pull，最多等 5 秒
+  if (recChild && recChild.exitCode === null && !recChild.killed) {
+    await new Promise((resolve) => {
+      let done = false
+      const finish = () => { if (!done) { done = true; clearTimeout(timer); resolve() } }
+      const timer = setTimeout(finish, 5000)
+      recChild.once('close', finish)
+    })
+  }
+  await recQueue
+  // 兜底：close 事件丢失或 recQueue 里 pull 失败时，这里再试一次当前段
+  if (recDevicePath && recSerial) {
+    const local = path.join(recOutputDir, recLocalName)
+    if (!recSegFiles.includes(local)) {
+      const pull = await run('adb.exe', ['-s', recSerial, 'pull', recDevicePath, local]).catch(() => null)
+      if (pull && pull.code === 0) recSegFiles.push(local)
+    }
+    await run('adb.exe', ['-s', recSerial, 'shell', 'rm', '-f', recDevicePath]).catch(() => {})
+  }
+  if (recChild) { try { recChild.kill() } catch {} recChild = null }
+  const result = { files: [...recSegFiles], dir: recOutputDir, segments: recSegFiles.length }
+  // 清槽位：异常路径也必须清，否则下次 stop 会对旧设备/旧目录操作
+  recSerial = null; recOutputDir = ''; recRunId = ''; recDevicePath = ''; recLocalName = ''
+  recSegIndex = 0; recSegFiles = []; recFailStreak = 0; recActive = false; recStopping = false
+  pushRecordEvent(MEDIA_RECORD_SEGMENT, { serial, index: result.segments, phase: 'stopped', files: result.files })
+  return result
+}
+
+// 应用退出：只发 SIGINT 让设备端写 moov，来不及 pull 也不留损坏文件；不参与 3 秒兜底竞速。
+export function stopAllRecordings() {
+  if (!recActive) return Promise.resolve()
+  recStopping = true
+  recActive = false
+  if (recWatchdog) { clearTimeout(recWatchdog); recWatchdog = null }
+  return signalStopRecord(recSerial || '')
+}
+
+export function registerMediaIpc(win) {
+  recWinRef = win || null
   // 截图：adb exec-out screencap -p -> 二进制直写文件
   ipcMain.handle(MEDIA_SCREENSHOT, async (_e, { serial, outPath }) => {
     if (!serial || !outPath) throw new Error('serial 与 outPath 必填')
@@ -81,46 +247,9 @@ export function registerMediaIpc() {
     return outPath
   })
 
-  // 录屏开始：在设备端 screenrecord 到固定路径（单段 ≤3 分钟）
-  ipcMain.handle(MEDIA_RECORD_START, async (_e, { serial, devicePath }) => {
-    if (!serial) throw new Error('serial 必填')
-    const dev = devicePath || '/sdcard/adbtool_rec.mp4'
-    recSerial = serial
-    recDevicePath = dev
-    recChild = spawn(resolveTool('adb.exe'), ['-s', serial, 'shell', 'screenrecord', dev], { windowsHide: true })
-    // 长驻录屏进程同样要接住 spawn error；失败即清槽位，避免 recordStop 对不存在的会话操作
-    recChild.on('error', (e) => {
-      console.error('[media] screenrecord spawn 失败:', e)
-      recChild = null
-      recSerial = null
-      recDevicePath = null
-    })
-    return dev
-  })
+  // 录屏开始：按 outputDir + runId 自动分段，每段 screenrecord --time-limit 收尾后 pull 并续下一段
+  ipcMain.handle(MEDIA_RECORD_START, async (_e, payload) => recordStart(payload || {}))
 
-  // 录屏停止：关键是用设备端 SIGINT 让 screenrecord 自己写 moov 尾部，严禁先杀本地 adb（会瞬间杀掉设备进程、丢失 MP4 尾部导致无法播放）
-  ipcMain.handle(MEDIA_RECORD_STOP, async (_e, { outPath }) => {
-    if (!outPath) throw new Error('outPath 必填')
-    if (!recSerial || !recDevicePath) throw new Error('没有进行中的录屏')
-    try {
-      // 1) 只给设备端 screenrecord 发 SIGINT，它捕获后会自行写 moov 元数据并退出（不碰本地 adb 子进程，避免会话断开强杀设备进程）
-      await run('adb.exe', ['-s', recSerial, 'shell', 'pkill', '-INT', 'screenrecord']).catch(() => {})
-      await run('adb.exe', ['-s', recSerial, 'shell', 'kill', '-2', '$(pidof screenrecord)']).catch(() => {})
-      // 2) 等待设备完成 moov 写入（大文件适当放宽，宁可多等也别 pull 半截文件）
-      await new Promise((r) => setTimeout(r, 1500))
-      // 3) 远端退出后本地 adb shell 会自动返回；兜底清掉残留子进程
-      if (recChild) { try { recChild.kill() } catch {} recChild = null }
-      // 4) 拉取到本机
-      const pull = await run('adb.exe', ['-s', recSerial, 'pull', recDevicePath, outPath])
-      if (pull.code !== 0) throw new Error('pull 失败：' + pull.err)
-      await run('adb.exe', ['-s', recSerial, 'shell', 'rm', '-f', recDevicePath]).catch(() => {})
-      return outPath
-    } finally {
-      // 异常路径（pull 失败、run 抛错）也必须重置全局槽位，否则旧 serial/devicePath 永久残留，
-      // 下一次 stop 会对错误设备/路径操作。
-      if (recChild) { try { recChild.kill() } catch {} recChild = null }
-      recSerial = null
-      recDevicePath = null
-    }
-  })
+  // 录屏停止：停当前段、收齐所有已落盘段，返回 { files, dir, segments }
+  ipcMain.handle(MEDIA_RECORD_STOP, async () => recordStop())
 }

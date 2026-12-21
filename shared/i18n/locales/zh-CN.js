@@ -709,6 +709,13 @@ export default {
   'toast.screenshotFailed': '截图失败：',
   'modal.record': '录屏',
   'status.recording': '录屏中…（设备端单段 ≤3 分钟，停止后自动 pull 到本机）',
+  // 分段录屏：每段 170 秒自动收尾落盘并续下一段，不受 180 秒硬上限影响
+  'status.recordingSegment': '录屏中…第 {n} 段（自动续录，每段 170 秒）',
+  'status.recordSegmentSaved': '第 {n} 段已落盘',
+  'toast.recordSegmentsSaved': '录屏已保存，各段文件：',
+  'toast.recordNoSegments': '录屏结束，但没有段落落盘成功',
+  'toast.recordWatchdog': '段时长兜底触发，正在收尾当前段',
+  'toast.recordSegmentError': '分段录屏异常：',
   'toast.recordStartFailed': '录屏启动失败：',
   'toast.recordSaved': '录屏已保存：',
   'toast.recordStopFailed': '录屏停止失败：',

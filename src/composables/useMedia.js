@@ -1,7 +1,7 @@
 // 由 split_app2.cjs 自动拆分生成（media）；网络抓包事件处理器也归本域（netcap 事件的消费方是抓包状态）
 import { ref, reactive, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { t } from '@/i18n'
-import {api, captureList, captureOpen, capturing, cfg, lastMsg, mediaPreviewOpen, mediaPreviewSrc, mediaPreviewLive, mediaPreviewLoading, mediaPreviewInterval, recording, screenshotting, selectedSerial, showResult, ymdhms} from './state'
+import {api, captureList, captureOpen, capturing, cfg, lastMsg, mediaPreviewOpen, mediaPreviewSrc, mediaPreviewLive, mediaPreviewLoading, mediaPreviewInterval, recordDir, recordSegments, recording, screenshotting, selectedSerial, showResult, ymdhms} from './state'
 import { sanitizeSerial } from './shared'
 import { toast } from './useUi'
 import { runTask } from './useTask'
@@ -64,36 +64,64 @@ async function takeScreenshot() {
   })
 }
 
+// 自动多段录屏：段时长到点自动收尾并续下一段，输出目录按运行时间戳自动建，不弹单文件保存框。
 async function startRec(serialArg) {
   // 投屏 tab 显式传会话 serial，避免切设备后录错设备；侧栏调用仍走 selectedSerial。
   const serial = serialArg || selectedSerial.value
   if (!serial) { showResult(t('modal.record'), t('err.noDevice'), false); return }
+  const runId = ymdhms(new Date()) + '_' + sanitizeSerial(serial)
+  const dir = (cfg.value.outDir || '.').replace(/[\\/]$/, '') + '/screenrecord_' + runId
   try {
-    await api.invoke('media:recordStart', { serial })
+    const r = await api.invoke('media:recordStart', { serial, outputDir: dir, runId })
     recording.value = true
+    recordSegments.value = 0
+    recordDir.value = (r && r.dir) || dir
     // 「录屏中」是进行中的状态、不是结果：保留在状态栏，不弹窗
-    lastMsg.value = t('status.recording')
+    lastMsg.value = t('status.recordingSegment', { n: 1 })
   } catch (e) { showResult(t('modal.record'), t('toast.recordStartFailed') + e.message, false) }
 }
 
 async function stopRec() {
-  const outPath = await api.invoke('file:pickSave', {
-    defaultPath: (cfg.value.outDir || '') + '/screenrecord.mp4',
-    filters: [{ name: 'MP4', extensions: ['mp4'] }]
-  })
-  if (!outPath) return
   const serialAtStop = selectedSerial.value
   await runTask({
     key: 'media:recordStop:' + serialAtStop,
     label: t('modal.record'),
     busyText: t('busy.recordStop'),
     task: async () => {
-      const p = await api.invoke('media:recordStop', { outPath })
+      const r = await api.invoke('media:recordStop')
       recording.value = false
       lastMsg.value = ''
-      return { ok: true, text: t('toast.recordSaved') + p }
+      const files = (r && r.files) || []
+      const dir = (r && r.dir) || recordDir.value
+      recordSegments.value = files.length
+      const body = files.length
+        ? t('toast.recordSegmentsSaved') + '\n' + files.map((p, i) => (i + 1) + '. ' + p).join('\n')
+        : t('toast.recordNoSegments')
+      return { ok: files.length > 0, text: body, path: dir }
     }
   })
+}
+
+// 主进程段事件：started 更新段号、saved 更新已落盘段数、watchdog 提示兜底、stopped 复位状态。
+function onRecordSegment(p) {
+  if (!p || !p.serial) return
+  if (p.phase === 'started') {
+    recordSegments.value = p.index || 1
+    lastMsg.value = t('status.recordingSegment', { n: recordSegments.value })
+  } else if (p.phase === 'saved') {
+    if (Array.isArray(p.files)) recordSegments.value = p.files.length
+    lastMsg.value = t('status.recordSegmentSaved', { n: p.index || recordSegments.value })
+  } else if (p.phase === 'watchdog') {
+    toast(t('toast.recordWatchdog'))
+  } else if (p.phase === 'stopped') {
+    recording.value = false
+    lastMsg.value = ''
+  }
+}
+
+function onRecordError(p) {
+  if (!p) return
+  toast(t('toast.recordSegmentError') + (p.text || ''))
 }
 
 function shotName() {
@@ -300,6 +328,6 @@ async function copyCapturePath(item) {
 let screenshotTimer = null
 export function useMedia() {
 
-  return { clearCaptureStatus, closeMediaPreview, copyMediaPreview, copyCapturePath, deleteCapture, doScreenshotToDir, exportMediaPreview, onNetcapError, onNetcapStarted, onNetcapStopped, openCaptureManager, openMediaPreview, pullCapture, refreshCaptures, refreshMediaPreview, screenshotToPath, setMediaPreviewInterval, setMediaPreviewLive, shotName, startCapture, startRec, stopCapture, stopMediaPreviewLive, stopRec, takeScreenshot, toggleScreenshotTimer }
+  return { clearCaptureStatus, closeMediaPreview, copyMediaPreview, copyCapturePath, deleteCapture, doScreenshotToDir, exportMediaPreview, onNetcapError, onNetcapStarted, onNetcapStopped, onRecordError, onRecordSegment, openCaptureManager, openMediaPreview, pullCapture, refreshCaptures, refreshMediaPreview, screenshotToPath, setMediaPreviewInterval, setMediaPreviewLive, shotName, startCapture, startRec, stopCapture, stopMediaPreviewLive, stopRec, takeScreenshot, toggleScreenshotTimer }
 }
-export { clearCaptureStatus, closeMediaPreview, copyMediaPreview, copyCapturePath, deleteCapture, doScreenshotToDir, exportMediaPreview, onNetcapError, onNetcapStarted, onNetcapStopped, openCaptureManager, openMediaPreview, pullCapture, refreshCaptures, refreshMediaPreview, screenshotToPath, setMediaPreviewInterval, setMediaPreviewLive, shotName, startCapture, startRec, stopCapture, stopMediaPreviewLive, stopRec, takeScreenshot, toggleScreenshotTimer }
+export { clearCaptureStatus, closeMediaPreview, copyMediaPreview, copyCapturePath, deleteCapture, doScreenshotToDir, exportMediaPreview, onNetcapError, onNetcapStarted, onNetcapStopped, onRecordError, onRecordSegment, openCaptureManager, openMediaPreview, pullCapture, refreshCaptures, refreshMediaPreview, screenshotToPath, setMediaPreviewInterval, setMediaPreviewLive, shotName, startCapture, startRec, stopCapture, stopMediaPreviewLive, stopRec, takeScreenshot, toggleScreenshotTimer }

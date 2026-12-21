@@ -708,6 +708,13 @@ export default {
   'toast.screenshotFailed': 'Screenshot failed: ',
   'modal.record': 'Screen recording',
   'status.recording': 'Recording… (max 3 min per segment; auto-pull on stop)',
+  // Segmented recording: each 170s segment finalizes and pulls automatically, then the next starts
+  'status.recordingSegment': 'Recording… segment {n} (auto-continue, 170s each)',
+  'status.recordSegmentSaved': 'Segment {n} saved',
+  'toast.recordSegmentsSaved': 'Recording saved, segments:',
+  'toast.recordNoSegments': 'Recording stopped, but no segment was saved',
+  'toast.recordWatchdog': 'Segment watchdog fired, finalizing current segment',
+  'toast.recordSegmentError': 'Segmented recording error: ',
   'toast.recordStartFailed': 'Failed to start recording: ',
   'toast.recordSaved': 'Recording saved: ',
   'toast.recordStopFailed': 'Failed to stop recording: ',

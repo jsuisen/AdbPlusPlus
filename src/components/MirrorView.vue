@@ -11,7 +11,7 @@ import {
   selectedSerial, mirrorFrame, mirrorState, mirrorError, mirrorMode,
   mirrorDisplay, mirrorBounds, mirrorTouchAvailable, mirrorFrameCount, mirrorLastFrameBytes,
   mirrorRecordWanted, mirrorRecording, mirrorRecordPath, mirrorRecordMode,
-  cfg, ymdhms, sanitizeSerial, recording
+  cfg, ymdhms, sanitizeSerial, recording, recordSegments
 } from '@/composables/state'
 
 const { startMirror, stopMirror, onPointerDown, onPointerMove, onPointerUp, injectMirrorText, sendMirrorKey } = useMirror()
@@ -74,7 +74,7 @@ function onTextSubmit(e) {
         {{ t('mirror.status') }}: {{ mirrorState }}
         <template v-if="mirrorMode"> / {{ mirrorMode }}</template>
         <template v-if="mirrorDisplay.w"> / {{ mirrorDisplay.w }}x{{ mirrorDisplay.h }}</template>
-        <span v-if="mirrorRecording || (isLegacyMode && recording)" class="mirror-recording"> · {{ t('mirror.recording') }}</span>
+        <span v-if="mirrorRecording || (isLegacyMode && recording)" class="mirror-recording"> · {{ t('mirror.recording') }}<template v-if="isLegacyMode && recordSegments"> #{{ recordSegments }}</template></span>
       </span>
       <input class="mirror-text" type="text" :placeholder="t('mirror.textPlaceholder')" :disabled="mirrorState !== 'running'" @keydown.enter="onTextSubmit" />
       <button :disabled="mirrorState !== 'running'" @click="sendMirrorKey(3)">{{ t('mirror.home') }}</button>

@@ -3,6 +3,10 @@ import { ref, reactive } from 'vue'
 
 export const recording = ref(false)
 
+// 分段录屏：进行中已落盘的段数 + 本次输出目录（供状态栏/结果弹窗展示）
+export const recordSegments = ref(0)
+export const recordDir = ref('')
+
 export const screenshotting = ref(false)
 
 // serial -> 是否抓包中

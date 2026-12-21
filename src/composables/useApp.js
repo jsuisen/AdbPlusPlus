@@ -1,11 +1,11 @@
 // 由 split_app2.cjs 自动拆分生成（app）
 import { ref, reactive, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import {activeLogSerial, api, alwaysOnTop, devices, logErrMap, maximized, procsMap, refreshing, runningMap} from './state'
-import { APP_UPDATE_AVAILABLE, I18N_CATALOG, I18N_LOAD, OFFLINELOG_STARTED, OFFLINELOG_STOPPED } from '@shared/ipc-channels.js'
+import { APP_UPDATE_AVAILABLE, I18N_CATALOG, I18N_LOAD, MEDIA_RECORD_ERROR, MEDIA_RECORD_SEGMENT, OFFLINELOG_STARTED, OFFLINELOG_STOPPED } from '@shared/ipc-channels.js'
 import { setLocale, setKeycodeMode, t } from '@/i18n'
 import { onUpdateAvailable } from './useUpdate'
 import { applyConfig, loadSystemFonts, onDocMouseDown, saveCfg, syncLogColorsForTheme } from './useConfig'
-import { onNetcapError, onNetcapStarted, onNetcapStopped, refreshCaptures } from './useMedia'
+import { onNetcapError, onNetcapStarted, onNetcapStopped, onRecordError, onRecordSegment, refreshCaptures } from './useMedia'
 import { onOfflineLogStarted, onOfflineLogStopped, refreshOfflineLogs } from './useOfflineLog'
 import { onData, onFindWinFocusChange, onGlobalKey, refreshProcs, stopAutoLogFlush } from './useLogcat'
 import { autoStartLogcatOnConnect, refreshDevices } from './useDevices'
@@ -13,7 +13,7 @@ import { applyTheme, onThemeResolved } from './useTheme'
 import { restoreBackground } from './useBackground'
 import { onDeviceFileDevicesChanged } from './useDevicefile'
 
-let offData, offErr, offStderr, offClosed, offMax, offDevicesChanged, offProcChanged, offNetcapStarted, offNetcapStopped, offNetcapError, offOfflineLogStarted, offOfflineLogStopped, offUpdate, offTheme
+let offData, offErr, offStderr, offClosed, offMax, offDevicesChanged, offProcChanged, offNetcapStarted, offNetcapStopped, offNetcapError, offRecordSegment, offRecordError, offOfflineLogStarted, offOfflineLogStopped, offUpdate, offTheme
 let startupProcTimer = null
 let startupLogTimer = null
 
@@ -70,6 +70,9 @@ onMounted(async () => {
   offNetcapStarted = api.on('netcap:started', onNetcapStarted)
   offNetcapStopped = api.on('netcap:stopped', onNetcapStopped)
   offNetcapError = api.on('netcap:error', onNetcapError)
+  // 分段录屏事件：段开始/落盘/停止 + 异常，驱动状态栏段号与 toast
+  offRecordSegment = api.on(MEDIA_RECORD_SEGMENT, onRecordSegment)
+  offRecordError = api.on(MEDIA_RECORD_ERROR, onRecordError)
   // 离线日志事件订阅：设备端 nohup logcat 的启停状态
   offOfflineLogStarted = api.on(OFFLINELOG_STARTED, onOfflineLogStarted)
   offOfflineLogStopped = api.on(OFFLINELOG_STOPPED, onOfflineLogStopped)
@@ -102,7 +105,7 @@ onMounted(async () => {
 })
 onBeforeUnmount(() => {
   offData && offData(); offErr && offErr(); offStderr && offStderr(); offClosed && offClosed(); offMax && offMax(); offDevicesChanged && offDevicesChanged(); offProcChanged && offProcChanged()
-  offNetcapStarted && offNetcapStarted(); offNetcapStopped && offNetcapStopped(); offNetcapError && offNetcapError(); offOfflineLogStarted && offOfflineLogStarted(); offOfflineLogStopped && offOfflineLogStopped(); offUpdate && offUpdate()
+  offNetcapStarted && offNetcapStarted(); offNetcapStopped && offNetcapStopped(); offNetcapError && offNetcapError(); offRecordSegment && offRecordSegment(); offRecordError && offRecordError(); offOfflineLogStarted && offOfflineLogStarted(); offOfflineLogStopped && offOfflineLogStopped(); offUpdate && offUpdate()
   offTheme && offTheme()
   document.removeEventListener('mousedown', onDocMouseDown)
   document.removeEventListener('keydown', onGlobalKey)
