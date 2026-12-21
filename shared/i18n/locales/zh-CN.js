@@ -717,6 +717,7 @@ export default {
   'toast.recordSegmentsSaved': '录屏已保存，各段文件：',
   'toast.recordNoSegments': '录屏结束，但没有段落落盘成功',
   'toast.recordWatchdog': '段时长兜底触发，正在收尾当前段',
+  'toast.recordSigintDiag': '停止录屏：',
   'toast.recordSegmentError': '分段录屏异常：',
   'toast.recordStartFailed': '录屏启动失败：',
   'toast.recordSaved': '录屏已保存：',

@@ -116,6 +116,9 @@ function onRecordSegment(p) {
     lastMsg.value = t('status.recordSegmentSaved', { n: p.index || recordSegments.value })
   } else if (p.phase === 'watchdog') {
     toast(t('toast.recordWatchdog'))
+  } else if (p.phase === 'sigint') {
+    // 可观测性：SIGINT 是否真正发出、经哪条路径（pidof/ps）找到的 pid，一次测试即可见证据链
+    toast(t('toast.recordSigintDiag') + (p.diag || ''))
   } else if (p.phase === 'stopped') {
     recording.value = false
     lastMsg.value = ''

@@ -716,6 +716,7 @@ export default {
   'toast.recordSegmentsSaved': 'Recording saved, segments:',
   'toast.recordNoSegments': 'Recording stopped, but no segment was saved',
   'toast.recordWatchdog': 'Segment watchdog fired, finalizing current segment',
+  'toast.recordSigintDiag': 'Stop recording: ',
   'toast.recordSegmentError': 'Segmented recording error: ',
   'toast.recordStartFailed': 'Failed to start recording: ',
   'toast.recordSaved': 'Recording saved: ',

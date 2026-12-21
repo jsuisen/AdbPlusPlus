@@ -44,21 +44,45 @@ function enqueueRecord(fn) {
   return recQueue
 }
 
-// 只给设备端 screenrecord 发 SIGINT，让它自己写 moov 尾部；严禁先杀本地 adb（会丢 MP4 尾部）。
-// 坑：旧实现 `kill -2 $(pidof screenrecord)` 走参数数组 spawn，不经过 shell，命令替换永不展开，
-// SIGINT 实际从未发出 → screenrecord 被硬杀，MP4 只有 ftyp/free/mdat 没有 moov，播放器打不开。
-// 改为先 pidof 拿 pid（纯参数数组），再 kill -2 <pid>；pkill 仅作 pidof 缺失时的兜底。
-async function signalStopRecord(serial) {
-  if (!serial) return
+// 找设备端 screenrecord 进程 pid。
+// 坑：API19（Android 4.4）shell 是老 toolbox，没有 pidof / pkill（Android 6.0+ toybox 才有），
+// 只试 pidof 在 4.4 上必然为空 → SIGINT 从未发出 → MP4 只有 ftyp/free/mdat 没有 moov。
+// 兜底：全量 `adb shell ps`，本地解析最后一列 NAME 尾匹配 screenrecord，PID 取第 2 列。
+async function findScreenrecordPids(serial) {
   const r = await run('adb.exe', ['-s', serial, 'shell', 'pidof', 'screenrecord']).catch(() => null)
-  const pids = String((r && r.out) || '').trim().split(/\s+/).filter((s) => /^\d+$/.test(s))
-  if (pids.length) {
-    for (const pid of pids) await run('adb.exe', ['-s', serial, 'shell', 'kill', '-2', pid]).catch(() => {})
-  } else {
-    await run('adb.exe', ['-s', serial, 'shell', 'pkill', '-INT', 'screenrecord']).catch(() => {})
+  const direct = String((r && r.out) || '').trim().split(/\s+/).filter((s) => /^\d+$/.test(s))
+  if (direct.length) return { pids: direct, via: 'pidof' }
+  const ps = await run('adb.exe', ['-s', serial, 'shell', 'ps']).catch(() => null)
+  if (!ps || !ps.out) return { pids: [], via: 'ps failed' }
+  const found = []
+  for (const line of String(ps.out).split(/\r?\n/)) {
+    const cols = line.trim().split(/\s+/)
+    // toolbox/toybox ps 列数有差异，NAME 恒为最后一列；PID 恒为第 2 列
+    if (cols.length >= 2 && /screenrecord$/.test(cols[cols.length - 1]) && /^\d+$/.test(cols[1])) found.push(cols[1])
   }
+  return { pids: found, via: 'ps' }
+}
+
+// 只给设备端 screenrecord 发 SIGINT，让它自己写 moov 尾部；严禁先杀本地 adb（会丢 MP4 尾部）。
+// kill 必须用数字信号 -2（SIGINT）：4.4 toolbox kill 不认 INT 名，但 kill -9/-2 数字形式一直可用。
+// 返回诊断信息（找到几个 pid、kill 结果），由调用方推给渲染层，让 SIGINT 是否真正发出可见。
+async function signalStopRecord(serial) {
+  if (!serial) return { sent: 0, diag: 'no serial' }
+  const { pids, via } = await findScreenrecordPids(serial)
+  if (!pids.length) {
+    return { sent: 0, diag: 'pidof/ps 均未找到 screenrecord 进程（via=' + via + '）' }
+  }
+  let sent = 0
+  const fails = []
+  for (const pid of pids) {
+    const r = await run('adb.exe', ['-s', serial, 'shell', 'kill', '-2', pid]).catch(() => null)
+    if (r && r.code === 0) sent++
+    else fails.push('kill ' + pid + ' exit=' + (r ? r.code : 'ERR'))
+  }
+  const diag = 'via=' + via + ' pids=' + pids.join(',') + ' SIGINT sent=' + sent + '/' + pids.length + (fails.length ? ' fail:' + fails.join(';') : '')
   // 等设备完成 moov 写入，宁可多等也别 pull 半截文件
   await new Promise((r) => setTimeout(r, 1500))
+  return { sent, diag }
 }
 
 function startSegment() {
@@ -146,7 +170,8 @@ async function recordStop() {
   recStopping = true
   recActive = false
   if (recWatchdog) { clearTimeout(recWatchdog); recWatchdog = null }
-  await signalStopRecord(serial)
+  const sig = await signalStopRecord(serial)
+  pushRecordEvent(MEDIA_RECORD_SEGMENT, { serial, index: recSegIndex, phase: 'sigint', diag: sig.diag })
   // 等当前段 close：onSegmentEnd 会被 enqueue 并 pull，最多等 5 秒
   if (recChild && recChild.exitCode === null && !recChild.killed) {
     await new Promise((resolve) => {
@@ -155,6 +180,12 @@ async function recordStop() {
       const timer = setTimeout(finish, 5000)
       recChild.once('close', finish)
     })
+  }
+  // close 超时 = SIGINT 未生效（进程还在录）：再补一轮，仍超时就明确告知文件可能损坏，别让用户以为能播
+  if (recChild && recChild.exitCode === null && !recChild.killed) {
+    const retry = await signalStopRecord(serial)
+    pushRecordEvent(MEDIA_RECORD_ERROR, { serial, text: 'SIGINT 未生效（' + retry.diag + '），screenrecord 仍在录制，本次文件可能不完整' })
+    try { recChild.kill() } catch {}
   }
   await recQueue
   // 兜底：close 事件丢失或 recQueue 里 pull 失败时，这里再试一次当前段
