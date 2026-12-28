@@ -9,6 +9,7 @@ import {
 } from '../shared/ipc-channels.js'
 import { spawn } from 'node:child_process'
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import { run, resolveTool } from './tools.js'
 
@@ -215,37 +216,66 @@ export function stopAllRecordings() {
   return signalStopRecord(recSerial || '')
 }
 
-export function registerMediaIpc(win) {
-  recWinRef = win || null
-  // 截图：adb exec-out screencap -p -> 二进制直写文件
-  ipcMain.handle(MEDIA_SCREENSHOT, async (_e, { serial, outPath }) => {
-    if (!serial || !outPath) throw new Error('serial 与 outPath 必填')
+function isPng(buf) {
+  return !!buf && buf.length >= 8 &&
+    buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47 &&
+    buf[4] === 0x0d && buf[5] === 0x0a && buf[6] === 0x1a && buf[7] === 0x0a
+}
+
+// 截图统一入口：优先 exec-out screencap -p（二进制直出、不落盘）；
+// 老设备（如 Android 4.4 / API19）adbd 不支持 exec-out，adb stderr 报 error: closed
+// （Node close 事件给出 exit=4294967295），回退「设备端 shell 重定向落盘 -> adb pull -> 清理」，
+// 绕开老 adbd 对 shell stdout 的 \r\n 转换，保证拿到原始 PNG。
+async function captureScreenshotPng(serial) {
+  const direct = await new Promise((resolve) => {
     const p = spawn(resolveTool('adb.exe'), ['-s', serial, 'exec-out', 'screencap', '-p'], { windowsHide: true })
     const chunks = []
+    let err = ''
     p.stdout.on('data', (d) => chunks.push(d))
+    p.stderr.on('data', (d) => { err += d.toString() })
     // 必须监听 error：adb.exe 缺失时 spawn 会 emit 'error'，无监听器会抛未捕获异常拖垮主进程
-    const code = await new Promise((resolve, reject) => {
-      p.on('error', reject)
-      p.on('close', resolve)
-    })
-    if (code !== 0) throw new Error('screencap 失败，exit=' + code)
-    fs.writeFileSync(outPath, Buffer.concat(chunks))
+    p.on('error', (e) => resolve({ code: -1, err: e.message, buf: null }))
+    p.on('close', (code) => resolve({ code, err, buf: Buffer.concat(chunks) }))
+  })
+  if (direct.code === 0 && isPng(direct.buf)) return direct.buf
+
+  const tag = String(Date.now()) + '_' + Math.random().toString(36).slice(2, 8)
+  const devPath = '/sdcard/adbtool_shot_' + tag + '.png'
+  const localTmp = path.join(os.tmpdir(), 'adbtool_shot_' + tag + '.png')
+  try {
+    await run('adb.exe', ['-s', serial, 'shell', 'rm', '-f', devPath]).catch(() => {})
+    // adb shell 会把 shell 后参数拼成设备端命令行；spawn 本机仍是参数数组，devPath 为本地生成的安全路径
+    const w = await run('adb.exe', ['-s', serial, 'shell', 'screencap -p > ' + devPath])
+    if (w.code !== 0) {
+      throw new Error('screencap 失败，exit=' + w.code + (w.err.trim() ? '：' + w.err.trim() : '') +
+        '（exec-out exit=' + direct.code + (direct.err.trim() ? '：' + direct.err.trim() : '') + '）')
+    }
+    const pull = await run('adb.exe', ['-s', serial, 'pull', devPath, localTmp])
+    if (pull.code !== 0) {
+      throw new Error('截图 pull 失败，exit=' + pull.code + (pull.err.trim() ? '：' + pull.err.trim() : ''))
+    }
+    const buf = fs.readFileSync(localTmp)
+    if (!isPng(buf)) throw new Error('截图文件不是合法 PNG')
+    return buf
+  } finally {
+    await run('adb.exe', ['-s', serial, 'shell', 'rm', '-f', devPath]).catch(() => {})
+    try { fs.unlinkSync(localTmp) } catch {}
+  }
+}
+
+export function registerMediaIpc(win) {
+  recWinRef = win || null
+  // 截图：screencap -> PNG Buffer -> 二进制直写文件
+  ipcMain.handle(MEDIA_SCREENSHOT, async (_e, { serial, outPath }) => {
+    if (!serial || !outPath) throw new Error('serial 与 outPath 必填')
+    fs.writeFileSync(outPath, await captureScreenshotPng(serial))
     return outPath
   })
 
-  // 预览专用：adb exec-out screencap -p -> PNG Buffer -> base64 data URL，全程内存不落盘
+  // 预览专用：screencap -> PNG Buffer -> base64 data URL，全程内存不落盘
   ipcMain.handle(MEDIA_SCREENSHOT_MEMORY, async (_e, { serial }) => {
     if (!serial) throw new Error('serial 必填')
-    const p = spawn(resolveTool('adb.exe'), ['-s', serial, 'exec-out', 'screencap', '-p'], { windowsHide: true })
-    const chunks = []
-    p.stdout.on('data', (d) => chunks.push(d))
-    // 必须监听 error：adb.exe 缺失时 spawn 会 emit 'error'，无监听器会抛未捕获异常拖垮主进程
-    const code = await new Promise((resolve, reject) => {
-      p.on('error', reject)
-      p.on('close', resolve)
-    })
-    if (code !== 0) throw new Error('screencap 失败，exit=' + code)
-    return 'data:image/png;base64,' + Buffer.concat(chunks).toString('base64')
+    return 'data:image/png;base64,' + (await captureScreenshotPng(serial)).toString('base64')
   })
 
   // 预览右键「截图导出」：把渲染侧当前内存帧（PNG data URL）写到用户选定路径。仅此用户主动动作落盘；预览展示全程不写文件
@@ -268,21 +298,12 @@ export function registerMediaIpc(win) {
     return true
   })
 
-  // 截图到指定目录（按文件名落盘，连续截图用）：主进程建目录、拼完整路径、screencap 直写文件
+  // 截图到指定目录（按文件名落盘，连续截图用）：主进程建目录、拼完整路径、写入 PNG
   ipcMain.handle(MEDIA_SCREENSHOT_TO_DIR, async (_e, { serial, dir, name }) => {
     if (!serial || !dir || !name) throw new Error('serial / dir / name 必填')
     fs.mkdirSync(dir, { recursive: true })
     const outPath = path.join(dir, name)
-    const p = spawn(resolveTool('adb.exe'), ['-s', serial, 'exec-out', 'screencap', '-p'], { windowsHide: true })
-    const chunks = []
-    p.stdout.on('data', (d) => chunks.push(d))
-    // 必须监听 error：adb.exe 缺失时 spawn 会 emit 'error'，无监听器会抛未捕获异常拖垮主进程
-    const code = await new Promise((resolve, reject) => {
-      p.on('error', reject)
-      p.on('close', resolve)
-    })
-    if (code !== 0) throw new Error('screencap 失败，exit=' + code)
-    fs.writeFileSync(outPath, Buffer.concat(chunks))
+    fs.writeFileSync(outPath, await captureScreenshotPng(serial))
     return outPath
   })
 
