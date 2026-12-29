@@ -262,7 +262,7 @@ function onMaxRenderChange() {
   let v = Number(cfg.value.maxRender)
   if (!Number.isFinite(v) || v < 1000) v = DEFAULT_MAX_RENDER
   if (v > MAX_RENDER_HARD_CAP) v = MAX_RENDER_HARD_CAP
-  cfg.value.maxRender = v
+  cfg.value.maxRender = Math.round(v)
   saveCfg()
 }
 

@@ -340,6 +340,10 @@ button.danger:disabled:hover,
   white-space: pre-wrap; padding: 1px 6px; margin: 0; border: 1px dashed var(--primary); border-left: 3px solid var(--primary);
   background: var(--surface); color: var(--text); font-style: italic; resize: none; outline: none; caret-color: auto; }
 .logview-tail { min-height: 3em; cursor: text; user-select: none; -webkit-user-select: none; }   /* 底部预留约 2 行空白，便于点击落入光标在末尾插入注释；非可选避免方向键把光标带进此区 */
+/* 虚拟滚动占位块：撑出未挂载行的滚动高度，不拦截事件/不可选中 */
+.log-pad { width: 100%; pointer-events: none; user-select: none; -webkit-user-select: none; }
+/* 虚拟化下的全选态（标记位驱动，只给已挂载行加高亮；复制时按全量行生成文本） */
+.logline.sel-all, .note-line.sel-all { background: color-mix(in srgb, var(--primary) 24%, transparent); }
 /* 右键菜单：浅色弹出层，仅含"复制" */
 .ctx-overlay { position: fixed; inset: 0; z-index: 1000; }
 .ctx-menu { position: fixed; z-index: 1001; min-width: 96px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 4px 16px rgba(0,0,0,0.16); padding: 4px; }

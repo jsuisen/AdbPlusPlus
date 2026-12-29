@@ -151,7 +151,7 @@ const DEFAULT = {
   screenshotDir: '',    // 截图保存目录：空 → 落到 exe 所在目录
   recordDir: '',        // 录屏保存目录：空 → 跟随 cfg.outDir（截图/录屏/抓包统一可配置）
   screenshotInterval: 1000, // “开始截图”连续截图间隔（毫秒），默认 1000（每秒 1 张）
-  maxRender: 3000,         // 日志窗口渲染上限（过滤后截取尾部行数，硬上限 3000）；更早日志仍在内存缓冲与自动落盘文件中
+  maxRender: 20000,        // 日志窗口数据窗口上限（过滤后截取尾部行数，硬上限 50000）；窗口化渲染只挂载视口附近行，更早日志仍在内存缓冲与自动落盘文件中
   filterHistoryMax: 20,    // 过滤历史每条（Tag / 关键字）最多保存条数；锁定项不占上限、不被裁剪/清空
   filterHistory: { tag: [], text: [] }, // [{ text, locked }]：tag=Tag 过滤，text=关键字过滤；数组顺序=最近在前
   lastConnectIp: '',   // 连接设备弹窗上次填写的 IP（连接动作即保存，含失败尝试）
@@ -212,6 +212,10 @@ export function loadConfig() {
   let wheelSpeed = Number(merged.logWheelSpeed)
   if (!Number.isFinite(wheelSpeed)) wheelSpeed = 1
   merged.logWheelSpeed = Math.max(0.25, Math.min(99, Math.round(wheelSpeed * 100) / 100))
+  // 日志数据窗口上限：异常值收敛到 1000~50000，默认 20000
+  let maxRender = Number(merged.maxRender)
+  if (!Number.isFinite(maxRender)) maxRender = 20000
+  merged.maxRender = Math.max(1000, Math.min(50000, Math.round(maxRender)))
   // outDir 为空时落到 exe 所在目录，保证自动日志/导出有可写落点
   if (!merged.outDir) merged.outDir = defaultOutDir()
   // appLogDir 为空时同样落到 exe 所在目录

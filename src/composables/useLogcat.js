@@ -1,10 +1,11 @@
 // 由 split_app2.cjs 自动拆分生成（logcat）
 import { ref, reactive, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { t } from '@/i18n'
-import {MAX_BUFFER, TOP_PKG_POLL_MS, _noteSaveTimers, activeLogSerial, api, appLogEnabled, appPkg, autoLog, autoLogBufMap, autoLogMeta, autoscroll, beginBlockingBusy, cfg, ctxMenu, deviceLabel, displayLogs, editingNoteId, endBlockingBusy, ensureLogFilter, escapeRegExp, findBox, findCur, findDraft, findEl, findFocused, findHistory, findHitsByLine, findIndex, findMatches, findOpen, findPos, findSize, findSnap, findTargetInput, fmtDraft, fmtModalOpen, levelFilter, lockTopPkg, logEl, logErrMap, logFmt, logFont, logsMap, mergedView, wrapLines, manualProcMap, nextLogId, nextNoteId, notesMap, pidPkgMap, procsMap, procsLoading, procFilterByPkg, qfOpen, qfTags, regexFilter, runningMap, scrollPosMap, selectedProc, tagFilter, tagWholeWord, textFilter, topPkgMap, ymd, ymdhms, showResult} from './state'
+import {MAX_BUFFER, TOP_PKG_POLL_MS, _noteSaveTimers, activeLogSerial, api, appLogEnabled, appPkg, autoLog, autoLogBufMap, autoLogMeta, autoscroll, beginBlockingBusy, cfg, ctxMenu, deviceLabel, displayLogs, editingNoteId, endBlockingBusy, ensureLogFilter, escapeRegExp, findBox, findCur, findDraft, findEl, findFocused, findHistory, findHitsByLine, findIndex, findMatches, findOpen, findPos, findSize, findSnap, findTargetInput, fmtDraft, fmtModalOpen, levelFilter, lockTopPkg, logEl, logErrMap, logFmt, logFont, logSelectAll, logsMap, mergedView, wrapLines, manualProcMap, nextLogId, nextNoteId, notesMap, pidPkgMap, procsMap, procsLoading, procFilterByPkg, qfOpen, qfTags, regexFilter, runningMap, scrollPosMap, selectedProc, tagFilter, tagWholeWord, textFilter, topPkgMap, ymd, ymdhms, showResult} from './state'
 import { escapeRegexTag, getCaretRect, sanitizeSerial, sortPkgs, unescapeRegexTag } from './shared'
 import { toast } from './useUi'
 import { saveCfg } from './useConfig'
+import { findRowIndexById, invalidateLogRowHeight, revealLogRowById } from './useLogWindow'
 
 function clearKeywordFilter() {
   textFilter.value = ''
@@ -27,9 +28,9 @@ function onLogScrollSave() {
 }
 
 // 鼠标点击日志窗口不再取消「底部」跟随：光标定位（onLogClick）与选区操作不应影响
-// 是否跟随新日志。保留函数仅为了向后兼容模板绑定，实际不再改动 autoscroll。
+// 是否跟随新日志。仅负责在左键按下时清掉「全选」标记（右键保留，便于全选后右键复制）。
 function onLogMouseDown(e) {
-  void e
+  if (e && e.button === 0 && logSelectAll.value) logSelectAll.value = false
 }
 
 function onData(payload) {
@@ -69,6 +70,7 @@ function clearLogs() {
   if (!s) return
   logsMap[s] = []
   notesMap[s] = []
+  logSelectAll.value = false
 }
 
 function collectTagStats() {
@@ -507,18 +509,20 @@ function logLineStep() {
   return isFinite(lh) && lh > 0 ? lh : 18
 }
 function onLogKey(e) {
-  if ((e.ctrlKey || e.metaKey) && (e.key === 'a' || e.key === 'A')) {
-    const el = logEl.value
-    if (el) {
-      e.preventDefault()
-      const sel = window.getSelection()
-      sel.removeAllRanges()
-      const range = document.createRange()
-      range.selectNodeContents(el)
-      sel.addRange(range)
-    }
+  const mod = e.ctrlKey || e.metaKey
+  if (mod && (e.key === 'a' || e.key === 'A')) {
+    e.preventDefault()
+    selectAllLogs()
     return
   }
+  // 虚拟渲染下全选由标记位驱动（未挂载行不在 DOM 中，原生选区覆盖不到），
+  // Ctrl+C 时按全量显示行生成文本写入剪贴板，与导出文本同源。
+  if (mod && (e.key === 'c' || e.key === 'C') && logSelectAll.value) {
+    e.preventDefault()
+    copyAllLogs()
+    return
+  }
+  if (logSelectAll.value) logSelectAll.value = false
   // Shift+方向键：从当前光标处扩展文本选区（跨行/换行均有效）。
   // 显式调用 Selection.modify 接管，绕开非可编辑容器下原生 Shift+方向键 偶发不扩展的问题
   if (e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) {
@@ -623,29 +627,44 @@ function onLogContextMenu(e) {
   e.preventDefault()  // 阻止原生右键菜单，保证自定义菜单一定出现
   const sel = window.getSelection()
   ctxMenu.text = sel ? sel.toString() : ''
+  ctxMenu.all = logSelectAll.value
   ctxMenu.x = e.clientX
   ctxMenu.y = e.clientY
   ctxMenu.visible = true
 }
 
 function copySelection() {
+  if (ctxMenu.all) {
+    ctxMenu.visible = false
+    ctxMenu.all = false
+    copyAllLogs()
+    return
+  }
   if (ctxMenu.text) api.invoke('clipboard:write', { text: ctxMenu.text })
   ctxMenu.visible = false
 }
 
-function selectAllLogs() {
-  const el = logEl.value
-  if (el) {
-    const sel = window.getSelection()
-    sel.removeAllRanges()
-    const range = document.createRange()
-    range.selectNodeContents(el)
-    sel.addRange(range)
-  }
-  ctxMenu.visible = false
+// 全选复制：与导出同源分批拼文本，避免 2 万行一次性拼接卡住主线程
+async function copyAllLogs() {
+  const arr = mergedView.value
+  if (!arr.length) return
+  const text = await buildExportContent(arr)
+  if (text) api.invoke('clipboard:write', { text })
 }
 
-function closeCtxMenu() { ctxMenu.visible = false }
+function selectAllLogs() {
+  const el = logEl.value
+  logSelectAll.value = true
+  if (el) {
+    if (document.activeElement !== el) el.focus({ preventScroll: true })
+    const sel = window.getSelection()
+    if (sel) sel.removeAllRanges()
+  }
+  ctxMenu.visible = false
+  ctxMenu.all = false
+}
+
+function closeCtxMenu() { ctxMenu.visible = false; ctxMenu.all = false }
 
 function findSegsFor(e) {
   const hits = findHitsByLine.value.get(e.id)
@@ -771,7 +790,7 @@ function countFind() {
   findBox.value = total ? t('find.countSummary', { total, lines }) : t('find.noMatch')
 }
 
-function stepFind(rawDir) {
+async function stepFind(rawDir) {
   if (!findDraft.target) { findBox.value = t('err.findTarget'); return }
   const ms = findMatches.value
   const total = ms.length
@@ -781,26 +800,31 @@ function stepFind(rawDir) {
   let i = findIndex.value < 0 ? (dir > 0 ? 0 : total - 1) : findIndex.value + dir
   if (i >= total) i = findDraft.wrap ? 0 : total - 1
   if (i < 0) i = findDraft.wrap ? total - 1 : 0
-  // 命中行若被过滤或已滚出显示范围，沿查找方向继续找下一处「当前可见」的命中（最多绕一圈）
+  // 命中行若被过滤或已超出显示范围（不在 mergedView 中），沿查找方向继续找下一处「当前可见」的命中（最多绕一圈）。
+  // 虚拟渲染下目标行通常未挂载在 DOM 中，不能用 DOM 查询判断存在性，改查行模型的 id 下标。
   const naive = i   // 常规落点：一圈都找不到可见命中时，保留它（序号不因扫描走位）
-  let el = findLineEl(ms[i])
-  if (!el && total > 1) {
+  let idx = findRowIndexById(ms[i].lineId)
+  if (idx < 0 && total > 1) {
     for (let n = 0; n < total; n++) {
       i += dir
       if (i >= total) { if (!findDraft.wrap) { i = total - 1; break } i = 0 }
       else if (i < 0) { if (!findDraft.wrap) { i = 0; break } i = total - 1 }
-      el = findLineEl(ms[i])
-      if (el) break
+      idx = findRowIndexById(ms[i].lineId)
+      if (idx >= 0) break
       if (i === naive) break
     }
-    if (!el) i = naive
+    if (idx < 0) i = naive
   }
   findIndex.value = i
-  if (el) {
+  let el = null
+  if (idx >= 0) {
     autoscroll.value = false   // 定位到历史命中项时停止跟随，否则新日志会立刻把视图拉回底部
     suppressScrollCancel = true
-    el.scrollIntoView({ block: 'center' })
+    el = await revealLogRowById(ms[i].lineId)
+    if (el) el.scrollIntoView({ block: 'center' })
     nextTick(() => { suppressScrollCancel = false })
+  }
+  if (el) {
     findBox.value = t('find.position', { i: i + 1, total })
   } else {
     // 命中行都不在当前视图中（被过滤 / 超出显示上限）：给出提示，避免「点了没反应」
@@ -886,8 +910,14 @@ function insertNote(anchorId, ev) {
   if (!notesMap[serial]) notesMap[serial] = []
   notesMap[serial].push({ id, kind: 'note', text: '', anchorId, editing: true, savedLen: 0 })
   editingNoteId.value = id
-  nextTick(() => {
-    const el = logEl.value && logEl.value.querySelector('[data-note-input="' + id + '"]')
+  invalidateLogRowHeight(id)
+  nextTick(async () => {
+    let el = logEl.value && logEl.value.querySelector('[data-note-input="' + id + '"]')
+    if (!el && logEl.value) {
+      // 虚拟渲染下新注释行可能落在挂载窗口之外：先把它滚入并挂载再聚焦
+      await revealLogRowById(id)
+      el = logEl.value && logEl.value.querySelector('[data-note-input="' + id + '"]')
+    }
     if (el) { el.focus(); el.setSelectionRange(0, 0) }
   })
 }
@@ -907,6 +937,7 @@ function onNoteInput(e, n) {
   const el = e.target
   const lines = (n.text || '').split('\n').length
   if (el.rows !== lines) el.rows = lines
+  invalidateLogRowHeight(n.id)
   noteFileAppend(n)
 }
 
@@ -941,6 +972,7 @@ function commitNote(n) {
   }
   n.editing = false
   editingNoteId.value = null
+  invalidateLogRowHeight(n.id)
   noteFileAppend(n, true)           // 把尚未落盘的末尾增量立即写入设备日志文件（仅写差值，避免重复）
   n.savedLen = 0
 }
@@ -966,8 +998,13 @@ function editNote(n) {
   n.editing = true
   n.savedLen = (n.text || '').length   // 已落盘部分不重复写，仅后续新增走增量
   editingNoteId.value = n.id
-  nextTick(() => {
-    const el = logEl.value && logEl.value.querySelector('[data-note-input="' + n.id + '"]')
+  invalidateLogRowHeight(n.id)
+  nextTick(async () => {
+    let el = logEl.value && logEl.value.querySelector('[data-note-input="' + n.id + '"]')
+    if (!el && logEl.value) {
+      await revealLogRowById(n.id)
+      el = logEl.value && logEl.value.querySelector('[data-note-input="' + n.id + '"]')
+    }
     if (el) { el.focus(); const v = el.value || ''; el.setSelectionRange(v.length, v.length) }
   })
 }
@@ -1062,6 +1099,7 @@ watch(activeLogSerial, (now, old) => {
 watch([textFilter, regexFilter], () => {
   if (qfOpen.value) syncCheckFromRegex()
 })
+watch(activeLogSerial, () => { logSelectAll.value = false })
 watch(activeLogSerial, () => { if (findOpen.value) refreshFindScope() })
 watch(() => [findDraft.target, findDraft.mode, findDraft.matchCase, findDraft.wholeWord, findDraft.dotAll].join('\u0000'), () => {
   findIndex.value = -1

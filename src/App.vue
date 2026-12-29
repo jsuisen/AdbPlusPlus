@@ -9,6 +9,7 @@ import { useConfig } from './composables/useConfig'
 import { useApk } from './composables/useApk'
 import { useMedia } from './composables/useMedia'
 import { useLogcat } from './composables/useLogcat'
+import { useLogWindow } from './composables/useLogWindow'
 import { useActions } from './composables/useActions'
 import { useDeviceinfo } from './composables/useDeviceinfo'
 import { useUi } from './composables/useUi'
@@ -72,13 +73,14 @@ function sbtnMode(it) {
   return it.danger ? 'danger' : it.modal ? 'modal' : ''
 }
 
-const { COLOR_PRESETS, aboutOpen, activeLogSerial, activeMainTab, activityAuto, activityFilter, activityInterval, activityList, activityListFiltered, activityLoading, activityRunning, alwaysOnTop, appPkg, autoscroll, capturing, cmdGroup, cmdGroups, cmdOutput, cfg, collapsedSidebar, colorEditIndex, ctxMenu, currentLogErr, currentRunning, deviceAlias, deviceClockActive, deviceClockOk, deviceClockSerial, deviceClockText, deviceInfo, deviceInfoLoading, devices, displayCmds, dumpsysOut, dumpsysService, editingNoteId, effectiveSidebarGroups, filterHistoryOpen, findHighlightVars, findHitsByLine, fmtMB, fmtRss, getpropFilter, getpropList, getpropListFiltered, getpropLoading, groupOpen, lastMsg, levelFilter, lockTopPkg, logEl, logFontStyle, managing, maximized, mergedView, newCmdArgs, newCmdGroup, newCmdIgnore, newCmdName, processAuto, processFilter, processInterval, processList, processListFiltered, processLoading, processRunning, procs, procsLoading, procFilterByPkg, procOptions, quickCommands, quickbarVisible, recording, regexFilter, runningMap, screenshotting, selectedProc, selectedSerial, serviceAuto, serviceFilter, serviceInterval, serviceList, serviceListFiltered, serviceLoading, serviceRunning, settingsOpen, tagFilter, tagHistory, tagWholeWord, terminalAddOpen, terminalCtxIndex, terminalCtxPos, terminalDeleteIndex, terminalEditIndex, terminalNewName, terminalNewPath, terminalNewShell, terminalShortcuts, textFilter, textHistory, threadAuto, threadFilter, threadInterval, threadList, threadListFiltered, threadLoading, threadRunning, toastMsg, toastShow, updateInfo, wrapLines, manualProcMap } = State
+const { COLOR_PRESETS, aboutOpen, activeLogSerial, activeMainTab, activityAuto, activityFilter, activityInterval, activityList, activityListFiltered, activityLoading, activityRunning, alwaysOnTop, appPkg, autoscroll, capturing, cmdGroup, cmdGroups, cmdOutput, cfg, collapsedSidebar, colorEditIndex, ctxMenu, currentLogErr, currentRunning, deviceAlias, deviceClockActive, deviceClockOk, deviceClockSerial, deviceClockText, deviceInfo, deviceInfoLoading, devices, displayCmds, dumpsysOut, dumpsysService, editingNoteId, effectiveSidebarGroups, filterHistoryOpen, findHighlightVars, findHitsByLine, fmtMB, fmtRss, getpropFilter, getpropList, getpropListFiltered, getpropLoading, groupOpen, lastMsg, levelFilter, lockTopPkg, logEl, logFontStyle, logSelectAll, logWinBottomPad, logWinRows, logWinTopPad, managing, maximized, mergedView, newCmdArgs, newCmdGroup, newCmdIgnore, newCmdName, processAuto, processFilter, processInterval, processList, processListFiltered, processLoading, processRunning, procs, procsLoading, procFilterByPkg, procOptions, quickCommands, quickbarVisible, recording, regexFilter, runningMap, screenshotting, selectedProc, selectedSerial, serviceAuto, serviceFilter, serviceInterval, serviceList, serviceListFiltered, serviceLoading, serviceRunning, settingsOpen, tagFilter, tagHistory, tagWholeWord, terminalAddOpen, terminalCtxIndex, terminalCtxPos, terminalDeleteIndex, terminalEditIndex, terminalNewName, terminalNewPath, terminalNewShell, terminalShortcuts, textFilter, textHistory, threadAuto, threadFilter, threadInterval, threadList, threadListFiltered, threadLoading, threadRunning, toastMsg, toastShow, updateInfo, wrapLines, manualProcMap } = State
 const { collapseAll, disconnectDevice, displayName, expandAll, openConnectModal, openDeviceMenu, reconnectDevice, refreshDevices, runAction, selectDevice, toggleGroup } = useDevices()
 const { saveCfg, addFilterHistory, removeFilterHistory } = useConfig()
 const { askDelete: askDeleteTerminal, cancelDelete: cancelDeleteTerminal, closeCtx: closeTerminalCtx, confirmDelete: confirmDeleteTerminal, launchShortcut: launchTerminalShortcut, openAdd: openTerminalAdd, openCtx: openTerminalCtx, openEdit: openEditTerminal } = useTerminal()
 const { parseLocal } = useApk()
 
 const { clearKeywordFilter, clearLogs, browseLogDir, clearTagFilter, closeCtxMenu, commitNote, copySelection, editNote, exportLogs, findSegsFor, formatLogLine, onLogContextMenu, onLogKey, onLogMouseDown, onLogScrollSave, onLogWheel, onNoteInput, onNoteKey, onWheel, openFindFromCtx, openFindWindow, openFmt, openQuickFilter, refreshProcs, scrollToTop, selectAllLogs, toggleLatest, toggleLogcat } = useLogcat()
+const { syncLogWindow } = useLogWindow()
 
 // 锁定顶层包时用户在下拉里手动选包 = 主动解除锁定；选中的值直接作为新过滤条件（AS 同理：手动选包即退出跟随）。
 function onProcSelectChange(v) {
@@ -199,6 +201,7 @@ function caretRangeFromPoint(x, y) {
 function onLogClick(ev) {
   const el = logEl.value
   if (!el) return
+  if (logSelectAll.value) logSelectAll.value = false
   // 先判定是否点在底部预留空白区(logview-tail)：这里 user-select:none，caretRangeFromPoint 返回 null，
   // 真实选区放不进去；若放任选区留在区外，随后的 selectionchange 会让 syncCaretFromSel
   // 误判「选区离开日志区」而关掉视觉光标 —— 表现为「点底部没有闪动光标」。
@@ -221,12 +224,19 @@ function onLogClick(ev) {
   // 这样既保住光标，又让回车 / 方向键仍从末尾开始（与 insertTailNote 语义一致）。
   if (inTail) {
     logCaret.pinned = true
-    // 取最后一条日志/注释行的可定位文本节点；找不到则退而求其次用 logview 自身
+    // 取最后一条日志/注释行的可定位文本节点；虚拟化下末尾行通常已挂载，但窗口复用/极端情况
+    // 可能未挂载，先按全量显示行的末行 id 找 DOM，找不到再退回已挂载的最后一行，仍无则用 logview 自身
     let anchorNode = el
     let anchorOffset = 0
-    const rows = el.querySelectorAll('.logline, .note-line')
-    if (rows.length) {
-      const last = rows[rows.length - 1]
+    const mounted = el.querySelectorAll('.logline, .note-line')
+    let last = null
+    const view = mergedView.value
+    if (view.length) {
+      const lastId = String(view[view.length - 1].id).replace(/\\/g, '\\\\').replace(/"/g, '\\"')
+      last = el.querySelector('[data-log-id="' + lastId + '"]')
+    }
+    if (!last && mounted.length) last = mounted[mounted.length - 1]
+    if (last) {
       const walker = document.createTreeWalker(last, NodeFilter.SHOW_TEXT)
       let n
       while ((n = walker.nextNode())) { anchorNode = n; anchorOffset = n.textContent.length }
@@ -287,6 +297,7 @@ function syncCaretFromSel() {
 function onLogScroll() {
   onLogScrollSave()
   syncCaretFromSel()
+  syncLogWindow()
 }
 function onSelectionChange() {
   syncCaretFromSel()
@@ -550,8 +561,9 @@ onBeforeUnmount(() => { if (getpropTimer) clearInterval(getpropTimer) })
             <div class="logview" :class="{ nowrap: !wrapLines }" :style="[logFontStyle, findHighlightVars]" ref="logEl" tabindex="-1" @keydown="onLogKey" @scroll="onLogScroll" @wheel="onLogWheel" @mousedown="onLogMouseDown" @contextmenu="onLogContextMenu($event)" @click="onLogClick">
             <div v-if="logCaret.visible" class="log-caret" :style="{ left: logCaret.x + 'px', top: logCaret.y + 'px' }"></div>
             <div v-if="!mergedView.length" class="muted">{{ t('log.emptyHint', { dev: activeLogSerial || t('common.device') }) }}</div>
-            <template v-for="e in mergedView" :key="e.id">
-              <div v-if="e.kind !== 'note'" class="logline" :class="{ 'find-line': findHitsByLine.has(e.id) }" :style="logLineStyle(e)" :data-log-id="e.id">
+            <div v-if="logWinTopPad > 0" class="log-pad logview-top-pad" :style="{ height: logWinTopPad + 'px' }" aria-hidden="true"></div>
+            <template v-for="e in logWinRows" :key="e.id">
+              <div v-if="e.kind !== 'note'" class="logline" :class="{ 'find-line': findHitsByLine.has(e.id), 'sel-all': logSelectAll }" :style="logLineStyle(e)" :data-log-id="e.id">
                 <template v-for="segs in [findSegsFor(e)]" :key="e.id + '-segs'">
                   <template v-if="segs">
                     <span v-for="(s, i) in segs" :key="i" :class="{ 'find-hit': s.hit, 'find-cur': s.cur }">{{ s.t }}</span>
@@ -559,7 +571,7 @@ onBeforeUnmount(() => { if (getpropTimer) clearInterval(getpropTimer) })
                   <template v-else>{{ formatLogLine(e) }}</template>
                 </template>
               </div>
-              <div v-else class="note-line" :class="{ editing: e.id === editingNoteId, 'find-line': findHitsByLine.has(e.id) }" :data-log-id="e.id" @click="editNote(e)">
+              <div v-else class="note-line" :class="{ editing: e.id === editingNoteId, 'find-line': findHitsByLine.has(e.id), 'sel-all': logSelectAll }" :data-log-id="e.id" @click="editNote(e)">
                 <span v-if="e.id !== editingNoteId" class="note-text" :title="t('log.noteHint')">
                   <template v-for="segs in [findSegsFor(e)]" :key="e.id + '-segs'">
                     <template v-if="segs">
@@ -572,6 +584,7 @@ onBeforeUnmount(() => { if (getpropTimer) clearInterval(getpropTimer) })
                           @keydown.stop="onNoteKey($event, e)" @input="onNoteInput($event, e)" @blur="commitNote(e)"></textarea>
               </div>
             </template>
+            <div v-if="logWinBottomPad > 0" class="log-pad logview-bottom-pad" :style="{ height: logWinBottomPad + 'px' }" aria-hidden="true"></div>
             <div class="logview-tail"></div>
           </div>
             </div><!-- /.log-body -->
@@ -579,7 +592,7 @@ onBeforeUnmount(() => { if (getpropTimer) clearInterval(getpropTimer) })
           <Teleport to="body">
             <div v-if="ctxMenu.visible" class="ctx-overlay" @click="closeCtxMenu" @contextmenu.prevent="closeCtxMenu">
               <div class="ctx-menu" :style="{ left: ctxMenu.x + 'px', top: ctxMenu.y + 'px' }" @click.stop>
-                <button class="ctx-item" :disabled="!ctxMenu.text" @click="copySelection">{{ t('common.copy') }}</button>
+                <button class="ctx-item" :disabled="!ctxMenu.text && !ctxMenu.all" @click="copySelection">{{ t('common.copy') }}</button>
                 <button class="ctx-item" @click="selectAllLogs">{{ t('log.selectAll') }}</button>
                 <button class="ctx-item" @click="openFindFromCtx">{{ t('common.search') }}</button>
                 <button class="ctx-item ctx-clear" @click="clearLogs(); ctxMenu.visible = false">{{ t('common.clear') }}</button>

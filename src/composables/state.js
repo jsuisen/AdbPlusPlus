@@ -6,6 +6,7 @@ export * from './state/core.js'
 export * from './state/ui.js'
 export * from './state/devices.js'
 export * from './state/logcat.js'
+export * from './state/logwin.js'
 export * from './state/logstyle.js'
 export * from './state/actions.js'
 // 分组哨兵：显式再导出一次，便于 barrel 覆盖检查与调用方检索（export * 已包含，显式优先不冲突）

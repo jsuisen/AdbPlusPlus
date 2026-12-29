@@ -233,7 +233,7 @@ async function exportLangTemplate() {
             <p class="muted small">{{ t('settings.themeDesc') }}</p>
             <div class="outdir-row">
               <span class="outdir-label">{{ t('settings.maxRender') }}</span>
-              <input class="font-input" type="number" min="1000" max="3000" step="1000" v-model.number="cfg.maxRender" @change="onMaxRenderChange" />
+              <input class="font-input" type="number" min="1000" max="50000" step="1000" v-model.number="cfg.maxRender" @change="onMaxRenderChange" />
             </div>
             <p class="muted small">{{ t('settings.maxRenderDesc') }}</p>
             <label class="switch-row">

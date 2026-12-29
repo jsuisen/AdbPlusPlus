@@ -8,11 +8,13 @@ import { escapeRegExp, LEVEL_PRI, matchLogLine, sortPkgs } from '../shared.js'
 // 内存中保留的日志行上限（单设备）
 export const MAX_BUFFER = 50000
 
-// 渲染层最多绘制的行（过滤后取尾部）；可被配置 maxRender 覆盖（见设置-通用）
-export const DEFAULT_MAX_RENDER = 3000
-// 渲染硬上限：主进程每 200ms 推一批日志，DOM 行数超过这个量级会让渲染主线程持续满载。
-// 配置值再大也只绘制这么多行；完整日志仍在 MAX_BUFFER 内存缓冲与自动落盘文件里。
-export const MAX_RENDER_HARD_CAP = 3000
+// 数据窗口上限（过滤后截取尾部参与显示的行数）；可被配置 maxRender 覆盖（见设置-通用）。
+// 日志窗口已改为「窗口化/虚拟渲染」：仅把视口附近的行挂载到 DOM，DOM 行数与 maxRender 解耦，
+// 因此该值只决定可回看的过滤后历史行数，不再决定 DOM 规模。
+export const DEFAULT_MAX_RENDER = 20000
+// 数据窗口硬上限：与内存缓冲上限 MAX_BUFFER 对齐（过滤后行数不可能超过缓冲行数）。
+// 配置值再大也只取这么多行；更早日志仍在自动落盘文件里。
+export const MAX_RENDER_HARD_CAP = 50000
 
 // 多设备并行：日志/运行状态/进程列表全部按 serial 分桶
 export const logsMap = reactive({})   // serial -> 设备日志行数组
@@ -279,7 +281,7 @@ export const exampleText = computed(() => {
 })
 
 // ---------- 日志区右键菜单 ----------
-export const ctxMenu = reactive({ visible: false, x: 0, y: 0, text: '' })
+export const ctxMenu = reactive({ visible: false, x: 0, y: 0, text: '', all: false })
 
 // ---------- 查找窗口 ----------
 export const findOpen = ref(false)
