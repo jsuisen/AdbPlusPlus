@@ -158,3 +158,29 @@ test('mergedView：注释锚定行滚出显示窗口后随日志滚出，不再�
     cfg.value.maxRender = prevMax
   }
 })
+
+test('maxRender 上限 1 亿：有效值收敛、缓冲上限随配置放大、极小值仍按原语义生效', async () => {
+  const m = await import('../src/composables/state/logcat.js')
+  const { cfg } = await import('../src/composables/state/core.js')
+  assert.equal(m.MAX_RENDER_HARD_CAP, 100000000)
+  assert.equal(m.MAX_RENDER_RECOMMENDED, 100000)
+  const prevMax = cfg.value.maxRender
+  try {
+    // 未配置/非法值回落默认 20000
+    cfg.value.maxRender = undefined
+    assert.equal(m.effectiveMaxRender.value, m.DEFAULT_MAX_RENDER)
+    // 小于 MAX_BUFFER 的值仍按原语义截取尾部（测试夹具依赖极小 maxRender）
+    cfg.value.maxRender = 3
+    assert.equal(m.effectiveMaxRender.value, 3)
+    assert.equal(m.logBufferLimit.value, m.MAX_BUFFER, '小 maxRender 时缓冲保底 MAX_BUFFER')
+    // 超过硬上限收敛到 1 亿
+    cfg.value.maxRender = 999999999999
+    assert.equal(m.effectiveMaxRender.value, m.MAX_RENDER_HARD_CAP)
+    // 调大后缓冲上限同步放大，避免「配置超过缓冲上限变空配置」
+    cfg.value.maxRender = 1000000
+    assert.equal(m.effectiveMaxRender.value, 1000000)
+    assert.equal(m.logBufferLimit.value, 1000000)
+  } finally {
+    cfg.value.maxRender = prevMax
+  }
+})

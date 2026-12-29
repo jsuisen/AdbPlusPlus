@@ -1,7 +1,7 @@
 // 由 split_app2.cjs 自动拆分生成（logcat）
 import { ref, reactive, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { t } from '@/i18n'
-import {MAX_BUFFER, TOP_PKG_POLL_MS, _noteSaveTimers, activeLogSerial, api, appLogEnabled, appPkg, autoLog, autoLogBufMap, autoLogMeta, autoscroll, beginBlockingBusy, cfg, ctxMenu, deviceLabel, displayLogs, editingNoteId, endBlockingBusy, ensureLogFilter, escapeRegExp, findBox, findCur, findDraft, findEl, findFocused, findHistory, findHitsByLine, findIndex, findMatches, findOpen, findPos, findSize, findSnap, findTargetInput, fmtDraft, fmtModalOpen, levelFilter, lockTopPkg, logEl, logErrMap, logFmt, logFont, logSelectAll, logsMap, mergedView, wrapLines, manualProcMap, nextLogId, nextNoteId, notesMap, pidPkgMap, procsMap, procsLoading, procFilterByPkg, qfOpen, qfTags, regexFilter, runningMap, scrollPosMap, selectedProc, tagFilter, tagWholeWord, textFilter, topPkgMap, ymd, ymdhms, showResult} from './state'
+import {TOP_PKG_POLL_MS, logBufferLimit, _noteSaveTimers, activeLogSerial, api, appLogEnabled, appPkg, autoLog, autoLogBufMap, autoLogMeta, autoscroll, beginBlockingBusy, cfg, ctxMenu, deviceLabel, displayLogs, editingNoteId, endBlockingBusy, ensureLogFilter, escapeRegExp, findBox, findCur, findDraft, findEl, findFocused, findHistory, findHitsByLine, findIndex, findMatches, findOpen, findPos, findSize, findSnap, findTargetInput, fmtDraft, fmtModalOpen, levelFilter, lockTopPkg, logEl, logErrMap, logFmt, logFont, logSelectAll, logsMap, mergedView, wrapLines, manualProcMap, nextLogId, nextNoteId, notesMap, pidPkgMap, procsMap, procsLoading, procFilterByPkg, qfOpen, qfTags, regexFilter, runningMap, scrollPosMap, selectedProc, tagFilter, tagWholeWord, textFilter, topPkgMap, ymd, ymdhms, showResult} from './state'
 import { escapeRegexTag, getCaretRect, sanitizeSerial, sortPkgs, unescapeRegexTag } from './shared'
 import { toast } from './useUi'
 import { saveCfg } from './useConfig'
@@ -38,7 +38,8 @@ function onData(payload) {
   let arr = logsMap[serial]
   if (!arr) { arr = []; logsMap[serial] = arr }
   for (const l of payload.batch) { l.id = nextLogId(); l.kind = 'log'; arr.push(l) }
-  if (arr.length > MAX_BUFFER) arr.splice(0, arr.length - MAX_BUFFER)
+  const bufLimit = logBufferLimit.value
+  if (arr.length > bufLimit) arr.splice(0, arr.length - bufLimit)
   onDataAutoLog(payload.batch, serial)
 }
 

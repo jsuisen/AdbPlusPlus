@@ -5,16 +5,30 @@ import { activeLogSerial } from './devices.js'
 import { cfg } from './core.js'
 import { escapeRegExp, LEVEL_PRI, matchLogLine, sortPkgs } from '../shared.js'
 
-// 内存中保留的日志行上限（单设备）
+// 内存中保留的日志行下限（单设备）：无论 maxRender 设多小，日志缓冲至少保留这么多行
+// （供注释锚定、过滤切换后回看等；实际缓冲上限见 logBufferLimit，随 maxRender 放大）。
 export const MAX_BUFFER = 50000
 
 // 数据窗口上限（过滤后截取尾部参与显示的行数）；可被配置 maxRender 覆盖（见设置-通用）。
 // 日志窗口已改为「窗口化/虚拟渲染」：仅把视口附近的行挂载到 DOM，DOM 行数与 maxRender 解耦，
 // 因此该值只决定可回看的过滤后历史行数，不再决定 DOM 规模。
 export const DEFAULT_MAX_RENDER = 20000
-// 数据窗口硬上限：与内存缓冲上限 MAX_BUFFER 对齐（过滤后行数不可能超过缓冲行数）。
-// 配置值再大也只取这么多行；更早日志仍在自动落盘文件里。
-export const MAX_RENDER_HARD_CAP = 50000
+// 数据窗口硬上限：面向其他用户开放到 1 亿行（实际可用行数受物理内存与浏览器布局坐标上限约束，
+// 界面与本文件均建议不超过 10 万行）。运行时内存缓冲会随 maxRender 放大到同量级（见 logBufferLimit）。
+export const MAX_RENDER_HARD_CAP = 100000000
+// 推荐上限：普通使用建议不超过 10 万行（用于文案/校验提示，不是硬限制）
+export const MAX_RENDER_RECOMMENDED = 100000
+
+// 生效的渲染窗口长度：配置值经上下界收敛（与旧实现一致，允许测试用极小值如 3 行）
+export const effectiveMaxRender = computed(() => {
+  const raw = Number(cfg.value.maxRender)
+  const v = Number.isFinite(raw) && raw > 0 ? raw : DEFAULT_MAX_RENDER
+  return Math.min(Math.round(v), MAX_RENDER_HARD_CAP)
+})
+
+// 渲染层单设备日志缓冲上限：至少 MAX_BUFFER，配置调大时同步放大，
+// 否则 maxRender 超过缓冲上限的部分只是无效配置
+export const logBufferLimit = computed(() => Math.max(MAX_BUFFER, effectiveMaxRender.value))
 
 // 多设备并行：日志/运行状态/进程列表全部按 serial 分桶
 export const logsMap = reactive({})   // serial -> 设备日志行数组
@@ -166,7 +180,7 @@ export const displayLogs = computed(() => {
   // 只有快照整体为空（首次拉取失败/尚未回来）才降级保行；快照里有任何应用进程时，
   // 查不到映射的日志行（典型是 system_server）必须丢弃，否则选中进程后仍混入别的进程日志。
   const allowUnknownPid = !!pkg && !!pidMap && Object.keys(pidMap).length === 0
-  const maxRender = Math.min(cfg.value.maxRender ?? DEFAULT_MAX_RENDER, MAX_RENDER_HARD_CAP)
+  const maxRender = effectiveMaxRender.value
   const key = [merged ? '1' : '0', lvl, tag, tagWhole ? '1' : '0', txt, regex ? '1' : '0', pkg, byPkg ? '1' : '0', allowUnknownPid ? '1' : '0'].join('\u0000')
   const ctx = {
     hasLvl: !!lvl, lvlPri: LEVEL_PRI[lvl],
@@ -198,14 +212,15 @@ export const displayLogs = computed(() => {
     for (let i = start; i < arr.length; i++) if (matchLogLine(arr[i], ctx)) displayCache.rows.push(arr[i])
     displayCache.lastId = arr[arr.length - 1].id
   }
-  // rows 只增不减会无界增长：按内存缓冲上限裁掉旧行，不影响尾部 maxRender 窗口
-  if (displayCache.rows.length > MAX_BUFFER) displayCache.rows.splice(0, displayCache.rows.length - MAX_BUFFER)
+  // rows 只增不减会无界增长：按渲染层缓冲上限（随 maxRender 放大）裁掉旧行，不影响尾部 maxRender 窗口
+  const bufLimit = logBufferLimit.value
+  if (displayCache.rows.length > bufLimit) displayCache.rows.splice(0, displayCache.rows.length - bufLimit)
   const rows = displayCache.rows
   // 关键：增量命中必须返回「新数组引用」。rows 是普通数组且被 displayCache 长期持有，
   // 当命中行数 < maxRender 时旧实现返回同一 rows 引用，Vue 的 computed 判定值未变化，
   // 不会通知 mergedView / 模板重渲染 —— 表现为窄过滤（如 ait_）下后续新日志「始终为空」，
   // 直到清空再填过滤条件改变 key 触发整表重建、换了引用才刷新。
-  // slice() 在命中行数 <= maxRender 时复制整个数组（上限受 MAX_BUFFER 约束，通常远小于此），
+  // slice() 在命中行数 <= maxRender 时复制整个数组（上限受 logBufferLimit 约束，大 maxRender 时按配置放大），
   // 行数 > maxRender 时只复制尾部窗口，代价可控。
   return rows.length > maxRender ? rows.slice(rows.length - maxRender) : rows.slice()
 })

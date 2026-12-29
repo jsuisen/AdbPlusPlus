@@ -25,7 +25,7 @@ import SidebarConfigPanel from '../SidebarConfigPanel.vue'
 
 const {
   settingsOpen, settingsTab, levelList, logColors, logColorBold, logBgColors, logBgOn,
-  autoLog, cfg, appLogEnabled, globalColorRulesView,
+  autoLog, cfg, appLogEnabled, globalColorRulesView, MAX_RENDER_HARD_CAP,
   logFont, fontQuery, fontPickerOpen, filteredFonts, logFontStyle,
   tagHistory, textHistory, api, showResult
 } = State
@@ -233,7 +233,7 @@ async function exportLangTemplate() {
             <p class="muted small">{{ t('settings.themeDesc') }}</p>
             <div class="outdir-row">
               <span class="outdir-label">{{ t('settings.maxRender') }}</span>
-              <input class="font-input" type="number" min="1000" max="50000" step="1000" v-model.number="cfg.maxRender" @change="onMaxRenderChange" />
+              <input class="font-input" type="number" min="1000" :max="MAX_RENDER_HARD_CAP" step="1000" v-model.number="cfg.maxRender" @change="onMaxRenderChange" />
             </div>
             <p class="muted small">{{ t('settings.maxRenderDesc') }}</p>
             <label class="switch-row">

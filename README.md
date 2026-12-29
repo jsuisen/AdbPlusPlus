@@ -24,7 +24,7 @@ References: Android Studio Logcat / Android Turbo Tools / SecureCRT / Notepad++ 
 - Log level colors (text / background / bold) plus coloring by content keyword (global rules + session rules, session takes precedence); configurable display format for date / pid / package name / Tag.
 - Find (Ctrl+F, floating non-obstructive window), word-wrap toggle, export to `.log`, and auto-save to disk.
 - Press Enter inside the log to insert a note line; a single click places the caret (collapsed selection), arrow keys move the caret, Ctrl+↑/↓ scrolls line by line, Ctrl+←/→ moves by word; behavior can be toggled in Settings - Window.
-- Rendering strategy: the full log is cached in memory; after filtering only the last `maxRender` lines form the data window (default 20000, hard cap 50000). The log view uses windowed rendering and mounts only rows near the viewport, so DOM size stays decoupled from total line count and logs far beyond 3000 lines scroll smoothly.
+- Rendering strategy: the full log is cached in memory; after filtering only the last `maxRender` lines form the data window (default 20000, hard cap 100,000,000, 100,000 recommended). The log view uses windowed rendering and mounts only rows near the viewport, so DOM size stays decoupled from total line count and logs far beyond 3000 lines scroll smoothly.
 - Wheel control: vertical wheel speed is configurable (0.25~99, 1.0 by default); scrolling down once at the log end re-locks bottom follow, scrolling up still cancels follow.
 
 ### Device info & diagnostics
@@ -71,7 +71,7 @@ Windows 平台的工程级 ADB 桌面工具。Electron 37 + Vue 3，专注日志
 - 日志级别颜色（文本/背景/加粗）+ 按内容关键字上色（全局规则 + 会话规则，会话优先）；显示格式可配日期 / pid / 包名 / Tag。
 - 查找（Ctrl+F，浮动非遮挡窗口）、换行开关、导出 `.log`、自动保存到磁盘。
 - 日志内可回车插入注释行；单击定位光标（折叠选区），方向键移动光标、Ctrl+↑/↓ 逐行滚窗、Ctrl+←/→ 按词移动，行为可在「设置 - 窗口属性」切换。
-- 渲染策略：全量缓存在内存，过滤后只取尾部 `maxRender` 行作为数据窗口（默认 20000，硬上限 50000）；日志窗口采用窗口化渲染，只把视口附近的行挂载到 DOM，DOM 规模与总行数解耦，超过 3000 行也能流畅滚动。
+- 渲染策略：全量缓存在内存，过滤后只取尾部 `maxRender` 行作为数据窗口（默认 20000，硬上限 1 亿，建议不超过 10 万）；日志窗口采用窗口化渲染，只把视口附近的行挂载到 DOM，DOM 规模与总行数解耦，超过 3000 行也能流畅滚动。
 - 滚轮控制：日志区竖向滚轮速度可调（0.25~99 倍，默认 1.0）；贴底后再向下滚一下重新锁定底部跟随，上滚仍会取消跟随。
 
 ### 设备信息与检测
@@ -117,7 +117,7 @@ Windows 平台的工程級 ADB 桌面工具。Electron 37 + Vue 3，專注日誌
 - 日誌級別顏色（文字/背景/粗體）+ 按內容關鍵字上色（全域規則 + 工作階段規則，工作階段優先）；顯示格式可設定日期 / pid / 包名 / Tag。
 - 尋找（Ctrl+F，浮動非遮擋視窗）、換行開關、匯出 `.log`、自動儲存至磁碟。
 - 日誌內可按 Enter 插入註解行；單擊定位游標（收合選取範圍），方向鍵移動游標、Ctrl+↑/↓ 逐行捲動視窗、Ctrl+←/→ 按詞移動，行為可於「設定 - 視窗屬性」切換。
-- 渲染策略：全量快取在記憶體，篩選後只取尾部 `maxRender` 行作為資料視窗（預設 20000，硬上限 50000）；日誌視窗採用視窗化渲染，只把視口附近的行掛載到 DOM，DOM 規模與總行數解耦，超過 3000 行也能流暢捲動。
+- 渲染策略：全量快取在記憶體，篩選後只取尾部 `maxRender` 行作為資料視窗（預設 20000，硬上限 1 億，建議不超過 10 萬）；日誌視窗採用視窗化渲染，只把視口附近的行掛載到 DOM，DOM 規模與總行數解耦，超過 3000 行也能流暢捲動。
 - 滾輪控制：日誌區垂直滾輪速度可調（0.25~99 倍，預設 1.0）；貼底後再向下滾一下會重新鎖定底部跟隨，向上滾仍會取消跟隨。
 
 ### 裝置資訊與偵測
@@ -163,7 +163,7 @@ Windows プラットフォーム向けのエンジニアリンググレード AD
 - ログレベルの色（文字／背景／太字）＋ 内容キーワードによる着色（グローバルルール ＋ セッションルール、セッションが優先）。表示形式は日付 / pid / パッケージ名 / Tag を設定可能。
 - 検索（Ctrl+F、フローティングの非遮蔽ウィンドウ）、折り返し切り替え、`.log` へのエクスポート、ディスクへの自動保存。
 - ログ内で Enter キーによりコメント行を挿入可能。シングルクリックでカーソルを配置（選択範囲を折りたたむ）、方向キーでカーソル移動、Ctrl+↑/↓ で行単位のスクロール、Ctrl+←/→ で単語単位の移動。動作は「設定 - ウィンドウプロパティ」で切り替え可能です。
-- レンダリング戦略：全量をメモリにキャッシュし、フィルタリング後は末尾の `maxRender` 行をデータウィンドウとして扱います（デフォルト 20000、上限 50000 行）。ログビューはウィンドウ化レンダリングでビューポート付近の行のみを DOM にマウントするため、DOM サイズは総行数から切り離され、3000 行を超えてもスムーズにスクロールできます。
+- レンダリング戦略：全量をメモリにキャッシュし、フィルタリング後は末尾の `maxRender` 行をデータウィンドウとして扱います（デフォルト 20000、上限 1 億行、推奨は 10 万行以内）。ログビューはウィンドウ化レンダリングでビューポート付近の行のみを DOM にマウントするため、DOM サイズは総行数から切り離され、3000 行を超えてもスムーズにスクロールできます。
 - ホイール操作：ログ領域の縦スクロール速度を調整可能（0.25~99 倍、デフォルト 1.0）。末尾までスクロールした状態でもう一度下へ回すと最下部追従を再ロックし、上へ回すと追従を解除します。
 
 ### デバイス情報と検出
@@ -209,7 +209,7 @@ Windows 플랫폼용 엔지니어링급 ADB 데스크톱 도구입니다. Electr
 - 로그 레벨 색상(텍스트/배경/굵게) + 내용 키워드별 색상 지정(전역 규칙 + 세션 규칙, 세션 우선); 표시 형식은 날짜 / pid / 패키지명 / Tag를 설정할 수 있습니다.
 - 검색(Ctrl+F, 떠 있는 비차단 창), 줄바꿈 전환, `.log` 내보내기, 디스크 자동 저장을 지원합니다.
 - 로그 내에서 Enter로 주석 줄을 삽입할 수 있습니다. 단일 클릭으로 커서 위치 지정(선택 영역 접기), 방향키로 커서 이동, Ctrl+↑/↓로 줄 단위 스크롤, Ctrl+←/→로 단어 단위 이동하며, 동작은 「설정 - 창 속성」에서 전환할 수 있습니다.
-- 렌더링 전략: 전체 데이터를 메모리에 캐시하고, 필터링 후 뒤쪽 `maxRender`줄을 데이터 창으로 사용합니다(기본값 20000, 상한 50000줄). 로그 뷰는 창화 렌더링으로 뷰포트 근처의 행만 DOM에 마운트하므로 DOM 규모가 전체 줄 수와 분리되어 3000줄을 넘어도 부드럽게 스크롤됩니다.
+- 렌더링 전략: 전체 데이터를 메모리에 캐시하고, 필터링 후 뒤쪽 `maxRender`줄을 데이터 창으로 사용합니다(기본값 20000, 상한 1억 줄, 권장 10만 줄 이하). 로그 뷰는 창화 렌더링으로 뷰포트 근처의 행만 DOM에 마운트하므로 DOM 규모가 전체 줄 수와 분리되어 3000줄을 넘어도 부드럽게 스크롤됩니다.
 - 휠 조작: 로그 영역의 세로 스크롤 속도를 조절할 수 있습니다(0.25~99배, 기본값 1.0). 맨 아래에서 한 번 더 아래로 스크롤하면 하단 고정 추적이 다시 잠기며, 위로 스크롤하면 추적이 해제됩니다.
 
 ### 디바이스 정보 및 감지
@@ -255,7 +255,7 @@ Références : Android Studio Logcat / Android Turbo Tools / SecureCRT / Notepad
 - Couleurs par niveau de journal (texte / arrière-plan / gras) + coloration par mot-clé de contenu (règles globales + règles de session, priorité à la session) ; format d'affichage configurable : date / pid / nom de package / Tag.
 - Recherche (Ctrl+F, fenêtre flottante non obstructive), bascule de retour à la ligne, export `.log`, sauvegarde automatique sur le disque.
 - Insertion de lignes de commentaire par Entrée dans le journal ; clic simple pour positionner le curseur (repli de la sélection), déplacement du curseur par les touches directionnelles, défilement ligne par ligne avec Ctrl+↑/↓, déplacement mot par mot avec Ctrl+←/→, comportement commutable dans « Paramètres - Propriétés de la fenêtre ».
-- Stratégie de rendu : mise en cache intégrale en mémoire ; après filtrage, seules les `maxRender` dernières lignes constituent la fenêtre de données (20000 par défaut, plafond 50000). La vue des journaux utilise un rendu fenêtré et ne monte que les lignes proches du viewport : la taille du DOM est découplée du nombre total de lignes, ce qui permet un défilement fluide bien au-delà de 3000 lignes.
+- Stratégie de rendu : mise en cache intégrale en mémoire ; après filtrage, seules les `maxRender` dernières lignes constituent la fenêtre de données (20000 par défaut, plafond 100 000 000, 100 000 recommandé). La vue des journaux utilise un rendu fenêtré et ne monte que les lignes proches du viewport : la taille du DOM est découplée du nombre total de lignes, ce qui permet un défilement fluide bien au-delà de 3000 lignes.
 - Contrôle de la molette : vitesse de défilement vertical configurable dans la zone des journaux (0,25~99, valeur par défaut 1,0). Un nouveau défilement vers le bas en fin de journal verrouille à nouveau le suivi du bas ; vers le haut, il annule le suivi.
 
 ### Informations et détection de l'appareil
@@ -301,7 +301,7 @@ Referencia: Android Studio Logcat / Android Turbo Tools / SecureCRT / Notepad++ 
 - Colores por nivel de registro (texto / fondo / negrita) + coloreado por palabra clave del contenido (reglas globales + reglas de sesión, con prioridad de las reglas de sesión); formato de visualización configurable con fecha / pid / nombre de paquete / Tag.
 - Búsqueda (Ctrl+F, ventana flotante no obstructiva), ajuste de línea activable, exportación a `.log` y guardado automático en disco.
 - Inserción de líneas de comentario con Intro dentro de los registros; clic para colocar el cursor (contraer la selección), teclas de flecha para mover el cursor, Ctrl+↑/↓ para desplazar la ventana línea por línea, Ctrl+←/→ para moverse por palabras; el comportamiento se puede cambiar en «Ajustes - Propiedades de la ventana».
-- Estrategia de renderizado: se almacena todo en caché en memoria y, tras filtrar, solo las últimas `maxRender` líneas forman la ventana de datos (20000 por defecto, máximo 50000). La vista de registros usa renderizado por ventana y solo monta las filas cercanas al viewport, de modo que el tamaño del DOM queda desacoplado del total de líneas y se puede desplazar con fluidez más allá de 3000 líneas.
+- Estrategia de renderizado: se almacena todo en caché en memoria y, tras filtrar, solo las últimas `maxRender` líneas forman la ventana de datos (20000 por defecto, máximo 100.000.000, recomendado hasta 100.000). La vista de registros usa renderizado por ventana y solo monta las filas cercanas al viewport, de modo que el tamaño del DOM queda desacoplado del total de líneas y se puede desplazar con fluidez más allá de 3000 líneas.
 - Control de la rueda: velocidad de desplazamiento vertical configurable en el área de registros (0.25~99, valor predeterminado 1.0). Al llegar al final, una nueva pasada hacia abajo vuelve a fijar el seguimiento del final; hacia arriba lo cancela.
 
 ### Información y detección del dispositivo
@@ -347,7 +347,7 @@ Referencia: Android Studio Logcat / Android Turbo Tools / SecureCRT / Notepad++ 
 - Цвета уровней логов (текст/фон/полужирный) + окраска по ключевым словам в содержимом (глобальные правила + правила сессии, приоритет у сессии); настраиваемый формат отображения: дата / pid / имя пакета / Tag.
 - Поиск (Ctrl+F, плавающее окно, не перекрывающее содержимое), переключатель переноса строк, экспорт в `.log`, автоматическое сохранение на диск.
 - Внутри лога можно вставить строку-комментарий нажатием Enter; одиночный щелчок позиционирует курсор (сворачивая выделение), стрелки перемещают курсор, Ctrl+↑/↓ прокручивают окно по строкам, Ctrl+←/→ перемещают по словам; поведение переключается в «Настройки — Свойства окна».
-- Стратегия рендеринга: полный объём кэшируется в памяти, после фильтрации данные ограничиваются последними `maxRender` строками (по умолчанию 20000, жёсткий предел 50000). Представление журнала использует оконный рендеринг и монтирует в DOM только строки рядом с областью просмотра, поэтому размер DOM не зависит от общего числа строк, и прокрутка остаётся плавной далеко за пределами 3000 строк.
+- Стратегия рендеринга: полный объём кэшируется в памяти, после фильтрации данные ограничиваются последними `maxRender` строками (по умолчанию 20000, жёсткий предел 100 000 000, рекомендуется не более 100 000). Представление журнала использует оконный рендеринг и монтирует в DOM только строки рядом с областью просмотра, поэтому размер DOM не зависит от общего числа строк, и прокрутка остаётся плавной далеко за пределами 3000 строк.
 - Управление колёсиком: скорость вертикальной прокрутки в области логов настраивается (0.25~99, по умолчанию 1.0). Повторная прокрутка вниз у самого нижнего края снова включает режим следования за нижним краем; прокрутка вверх его отключает.
 
 ### Информация об устройстве и диагностика
@@ -393,7 +393,7 @@ Windows پلیٹ فارم کے لیے انجینئرنگ گریڈ کا ایک AD
 - لاگ کی سطح کے رنگ (متن / پس منظر / بولڈ) + مواد کے کلیدی الفاظ کے مطابق رنگ (عالمی اصول + سیشن اصول، سیشن کو ترجیح)؛ ڈسپلے فارمیٹ قابلِ ترتیب: تاریخ / pid / پیکج نام / Tag۔
 - تلاش (Ctrl+F، تیرتی ہوئی ونڈو جو رکاوٹ نہیں بنتی)، لائن توڑنے کا سوئچ، `.log` برآمد کرنا، ڈسک پر خودکار محفوظ کرنا۔
 - لاگ کے اندر Enter سے تبصرے کی لائن شامل کی جا سکتی ہے؛ ایک کلک سے کرسر وہاں ٹھہرتا ہے (منتخب حصہ سمیٹ کر)، تیر کی کلیدوں سے کرسر حرکت کرتا ہے، Ctrl+↑/↓ سے ایک ایک لائن اسکرول ہوتی ہے، Ctrl+←/→ سے لفظ بہ لفظ آگے بڑھتا ہے، یہ رویہ «ترتیبات - ونڈو خصوصیات» میں تبدیل کیا جا سکتا ہے۔
-- رینڈرنگ کی حکمتِ عملی: پورا مواد میموری میں محفوظ رہتا ہے؛ فلٹر کے بعد صرف آخری `maxRender` لائنیں ڈیٹا ونڈو بنتی ہیں (پہلے سے طے شدہ 20000، سخت حد 50000)۔ لاگ ویو ونڈوڈ رینڈرنگ استعمال کرتا ہے اور صرف ویوپورٹ کے قریب کی لائنیں DOM میں لگاتا ہے، اس لیے DOM کا حجم کل لائنوں سے آزاد رہتا ہے اور 3000 سے زیادہ لائنوں پر بھی اسکرول ہموار رہتا ہے۔
+- رینڈرنگ کی حکمتِ عملی: پورا مواد میموری میں محفوظ رہتا ہے؛ فلٹر کے بعد صرف آخری `maxRender` لائنیں ڈیٹا ونڈو بنتی ہیں (پہلے سے طے شدہ 20000، سخت حد 100,000,000، تجویز کردہ 100,000 تک)۔ لاگ ویو ونڈوڈ رینڈرنگ استعمال کرتا ہے اور صرف ویوپورٹ کے قریب کی لائنیں DOM میں لگاتا ہے، اس لیے DOM کا حجم کل لائنوں سے آزاد رہتا ہے اور 3000 سے زیادہ لائنوں پر بھی اسکرول ہموار رہتا ہے۔
 - اسکرول وہیل کا کنٹرول: لاگ ایریا میں عمودی اسکرول کی رفتار قابلِ ترتیب ہے (0.25~99 گنا، پہلے سے طے شدہ 1.0)۔ آخر تک پہنچنے کے بعد ایک بار مزید نیچے اسکرول کرنے پر نیچے کی پیروی دوبارہ قائم ہوتی ہے، اُوپر اسکرول کرنے پر ختم ہو جاتی ہے۔
 
 ### ڈیوائس کی معلومات اور جانچ
@@ -508,7 +508,7 @@ NSIS 配置为非一键安装，允许选安装目录并创建桌面快捷方式
 
 ## 已知限制
 
-- 日志为全量内存缓冲 + 尾部截取作为数据窗口（`maxRender` 默认 20000、最大 50000 行）+ 窗口化渲染（只挂载视口附近行）；更早日志仍在内存缓冲与自动落盘文件中。
+- 日志为全量内存缓冲 + 尾部截取作为数据窗口（`maxRender` 默认 20000、上限 1 亿行、建议不超过 10 万行）+ 窗口化渲染（只挂载视口附近行）；更早日志仍在内存缓冲与自动落盘文件中。
 - 自定义背景透明度调低会增加日志滚动时的渲染开销；行内级别色与内容规则色为实色，不受分区透明度影响。
 - 录屏依赖设备 `screenrecord`：单段硬上限 180 秒、不采音频、DRM 保护内容录出来是黑屏。程序按每段 170 秒自动收尾、pull 到本机并续下一段，因此总时长不受 180 秒限制；各段是独立 MP4 文件，未内置 ffmpeg 拼接，需要单个长视频须自行合并。段时长可用环境变量 `ADBPP_RECORD_SEGMENT_SEC`（5~170）覆盖，便于短时验证。
 - 抓包要求设备已预装 `tcpdump`；`su -c` 提权模式还要求设备已 root 且存在 `su`。
