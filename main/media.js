@@ -222,10 +222,15 @@ function isPng(buf) {
     buf[4] === 0x0d && buf[5] === 0x0a && buf[6] === 0x1a && buf[7] === 0x0a
 }
 
+function isJpeg(buf) {
+  return !!buf && buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff
+}
+
 // 截图统一入口：优先 exec-out screencap -p（二进制直出、不落盘）；
 // 老设备（如 Android 4.4 / API19）adbd 不支持 exec-out，adb stderr 报 error: closed
-// （Node close 事件给出 exit=4294967295），回退「设备端 shell 重定向落盘 -> adb pull -> 清理」，
-// 绕开老 adbd 对 shell stdout 的 \r\n 转换，保证拿到原始 PNG。
+// （Node close 事件给出 exit=4294967295）；且部分定制 screencap 的 stdout 模式输出全透明 PNG，
+// 只有带输出文件路径参数才正常出图（可能忽略 -p 写成 JPEG）。
+// 故回退「screencap -p <设备路径> -> adb pull -> 清理」，并在主进程统一归一化为 PNG。
 async function captureScreenshotPng(serial) {
   const direct = await new Promise((resolve) => {
     const p = spawn(resolveTool('adb.exe'), ['-s', serial, 'exec-out', 'screencap', '-p'], { windowsHide: true })
@@ -244,8 +249,8 @@ async function captureScreenshotPng(serial) {
   const localTmp = path.join(os.tmpdir(), 'adbtool_shot_' + tag + '.png')
   try {
     await run('adb.exe', ['-s', serial, 'shell', 'rm', '-f', devPath]).catch(() => {})
-    // adb shell 会把 shell 后参数拼成设备端命令行；spawn 本机仍是参数数组，devPath 为本地生成的安全路径
-    const w = await run('adb.exe', ['-s', serial, 'shell', 'screencap -p > ' + devPath])
+    // 文件路径必须作为 screencap 参数传入，不能改用 shell 重定向（该设备 stdout 模式输出全透明图）
+    const w = await run('adb.exe', ['-s', serial, 'shell', 'screencap', '-p', devPath])
     if (w.code !== 0) {
       throw new Error('screencap 失败，exit=' + w.code + (w.err.trim() ? '：' + w.err.trim() : '') +
         '（exec-out exit=' + direct.code + (direct.err.trim() ? '：' + direct.err.trim() : '') + '）')
@@ -255,8 +260,12 @@ async function captureScreenshotPng(serial) {
       throw new Error('截图 pull 失败，exit=' + pull.code + (pull.err.trim() ? '：' + pull.err.trim() : ''))
     }
     const buf = fs.readFileSync(localTmp)
-    if (!isPng(buf)) throw new Error('截图文件不是合法 PNG')
-    return buf
+    if (!isPng(buf) && !isJpeg(buf)) throw new Error('截图文件不是合法 PNG/JPEG 图像')
+    if (isPng(buf)) return buf
+    // 定制 screencap 忽略 -p 写出 JPEG：用 Electron nativeImage 解码并转 PNG，保持输出契约统一
+    const img = nativeImage.createFromBuffer(buf)
+    if (img.isEmpty()) throw new Error('截图 JPEG 解码失败')
+    return img.toPNG()
   } finally {
     await run('adb.exe', ['-s', serial, 'shell', 'rm', '-f', devPath]).catch(() => {})
     try { fs.unlinkSync(localTmp) } catch {}
