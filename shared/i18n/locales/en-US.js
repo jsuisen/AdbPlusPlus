@@ -485,6 +485,8 @@ export default {
   'settings.autoReconnectHint': 'Network devices are reconnected automatically after an unexpected disconnect, until online again. Manual close / disconnect / cancel is never auto-reconnected. USB devices require replugging.',
   'settings.autoReconnectInterval': 'Retry interval (seconds)',
   'settings.autoReconnectIntervalHint': '1~3600 seconds, 5 by default; the next retry follows the latest interval.',
+  'settings.debugClickToast': 'Debug mode: show button click feedback (off by default)',
+  'settings.debugClickToastHint': 'When enabled, clicking a sidebar button pops up a "Clicked: xxx" hint; when disabled nothing pops up. Affects only debug feedback, not operation result notifications.',
   'settings.configPath': 'Config file path',
   'settings.historyMax': 'Max entries per filter',
   'settings.historyAdd': 'Add one manually',

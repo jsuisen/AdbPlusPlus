@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Русский — 完整词条（709 条）；占位符与内置基准一致。 -->
+<!-- Русский — 完整词条（1188 条）；占位符与内置基准一致。 -->
 <resources locale="ru-RU" name="Русский" fallback="en-US">
   <string name="about.checkUpdate">Проверить обновления</string>
   <string name="about.desc">ADB++ — десктопный инструмент ADB</string>
@@ -1179,4 +1179,23 @@
   <string name="mirror.touchOff">Касания недоступны (устройство без сенсорного экрана)</string>
   <string name="mirror.frames">Кадры</string>
   <string name="mirror.noFramesHint">Работает, но кадры не поступают: на устройствах со статичным экраном кадры идут только при изменении — коснитесь экрана или нажмите пульт</string>
+  <string name="settings.recordDir">Каталог сохранения записей</string>
+  <string name="settings.recordDirDesc">Общий каталог для сегментной записи API19 и записи scrcpy API&gt;=21; если оставить пустым, используется общий каталог вывода {dir}. При каждой записи автоматически создаётся подпапка screenrecord_&lt;метка времени&gt;, а после остановки перечисляются все пути сегментов.</string>
+  <string name="status.recordingSegment">Запись… сегмент {n} (автопродолжение, 170 с на сегмент)</string>
+  <string name="status.recordSegmentSaved">Сегмент {n} сохранён</string>
+  <string name="toast.recordSegmentsSaved">Запись сохранена, сегменты:</string>
+  <string name="toast.recordNoSegments">Запись завершена, но ни один сегмент не сохранён</string>
+  <string name="toast.recordWatchdog">Сработал предохранитель длительности сегмента, завершается текущий сегмент</string>
+  <string name="toast.recordSigintDiag">Остановка записи: </string>
+  <string name="toast.recordSegmentError">Ошибка сегментной записи: </string>
+  <string name="mirror.recordWithMirror">Записывать во время дублирования</string>
+  <string name="mirror.recordHint">Можно отметить только до начала дублирования; режим scrcpy сохраняет MP4 при остановке дублирования, API19 записывает отдельно через screenrecord</string>
+  <string name="mirror.recording">Запись</string>
+  <string name="mirror.recordPath">Вывод записи: </string>
+  <string name="mirror.recordHintScrcpy">Встроенная запись scrcpy; MP4 сохраняется при остановке дублирования</string>
+  <string name="mirror.recordHintLegacy">Отдельная запись screenrecord, до 3 минут на сегмент</string>
+  <string name="toast.mirrorRecordSaved">Запись дублирования сохранена: </string>
+  <string name="toast.mirrorRecordFailed">Не удалось сохранить запись дублирования (аварийное завершение процесса): </string>
+  <string name="settings.debugClickToast">Режим отладки: показывать отклик на нажатие кнопок (по умолчанию выключен)</string>
+  <string name="settings.debugClickToastHint">При включении нажатие кнопки боковой панели показывает подсказку «Нажато: xxx»; при отключении не показывается. Влияет только на отладочный отклик, не на уведомления о результате.</string>
 </resources>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Español — 完整词条（709 条）；占位符与内置基准一致。 -->
+<!-- Español — 完整词条（1188 条）；占位符与内置基准一致。 -->
 <resources locale="es-ES" name="Español" fallback="en-US">
   <string name="about.checkUpdate">Buscar actualizaciones</string>
   <string name="about.desc">ADB++, una herramienta ADB de escritorio</string>
@@ -1179,4 +1179,23 @@ Utilice la nueva ventana para video y entrada</string>
   <string name="mirror.touchOff">Táctil no disponible (dispositivo sin pantalla táctil)</string>
   <string name="mirror.frames">Fotogramas</string>
   <string name="mirror.noFramesHint">En ejecución pero sin fotogramas: en dispositivos de pantalla estática, toque la pantalla o pulse el mando para generarlos</string>
+  <string name="settings.recordDir">Directorio de grabación</string>
+  <string name="settings.recordDirDesc">Directorio común para la grabación segmentada de API19 y la grabación scrcpy de API&gt;=21; si se deja vacío, se sigue el directorio de salida general {dir}. Cada grabación crea automáticamente una subcarpeta screenrecord_&lt;marca de tiempo&gt; y al detenerla se listan todas las rutas de segmento.</string>
+  <string name="status.recordingSegment">Grabando… segmento {n} (continuación automática, 170 s por segmento)</string>
+  <string name="status.recordSegmentSaved">Segmento {n} guardado</string>
+  <string name="toast.recordSegmentsSaved">Grabación guardada, segmentos:</string>
+  <string name="toast.recordNoSegments">La grabación terminó pero no se guardó ningún segmento</string>
+  <string name="toast.recordWatchdog">Se activó el control de duración del segmento; finalizando el segmento actual</string>
+  <string name="toast.recordSigintDiag">Detener grabación: </string>
+  <string name="toast.recordSegmentError">Error de grabación segmentada: </string>
+  <string name="mirror.recordWithMirror">Grabar mientras se duplica</string>
+  <string name="mirror.recordHint">Solo se puede marcar antes de iniciar la duplicación; en modo scrcpy el MP4 se guarda al detener la duplicación, en API19 screenrecord graba por separado</string>
+  <string name="mirror.recording">Grabando</string>
+  <string name="mirror.recordPath">Salida de grabación: </string>
+  <string name="mirror.recordHintScrcpy">Grabación integrada de scrcpy; el MP4 se guarda al detener la duplicación</string>
+  <string name="mirror.recordHintLegacy">Grabación independiente con screenrecord, ≤3 minutos por segmento</string>
+  <string name="toast.mirrorRecordSaved">Grabación de duplicación guardada: </string>
+  <string name="toast.mirrorRecordFailed">No se pudo guardar la grabación de duplicación (el proceso terminó de forma anormal): </string>
+  <string name="settings.debugClickToast">Modo de depuración: mostrar respuesta al pulsar botones (desactivado por defecto)</string>
+  <string name="settings.debugClickToastHint">Si está activado, al pulsar un botón de la barra lateral aparece el aviso «Pulsado: xxx»; si está desactivado no aparece. Solo afecta la respuesta de depuración, no las notificaciones de resultado.</string>
 </resources>

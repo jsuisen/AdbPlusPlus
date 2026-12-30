@@ -486,6 +486,8 @@ export default {
   'settings.autoReconnectHint': '网络设备非人工断开时自动重连，直到恢复；手动关闭、断开、取消连接不会被重连。USB 设备无法用 adb 重连，需重新插拔。',
   'settings.autoReconnectInterval': '重连间隔（秒）',
   'settings.autoReconnectIntervalHint': '1~3600 秒，默认 5 秒；每次重试失败后按新间隔继续计时。',
+  'settings.debugClickToast': '调试模式：显示按钮点击回执（默认关闭）',
+  'settings.debugClickToastHint': '开启后点击侧栏按钮弹出「已点击：xxx」提示；关闭后不弹。仅影响调试回执，不影响操作结果通知。',
   'settings.configPath': '配置文件路径',
   'settings.historyMax': '每条最多保存',
   'settings.historyAdd': '手动增加一条',

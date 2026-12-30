@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- 日本語 — 完整词条（709 条）；占位符与内置基准一致。 -->
+<!-- 日本語 — 完整词条（1188 条）；占位符与内置基准一致。 -->
 <resources locale="ja-JP" name="日本語" fallback="en-US">
   <string name="about.checkUpdate">バージョン確認</string>
   <string name="about.desc">ADB++、プロジェクト向け ADB デスクトップツール</string>
@@ -1176,4 +1176,23 @@
   <string name="mirror.touchOff">タッチ操作不可（タッチ画面なし端末）</string>
   <string name="mirror.frames">フレーム数</string>
   <string name="mirror.noFramesHint">実行中だがフレーム未受信：静止画面端末は画面に触れる/リモコン操作でフレームが送られます</string>
+  <string name="settings.recordDir">録画保存先ディレクトリ</string>
+  <string name="settings.recordDirDesc">API19 の分割録画と API≥21 の scrcpy 録画をまとめて保存するディレクトリ。空欄なら共通出力ディレクトリ {dir} に従います。録画ごとに screenrecord_&lt;タイムスタンプ&gt; サブフォルダを自動作成し、終了後に全セグメントのパスをポップアップで一覧表示します。</string>
+  <string name="status.recordingSegment">録画中…第 {n} セグメント（自動継続、1 セグメント 170 秒）</string>
+  <string name="status.recordSegmentSaved">第 {n} セグメントを保存しました</string>
+  <string name="toast.recordSegmentsSaved">録画を保存しました、各セグメント：</string>
+  <string name="toast.recordNoSegments">録画は終了しましたが、保存できたセグメントがありません</string>
+  <string name="toast.recordWatchdog">セグメント時間の安全装置が作動し、現在のセグメントを終了処理中</string>
+  <string name="toast.recordSigintDiag">録画停止：</string>
+  <string name="toast.recordSegmentError">分割録画エラー：</string>
+  <string name="mirror.recordWithMirror">ミラーリングしながら録画</string>
+  <string name="mirror.recordHint">ミラーリング開始前のみチェック可。scrcpy モードはミラーリング停止時に MP4 保存、API19 は screenrecord で個別録画</string>
+  <string name="mirror.recording">録画中</string>
+  <string name="mirror.recordPath">録画出力：</string>
+  <string name="mirror.recordHintScrcpy">scrcpy 内蔵録画、ミラーリング停止で MP4 保存</string>
+  <string name="mirror.recordHintLegacy">screenrecord 個別録画、1 セグメント ≤3 分</string>
+  <string name="toast.mirrorRecordSaved">ミラーリング録画を保存しました：</string>
+  <string name="toast.mirrorRecordFailed">ミラーリング録画の保存に失敗（プロセス異常終了）：</string>
+  <string name="settings.debugClickToast">デバッグモード：ボタンクリックの応答を表示（既定でオフ）</string>
+  <string name="settings.debugClickToastHint">有効にするとサイドバーのボタンをクリックした際に「クリック済み：xxx」と表示します。無効なら表示しません。デバッグ応答のみに影響し、操作結果の通知には影響しません。</string>
 </resources>

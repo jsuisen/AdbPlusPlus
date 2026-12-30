@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Français — 完整词条（709 条）；占位符与内置基准一致。 -->
+<!-- Français — 完整词条（1188 条）；占位符与内置基准一致。 -->
 <resources locale="fr-FR" name="Français" fallback="en-US">
   <string name="about.checkUpdate">Vérifier les mises à jour</string>
   <string name="about.desc">ADB++, un outil ADB de bureau</string>
@@ -1179,4 +1179,23 @@ Utilisez-la pour video et saisie</string>
   <string name="mirror.touchOff">Tactile indisponible (appareil sans écran tactile)</string>
   <string name="mirror.frames">Images</string>
   <string name="mirror.noFramesHint">En cours mais aucune image reçue : sur les écrans statiques, touchez l'écran ou appuyez sur la télécommande</string>
+  <string name="settings.recordDir">Répertoire d'enregistrement</string>
+  <string name="settings.recordDirDesc">Répertoire commun pour l'enregistrement segmenté API19 et l'enregistrement scrcpy API&gt;=21 ; laisser vide pour suivre le répertoire de sortie général {dir}. Chaque enregistrement crée automatiquement un sous-dossier screenrecord_&lt;horodatage&gt; et tous les chemins des segments sont listés à l'arrêt.</string>
+  <string name="status.recordingSegment">Enregistrement… segment {n} (suite automatique, 170 s par segment)</string>
+  <string name="status.recordSegmentSaved">Segment {n} enregistré</string>
+  <string name="toast.recordSegmentsSaved">Enregistrement sauvegardé, segments :</string>
+  <string name="toast.recordNoSegments">Enregistrement terminé mais aucun segment n'a été sauvegardé</string>
+  <string name="toast.recordWatchdog">Limite de durée du segment atteinte, finalisation du segment en cours</string>
+  <string name="toast.recordSigintDiag">Arrêt de l'enregistrement : </string>
+  <string name="toast.recordSegmentError">Erreur d'enregistrement segmenté : </string>
+  <string name="mirror.recordWithMirror">Enregistrer pendant la duplication</string>
+  <string name="mirror.recordHint">Cochable uniquement avant le début de la duplication ; en mode scrcpy le MP4 est sauvegardé à l'arrêt de la duplication, en API19 screenrecord enregistre séparément</string>
+  <string name="mirror.recording">Enregistrement en cours</string>
+  <string name="mirror.recordPath">Sortie de l'enregistrement : </string>
+  <string name="mirror.recordHintScrcpy">Enregistrement intégré de scrcpy ; MP4 sauvegardé à l'arrêt de la duplication</string>
+  <string name="mirror.recordHintLegacy">Enregistrement indépendant avec screenrecord, 3 minutes max par segment</string>
+  <string name="toast.mirrorRecordSaved">Enregistrement de la duplication sauvegardé : </string>
+  <string name="toast.mirrorRecordFailed">Échec de la sauvegarde de l'enregistrement de la duplication (arrêt anormal du processus) : </string>
+  <string name="settings.debugClickToast">Mode débogage : afficher le retour de clic des boutons (désactivé par défaut)</string>
+  <string name="settings.debugClickToastHint">Activé, un clic sur un bouton latéral affiche « Cliqué : xxx » ; désactivé, rien ne s'affiche. N'affecte que le retour de débogage, pas les notifications de résultat.</string>
 </resources>

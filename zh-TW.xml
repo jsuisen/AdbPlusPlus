@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- 繁體中文 — 完整词条（709 条）；占位符与内置基准一致。 -->
+<!-- 繁體中文 — 完整词条（1188 条）；占位符与内置基准一致。 -->
 <resources locale="zh-TW" name="繁體中文" fallback="en-US">
   <string name="about.checkUpdate">版本檢測</string>
   <string name="about.desc">ADB++，工程級ADB桌面工具</string>
@@ -1179,4 +1179,23 @@
   <string name="mirror.touchOff">觸控不可用（無觸控螢幕裝置）</string>
   <string name="mirror.frames">幀數</string>
   <string name="mirror.noFramesHint">執行中但未收到幀：靜止畫面裝置需觸碰螢幕/按遙控器才會發幀</string>
+  <string name="settings.recordDir">錄屏儲存目錄</string>
+  <string name="settings.recordDirDesc">API19 分段錄屏與 API≥21 scrcpy 錄屏的統一落盤目錄；留空則跟隨通用輸出目錄 {dir}。每次錄屏自動建立 screenrecord_&lt;時間戳&gt; 子目錄，結束後彈窗列出全部段落檔案路徑。</string>
+  <string name="status.recordingSegment">錄屏中…第 {n} 段（自動續錄，每段 170 秒）</string>
+  <string name="status.recordSegmentSaved">第 {n} 段已落盤</string>
+  <string name="toast.recordSegmentsSaved">錄屏已儲存，各段檔案：</string>
+  <string name="toast.recordNoSegments">錄屏結束，但沒有任何段落落盤成功</string>
+  <string name="toast.recordWatchdog">段時長兜底觸發，正在收尾目前段</string>
+  <string name="toast.recordSigintDiag">停止錄屏：</string>
+  <string name="toast.recordSegmentError">分段錄屏異常：</string>
+  <string name="mirror.recordWithMirror">投屏時錄屏</string>
+  <string name="mirror.recordHint">僅在未投屏時可勾選；scrcpy 模式隨投屏停止儲存 MP4，API19 用 screenrecord 獨立錄製</string>
+  <string name="mirror.recording">錄屏中</string>
+  <string name="mirror.recordPath">錄屏輸出：</string>
+  <string name="mirror.recordHintScrcpy">scrcpy 內建錄屏，停止投屏即儲存 MP4</string>
+  <string name="mirror.recordHintLegacy">screenrecord 獨立錄屏，單段 ≤3 分鐘</string>
+  <string name="toast.mirrorRecordSaved">投屏錄屏已儲存：</string>
+  <string name="toast.mirrorRecordFailed">投屏錄屏儲存失敗（進程非正常結束）：</string>
+  <string name="settings.debugClickToast">除錯模式：顯示按鈕點擊回執（預設關閉）</string>
+  <string name="settings.debugClickToastHint">開啟後點擊側欄按鈕彈出「已點擊：xxx」提示；關閉後不彈。僅影響除錯回執，不影響操作結果通知。</string>
 </resources>

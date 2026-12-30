@@ -252,19 +252,19 @@ async function exportLangTemplate() {
             </label>
             <label class="switch-row">
               <input type="checkbox" v-model="cfg.autoReconnect" @change="onAutoReconnectChange" />
-              <span>ADB 断线自动重连（默认开启）</span>
+              <span>{{ t('settings.autoReconnect') }}</span>
             </label>
-            <p class="muted small">网络设备非人工断开时自动重连，直到恢复；手动关闭、断开、取消连接不会被重连。USB 设备无法用 adb 重连，需重新插拔。</p>
+            <p class="muted small">{{ t('settings.autoReconnectHint') }}</p>
             <div v-if="cfg.autoReconnect" class="outdir-row">
-              <span class="outdir-label">重连间隔（秒）</span>
+              <span class="outdir-label">{{ t('settings.autoReconnectInterval') }}</span>
               <input class="font-input" type="number" min="1" max="3600" step="1" v-model.number="cfg.autoReconnectInterval" @change="onAutoReconnectChange" />
               <span class="muted small">{{ t('settings.autoReconnectIntervalHint') }}</span>
             </div>
             <label class="switch-row">
               <input type="checkbox" v-model="cfg.debugClickToast" @change="saveCfg" />
-              <span>调试模式：显示按钮点击回执（默认关闭）</span>
+              <span>{{ t('settings.debugClickToast') }}</span>
             </label>
-            <p class="muted small">开启后点击侧栏按钮弹出「已点击：xxx」提示；关闭后不弹。仅影响调试回执，不影响操作结果通知。</p>
+            <p class="muted small">{{ t('settings.debugClickToastHint') }}</p>
             <div class="outdir-row">
               <span class="outdir-label">{{ t('settings.configPath') }}</span>
               <input class="outdir-input" :value="cfg.configPath || t('settings.defaultConfigPath')" readonly />
@@ -328,9 +328,9 @@ async function exportLangTemplate() {
             </label>
             <label class="switch-row">
               <input type="checkbox" v-model="cfg.wheelDownLockBottom" @change="saveCfg" />
-              <span>日志滚到底后再向下滚轮自动锁定底部（默认开启）</span>
+              <span>{{ t('settings.wheelDownLockBottom') }}</span>
             </label>
-            <p class="muted small">日志已贴底且未跟随时，再向下滚动一下即可锁定底部，后续日志继续自动跟随。</p>
+            <p class="muted small">{{ t('settings.wheelDownLockBottomHint') }}</p>
           </div>
           <div v-if="settingsTab === 'logfind'" class="logfind-box">
             <label class="switch-row">

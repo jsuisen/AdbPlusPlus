@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- 한국어 — 完整词条（709 条）；占位符与内置基准一致。 -->
+<!-- 한국어 — 完整词条（1188 条）；占位符与内置基准一致。 -->
 <resources locale="ko-KR" name="한국어" fallback="en-US">
   <string name="about.checkUpdate">업데이트 확인</string>
   <string name="about.desc">ADB++, 데스크톱 ADB 도구</string>
@@ -1179,4 +1179,23 @@
   <string name="mirror.touchOff">터치 사용 불가(터치 화면 없는 기기)</string>
   <string name="mirror.frames">프레임</string>
   <string name="mirror.noFramesHint">실행 중이나 프레임 없음: 정지 화면 기기는 화면을 터치하거나 리모컨을 눌러야 프레임이 전송됩니다</string>
+  <string name="settings.recordDir">녹화 저장 디렉터리</string>
+  <string name="settings.recordDirDesc">API19 세그먼트 녹화와 API≥21 scrcpy 녹화의 공통 저장 디렉터리입니다. 비워 두면 일반 출력 디렉터리 {dir}를 따릅니다. 녹화할 때마다 screenrecord_&lt;타임스탬프&gt; 하위 폴더를 자동 생성하며, 종료 시 모든 세그먼트 경로를 팝업으로 표시합니다.</string>
+  <string name="status.recordingSegment">녹화 중… {n}번 세그먼트(자동 연속, 세그먼트당 170초)</string>
+  <string name="status.recordSegmentSaved">{n}번 세그먼트 저장됨</string>
+  <string name="toast.recordSegmentsSaved">녹화가 저장되었습니다, 세그먼트:</string>
+  <string name="toast.recordNoSegments">녹화가 종료되었지만 저장된 세그먼트가 없습니다</string>
+  <string name="toast.recordWatchdog">세그먼트 시간 안전장치 작동, 현재 세그먼트 마무리 중</string>
+  <string name="toast.recordSigintDiag">녹화 중지: </string>
+  <string name="toast.recordSegmentError">세그먼트 녹화 오류: </string>
+  <string name="mirror.recordWithMirror">미러링 중 녹화</string>
+  <string name="mirror.recordHint">미러링 시작 전에만 선택 가능; scrcpy 모드는 미러링 중지 시 MP4 저장, API19는 screenrecord로 별도 녹화</string>
+  <string name="mirror.recording">녹화 중</string>
+  <string name="mirror.recordPath">녹화 출력: </string>
+  <string name="mirror.recordHintScrcpy">scrcpy 내장 녹화, 미러링 중지 시 MP4 저장</string>
+  <string name="mirror.recordHintLegacy">screenrecord 별도 녹화, 세그먼트당 최대 3분</string>
+  <string name="toast.mirrorRecordSaved">미러링 녹화 저장됨: </string>
+  <string name="toast.mirrorRecordFailed">미러링 녹화 저장 실패(프로세스 비정상 종료): </string>
+  <string name="settings.debugClickToast">디버그 모드: 버튼 클릭 응답 표시(기본 꺼짐)</string>
+  <string name="settings.debugClickToastHint">켜면 사이드바 버튼 클릭 시 「클릭됨: xxx」 안내가 뜨고, 끄면 뜨지 않습니다. 디버그 응답에만 영향을 주며 작업 결과 알림에는 영향이 없습니다.</string>
 </resources>
