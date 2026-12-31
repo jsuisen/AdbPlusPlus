@@ -57,6 +57,9 @@
   <string name="action.stopRecord">停止錄影</string>
   <string name="action.stopScreenshot">停止截圖</string>
   <string name="action.uninstall">卸載</string>
+  <string name="activity.queryMode0">dumpsys activity activities</string>
+  <string name="activity.queryMode1">dumpsys window windows | grep "Window #"</string>
+  <string name="activity.queryMode2">dumpsys window windows</string>
   <string name="apk.clearFilter">清空過濾框</string>
   <string name="apk.filterPlaceholder">根據包名過濾（共 {n} 個）</string>
   <string name="apk.noPackage">無匹配的包名</string>
@@ -389,6 +392,7 @@
   <string name="polling.count">（共 {n} 個{m}）</string>
   <string name="polling.emptyHint">點擊「開始」檢測 {dev} 的 {label}…</string>
   <string name="polling.filterPlaceholder">過濾（共 {n} 個）</string>
+  <string name="polling.filterRawPlaceholder">過濾當前輸出</string>
   <string name="polling.interval">間隔(秒)</string>
   <string name="polling.matched">，匹配 {c}</string>
   <string name="quickbar.allGroups">所有分組</string>

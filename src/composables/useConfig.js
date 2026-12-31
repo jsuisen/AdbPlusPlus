@@ -364,6 +364,12 @@ function applyConfig(c, { applyDeviceState = true } = {}) {
   if (Object.prototype.hasOwnProperty.call(c, 'wheelDownLockBottom')) cfg.value.wheelDownLockBottom = !!c.wheelDownLockBottom
   // 旧配置缺字段时保持默认倍率 1（系统原生滚动）
   if (Object.prototype.hasOwnProperty.call(c, 'logWheelSpeed')) cfg.value.logWheelSpeed = normalizeWheelSpeed(c.logWheelSpeed)
+  // 前台 Activity 查询结果模式：0~2，异常值回落 0
+  if (Object.prototype.hasOwnProperty.call(c, 'activityQueryMode')) {
+    let m = Number(c.activityQueryMode)
+    if (!Number.isFinite(m)) m = 0
+    cfg.value.activityQueryMode = Math.max(0, Math.min(2, Math.floor(m)))
+  }
   // 侧栏宽度：异常值收敛到 160~480，避免导入文件把日志区挤没
   if (Object.prototype.hasOwnProperty.call(c, 'sidebarWidth')) cfg.value.sidebarWidth = normalizeSidebarWidth(c.sidebarWidth)
   // 侧栏布局：显式归一化（空 groups 合法 = 恢复默认），畸形导入不破坏结构
@@ -480,7 +486,7 @@ async function doImportSettings(p) {
     return { ok: false, text: t('toast.invalidConfig') + t('common.fileLine') + p }
   }
   // 至少含一个已知配置键，避免误导入无关 JSON 把当前配置清空
-  const known = ['quickCommands', 'terminalShortcuts', 'levelFilter', 'tagFilter', 'textFilter', 'lastSerial', 'hiddenSerials', 'outDir', 'targetPkg', 'configPath', 'autoLog', 'appLogEnabled', 'appLogDir', 'logColors', 'logColorBold', 'logBgColors', 'logBgOn', 'logColorRules', 'logFont', 'keyButtons', 'textButtons', 'tapButtons', 'swipeButtons', 'captureArgs', 'captureDeviceDir', 'captureLocalDir', 'captureAsRoot', 'screenshotDir', 'screenshotInterval', 'maxRender', 'filterHistoryMax', 'filterHistory', 'lastConnectIp', 'lastConnectPort', 'connectHistory', 'autoReconnect', 'autoReconnectInterval', 'wheelDownLockBottom', 'logWheelSpeed', 'debugClickToast', 'closeOnOuterClick', 'cursorMoveNoScroll', 'mergeTagKeywordFilter', 'findOutlineColor', 'findOutlineWidth', 'findLineBg', 'theme', 'sidebarWidth', 'sidebarLayout', 'bgEnabled', 'bgImage', 'bgZones']
+  const known = ['quickCommands', 'terminalShortcuts', 'levelFilter', 'tagFilter', 'textFilter', 'lastSerial', 'hiddenSerials', 'outDir', 'targetPkg', 'configPath', 'autoLog', 'appLogEnabled', 'appLogDir', 'logColors', 'logColorBold', 'logBgColors', 'logBgOn', 'logColorRules', 'logFont', 'keyButtons', 'textButtons', 'tapButtons', 'swipeButtons', 'captureArgs', 'captureDeviceDir', 'captureLocalDir', 'captureAsRoot', 'screenshotDir', 'screenshotInterval', 'maxRender', 'filterHistoryMax', 'filterHistory', 'lastConnectIp', 'lastConnectPort', 'connectHistory', 'autoReconnect', 'autoReconnectInterval', 'wheelDownLockBottom', 'logWheelSpeed', 'debugClickToast', 'closeOnOuterClick', 'cursorMoveNoScroll', 'mergeTagKeywordFilter', 'findOutlineColor', 'findOutlineWidth', 'findLineBg', 'theme', 'sidebarWidth', 'sidebarLayout', 'bgEnabled', 'bgImage', 'bgZones', 'activityQueryMode']
   if (!known.some(k => k in data)) {
     return { ok: false, text: t('toast.noConfigItems') + t('common.fileLine') + p }
   }

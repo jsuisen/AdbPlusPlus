@@ -57,6 +57,9 @@
   <string name="action.stopRecord">ریکارڈنگ روکیں</string>
   <string name="action.stopScreenshot">اسکرین شاٹ روکیں</string>
   <string name="action.uninstall">ان انسٹال کریں</string>
+  <string name="activity.queryMode0">dumpsys activity activities</string>
+  <string name="activity.queryMode1">dumpsys window windows | grep "Window #"</string>
+  <string name="activity.queryMode2">dumpsys window windows</string>
   <string name="apk.clearFilter">فلٹر صاف کریں</string>
   <string name="apk.filterPlaceholder">پیکج کے نام سے فلٹر ({n} پیکجز)</string>
   <string name="apk.noPackage">کوئی ملاپ والا پیکج نہیں</string>
@@ -389,6 +392,7 @@
   <string name="polling.count">({n} اشیاء{m})</string>
   <string name="polling.emptyHint">{dev} پر {label} دریافت کرنے کے لیے «شروع کریں» دبائیں…</string>
   <string name="polling.filterPlaceholder">فلٹر ({n} اشیاء)</string>
+  <string name="polling.filterRawPlaceholder">موجودہ آؤٹ پٹ فلٹر کریں</string>
   <string name="polling.interval">وقفہ (s)</string>
   <string name="polling.matched">، {c} ملاپ</string>
   <string name="quickbar.allGroups">تمام گروپس</string>

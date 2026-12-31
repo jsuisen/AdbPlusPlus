@@ -57,6 +57,9 @@
   <string name="action.stopRecord">Arrêter l’enregistrement</string>
   <string name="action.stopScreenshot">Arrêter les captures d'écran</string>
   <string name="action.uninstall">Désinstaller</string>
+  <string name="activity.queryMode0">dumpsys activity activities</string>
+  <string name="activity.queryMode1">dumpsys window windows | grep "Window #"</string>
+  <string name="activity.queryMode2">dumpsys window windows</string>
   <string name="apk.clearFilter">Effacer le filtre</string>
   <string name="apk.filterPlaceholder">Filtrer par paquetage ({n} paquetages)</string>
   <string name="apk.noPackage">Aucun paquetage correspondant</string>
@@ -389,6 +392,7 @@ Fichier : </string>
   <string name="polling.count">({n} éléments{m})</string>
   <string name="polling.emptyHint">Cliquez sur « Démarrer » pour détecter {label} sur {dev}…</string>
   <string name="polling.filterPlaceholder">Filtrer ({n} éléments)</string>
+  <string name="polling.filterRawPlaceholder">Filtrer la sortie actuelle</string>
   <string name="polling.interval">Intervalle (s)</string>
   <string name="polling.matched">, {c} correspondance(s)</string>
   <string name="quickbar.allGroups">Tous les groupes</string>

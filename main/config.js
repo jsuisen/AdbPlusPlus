@@ -166,6 +166,7 @@ const DEFAULT = {
   findOutlineColor: '#d9483b', // 查找命中红框颜色（CSS 合法颜色值）
   findOutlineWidth: 2,         // 查找命中红框粗细（px），1~12
   findLineBg: '#fff3c4',       // 查找命中整行高亮背景色（CSS 合法颜色值）
+  activityQueryMode: 0,        // 前台 Activity 页查询结果：0=dumpsys activity activities 解析列表，1=window windows grep Window #，2=window windows 原文
   updateDismissedDate: ''     // 本日已「取消提醒」的日期（YYYY-MM-DD），当天不再弹升级对话框
 }
 
@@ -205,6 +206,10 @@ export function loadConfig() {
   if (!Number.isFinite(retrySec)) retrySec = 5
   merged.autoReconnectInterval = Math.max(1, Math.min(3600, Math.floor(retrySec)))
   merged.wheelDownLockBottom = !!merged.wheelDownLockBottom
+  // 前台 Activity 查询结果模式：0~2，旧配置缺字段走默认 0；异常值收敛到 0
+  let activityQueryMode = Number(merged.activityQueryMode)
+  if (!Number.isFinite(activityQueryMode)) activityQueryMode = 0
+  merged.activityQueryMode = Math.max(0, Math.min(2, Math.floor(activityQueryMode)))
   // 侧栏宽度：旧配置缺字段走默认 208；异常值收敛到 160~480，避免把日志区挤没或撑爆窗口
   let sidebarWidth = Number(merged.sidebarWidth)
   if (!Number.isFinite(sidebarWidth)) sidebarWidth = 208

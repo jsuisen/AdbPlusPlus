@@ -73,7 +73,7 @@ function sbtnMode(it) {
   return it.danger ? 'danger' : it.modal ? 'modal' : ''
 }
 
-const { COLOR_PRESETS, aboutOpen, activeLogSerial, activeMainTab, activityAuto, activityFilter, activityInterval, activityList, activityListFiltered, activityLoading, activityRunning, alwaysOnTop, appPkg, autoscroll, capturing, cmdGroup, cmdGroups, cmdOutput, cfg, collapsedSidebar, colorEditIndex, ctxMenu, currentLogErr, currentRunning, deviceAlias, deviceClockActive, deviceClockOk, deviceClockSerial, deviceClockText, deviceInfo, deviceInfoLoading, devices, displayCmds, dumpsysOut, dumpsysService, editingNoteId, effectiveSidebarGroups, filterHistoryOpen, findHighlightVars, findHitsByLine, fmtMB, fmtRss, getpropFilter, getpropList, getpropListFiltered, getpropLoading, groupOpen, lastMsg, levelFilter, lockTopPkg, logEl, logFontStyle, logSelectAll, logWinBottomPad, logWinRows, logWinTopPad, managing, maximized, mergedView, newCmdArgs, newCmdGroup, newCmdIgnore, newCmdName, processAuto, processFilter, processInterval, processList, processListFiltered, processLoading, processRunning, procs, procsLoading, procFilterByPkg, procOptions, quickCommands, quickbarVisible, recording, regexFilter, runningMap, screenshotting, selectedProc, selectedSerial, serviceAuto, serviceFilter, serviceInterval, serviceList, serviceListFiltered, serviceLoading, serviceRunning, settingsOpen, tagFilter, tagHistory, tagWholeWord, terminalAddOpen, terminalCtxIndex, terminalCtxPos, terminalDeleteIndex, terminalEditIndex, terminalNewName, terminalNewPath, terminalNewShell, terminalShortcuts, textFilter, textHistory, threadAuto, threadFilter, threadInterval, threadList, threadListFiltered, threadLoading, threadRunning, toastMsg, toastShow, updateInfo, wrapLines, manualProcMap } = State
+const { COLOR_PRESETS, aboutOpen, activeLogSerial, activeMainTab, activityAuto, activityFilter, activityInterval, activityList, activityListFiltered, activityLoading, activityQueryOptions, activityRawOutFiltered, activityRunning, alwaysOnTop, appPkg, autoscroll, capturing, cmdGroup, cmdGroups, cmdOutput, cfg, collapsedSidebar, colorEditIndex, ctxMenu, currentLogErr, currentRunning, deviceAlias, deviceClockActive, deviceClockOk, deviceClockSerial, deviceClockText, deviceInfo, deviceInfoLoading, devices, displayCmds, dumpsysOut, dumpsysService, editingNoteId, effectiveSidebarGroups, filterHistoryOpen, findHighlightVars, findHitsByLine, fmtMB, fmtRss, getpropFilter, getpropList, getpropListFiltered, getpropLoading, groupOpen, lastMsg, levelFilter, lockTopPkg, logEl, logFontStyle, logSelectAll, logWinBottomPad, logWinRows, logWinTopPad, managing, maximized, mergedView, newCmdArgs, newCmdGroup, newCmdIgnore, newCmdName, processAuto, processFilter, processInterval, processList, processListFiltered, processLoading, processRunning, procs, procsLoading, procFilterByPkg, procOptions, quickCommands, quickbarVisible, recording, regexFilter, runningMap, screenshotting, selectedProc, selectedSerial, serviceAuto, serviceFilter, serviceInterval, serviceList, serviceListFiltered, serviceLoading, serviceRunning, settingsOpen, tagFilter, tagHistory, tagWholeWord, terminalAddOpen, terminalCtxIndex, terminalCtxPos, terminalDeleteIndex, terminalEditIndex, terminalNewName, terminalNewPath, terminalNewShell, terminalShortcuts, textFilter, textHistory, threadAuto, threadFilter, threadInterval, threadList, threadListFiltered, threadLoading, threadRunning, toastMsg, toastShow, updateInfo, wrapLines, manualProcMap } = State
 const { collapseAll, disconnectDevice, displayName, expandAll, openConnectModal, openDeviceMenu, reconnectDevice, refreshDevices, runAction, selectDevice, toggleGroup } = useDevices()
 const { saveCfg, addFilterHistory, removeFilterHistory } = useConfig()
 const { askDelete: askDeleteTerminal, cancelDelete: cancelDeleteTerminal, closeCtx: closeTerminalCtx, confirmDelete: confirmDeleteTerminal, launchShortcut: launchTerminalShortcut, openAdd: openTerminalAdd, openCtx: openTerminalCtx, openEdit: openEditTerminal } = useTerminal()
@@ -323,7 +323,7 @@ onBeforeUnmount(() => {
   if (sidebarDragCleanup) sidebarDragCleanup()
 })
 const { addCmd, closeCmdOutput, cmdTextColor, onCmdArgsInput, onCmdColor, removeCmd, runCmd } = useActions()
-const { exportDeviceInfo, exportGetprop, fetchDeviceInfo, fetchGetprop, manualRefresh, runBugreport, runDumpsys, toggleDetect } = useDeviceinfo()
+const { copyActivityResult, exportDeviceInfo, exportGetprop, fetchDeviceInfo, fetchGetprop, manualRefresh, onActivityQueryModeChange, runBugreport, runDumpsys, toggleDetect } = useDeviceinfo()
 const { winClose, winMax, winMin, winTop } = useUi()
 const { logLineStyle, openColorWin } = useColorrules()
 useApp()
@@ -651,14 +651,22 @@ onBeforeUnmount(() => { if (getpropTimer) clearInterval(getpropTimer) })
         <PollingListTab v-else-if="activeMainTab === 'activity'"
           v-model:filter="activityFilter" v-model:auto="activityAuto" v-model:interval="activityInterval"
           :running="activityRunning" :loading="activityLoading"
-          :label="t('info.foreground')" :loading-text="t('list.activityLoading')" :empty-text="t('info.foreground')"
-          :count="activityList.length" :matched="activityListFiltered.length" :serial="selectedSerial"
-          @toggle="toggleDetect('activity')" @refresh="manualRefresh('activity')">
-          <div v-for="a in activityListFiltered" :key="a.name" class="svc-item">
-            <span class="svc-name">{{ a.name }}</span>
-            <span v-if="a.foreground" class="fg-badge">{{ t('list.foreground') }}</span>
-          </div>
-          <div v-if="!activityListFiltered.length" class="muted">{{ t('common.none') }}</div>
+          :label="cfg.activityQueryMode === 0 ? t('info.foreground') : (activityQueryOptions[cfg.activityQueryMode]?.label || t('info.foreground'))"
+          :loading-text="t('list.activityLoading')" :empty-text="t('info.foreground')"
+          :count="cfg.activityQueryMode === 0 ? activityList.length : -1"
+          :filter-placeholder="cfg.activityQueryMode === 0 ? '' : t('polling.filterRawPlaceholder')"
+          :matched="cfg.activityQueryMode === 0 ? activityListFiltered.length : 0" :serial="selectedSerial"
+          :query-mode="cfg.activityQueryMode" :query-options="activityQueryOptions" :copyable="true"
+          @toggle="toggleDetect('activity')" @refresh="manualRefresh('activity')"
+          @change-query="onActivityQueryModeChange" @copy="copyActivityResult">
+          <template v-if="cfg.activityQueryMode === 0">
+            <div v-for="a in activityListFiltered" :key="a.name" class="svc-item">
+              <span class="svc-name">{{ a.name }}</span>
+              <span v-if="a.foreground" class="fg-badge">{{ t('list.foreground') }}</span>
+            </div>
+            <div v-if="!activityListFiltered.length" class="muted">{{ t('common.none') }}</div>
+          </template>
+          <pre v-else class="dumpsys-out activity-raw-out">{{ activityRawOutFiltered || t('common.none') }}</pre>
         </PollingListTab>
         <PollingListTab v-else-if="activeMainTab === 'service'"
           v-model:filter="serviceFilter" v-model:auto="serviceAuto" v-model:interval="serviceInterval"

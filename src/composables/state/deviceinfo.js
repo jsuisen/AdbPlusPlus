@@ -33,6 +33,16 @@ export const activityLoading = ref(false)
 
 export const activityResumed = ref('')
 
+// 前台 Activity 页：下拉模式 1/2 的 dumpsys window windows 原始输出（模式 0 走 activityList）
+export const activityRawOut = ref('')
+
+// 下拉框选项与 cfg.activityQueryMode（0/1/2）一一对应
+export const activityQueryOptions = computed(() => [
+  { value: 0, label: t('activity.queryMode0') },
+  { value: 1, label: t('activity.queryMode1') },
+  { value: 2, label: t('activity.queryMode2') },
+])
+
 export const serviceFilter = ref('')
 
 export const serviceAuto = ref(false)
@@ -103,6 +113,13 @@ export const activityListFiltered = computed(() => {
   const q = activityFilter.value.trim().toLowerCase()
   if (!q) return activityList.value
   return activityList.value.filter((a) => a.name.toLowerCase().includes(q))
+})
+
+export const activityRawOutFiltered = computed(() => {
+  const out = activityRawOut.value || ''
+  const q = activityFilter.value.trim().toLowerCase()
+  if (!q) return out
+  return out.split(/\r?\n/).filter((ln) => ln.toLowerCase().includes(q)).join('\n')
 })
 
 export const getpropListFiltered = computed(() => {

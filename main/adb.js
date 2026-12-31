@@ -1,6 +1,6 @@
 // adb 通用能力：设备列表、版本、任意 adb 子命令（参数数组）。
 import path from 'node:path'
-import { ADB_DEVICES, ADB_VERSION, ADB_PS, ADB_RUN, ADB_RUN_CANCEL, ADB_APP_START, ADB_APP_STOP, ADB_APP_RESTART, ADB_APP_CLEAR, ADB_APP_CLEAR_RESTART, ADB_APP_UNINSTALL, ADB_INPUT_TEXT, ADB_INPUT_KEY, ADB_INPUT_TAP, ADB_INPUT_SWIPE, ADB_INSTALL, ADB_CLEAR_DEVICE_CACHE, ADB_DISCONNECT, ADB_AM_START, ADB_START_SERVICE, ADB_STOP_SERVICE, ADB_BROADCAST, ADB_GRANT, ADB_REVOKE, ADB_PUSH, ADB_PULL, ADB_REBOOT, ADB_ROOT, ADB_UNROOT, ADB_REMOUNT, ADB_MONKEY, ADB_DUMPSYS, ADB_DEVICE_INFO, ADB_SERVICES, ADB_ACTIVITIES, ADB_GETPROP, ADB_PS_ALL, ADB_THREADS, ADB_PS_STAT, ADB_THREAD_STAT, ADB_BUGREPORT } from '../shared/ipc-channels.js'
+import { ADB_DEVICES, ADB_VERSION, ADB_PS, ADB_RUN, ADB_RUN_CANCEL, ADB_APP_START, ADB_APP_STOP, ADB_APP_RESTART, ADB_APP_CLEAR, ADB_APP_CLEAR_RESTART, ADB_APP_UNINSTALL, ADB_INPUT_TEXT, ADB_INPUT_KEY, ADB_INPUT_TAP, ADB_INPUT_SWIPE, ADB_INSTALL, ADB_CLEAR_DEVICE_CACHE, ADB_DISCONNECT, ADB_AM_START, ADB_START_SERVICE, ADB_STOP_SERVICE, ADB_BROADCAST, ADB_GRANT, ADB_REVOKE, ADB_PUSH, ADB_PULL, ADB_REBOOT, ADB_ROOT, ADB_UNROOT, ADB_REMOUNT, ADB_MONKEY, ADB_DUMPSYS, ADB_DEVICE_INFO, ADB_SERVICES, ADB_ACTIVITIES, ADB_GETPROP, ADB_PS_ALL, ADB_THREADS, ADB_PS_STAT, ADB_THREAD_STAT, ADB_BUGREPORT, ADB_WINDOW_WINDOWS } from '../shared/ipc-channels.js'
 import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { ipcMain } from 'electron'
@@ -400,6 +400,13 @@ export function registerAdbIpc() {
     if (!serial) throw new Error('serial 必填')
     const r = await run('adb.exe', devArgs(serial, ['shell', 'dumpsys', 'activity', 'services']))
     return { code: r.code, list: parseServices(r.out) }
+  })
+
+  // ---- dumpsys window windows 原始输出（前台 Activity 页下拉模式 1/2 共用）----
+  // grep "Window #" 由渲染侧按行匹配，避免设备端 shell 把 # 当注释或引号转义差异。
+  ipcMain.handle(ADB_WINDOW_WINDOWS, async (_e, { serial }) => {
+    if (!serial) throw new Error('serial 必填')
+    return run('adb.exe', devArgs(serial, ['shell', 'dumpsys', 'window', 'windows']))
   })
 
   // ---- 前台 Activity（独立 tab，从 dumpsys activity activities 提取；为空则回退 dumpsys activity top） ----

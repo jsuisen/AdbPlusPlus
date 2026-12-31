@@ -57,6 +57,9 @@
   <string name="action.stopRecord">Остановить запись</string>
   <string name="action.stopScreenshot">Остановить скриншоты</string>
   <string name="action.uninstall">Удалить</string>
+  <string name="activity.queryMode0">dumpsys activity activities</string>
+  <string name="activity.queryMode1">dumpsys window windows | grep "Window #"</string>
+  <string name="activity.queryMode2">dumpsys window windows</string>
   <string name="apk.clearFilter">Очистить фильтр</string>
   <string name="apk.filterPlaceholder">Фильтр по package ({n} пакетов)</string>
   <string name="apk.noPackage">Нет подходящего package</string>
@@ -389,6 +392,7 @@
   <string name="polling.count">({n} элементов{m})</string>
   <string name="polling.emptyHint">Нажмите «Старт», чтобы обнаружить {label} на {dev}…</string>
   <string name="polling.filterPlaceholder">Фильтр ({n} элементов)</string>
+  <string name="polling.filterRawPlaceholder">Фильтр текущего вывода</string>
   <string name="polling.interval">Интервал (с)</string>
   <string name="polling.matched">, совпало {c}</string>
   <string name="quickbar.allGroups">Все группы</string>

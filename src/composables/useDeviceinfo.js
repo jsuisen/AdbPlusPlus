@@ -1,8 +1,9 @@
 // 设备信息与检测：信息卡导出、dumpsys/bugreport、四个轮询列表（经 createPollingList 工厂接线）、组件调试弹窗
 import { watch, onBeforeUnmount } from 'vue'
 import { t } from '@/i18n'
-import {actAction, actActivity, actCmdPreview, actComponent, actExtras, actFlags, actForms, actModalOpen, actModalType, actPkg, actService, actServiceBackground, activeMainTab, activityAuto, activityInterval, activityList, activityLoading, activityResumed, activityRunning, api, cfg, clearPrev, deviceInfo, deviceInfoLoading, dumpsysOut, dumpsysService, exportTs, getpropList, getpropLoading, procCpus, procPrev, processAuto, processInterval, processList, processLoading, processRunning, deviceLabel, devInvoke, selectedSerial, serviceAuto, serviceInterval, serviceList, serviceLoading, serviceRunning, threadAuto, threadInterval, threadList, threadLoading, threadPrev, threadRunning, showResult} from './state'
+import {actAction, actActivity, actCmdPreview, actComponent, actExtras, actFlags, actForms, actModalOpen, actModalType, actPkg, actService, actServiceBackground, activeMainTab, activityAuto, activityInterval, activityList, activityListFiltered, activityLoading, activityRawOut, activityRawOutFiltered, activityResumed, activityRunning, api, cfg, clearPrev, deviceInfo, deviceInfoLoading, dumpsysOut, dumpsysService, exportTs, getpropList, getpropLoading, procCpus, procPrev, processAuto, processInterval, processList, processLoading, processRunning, deviceLabel, devInvoke, selectedSerial, serviceAuto, serviceInterval, serviceList, serviceLoading, serviceRunning, threadAuto, threadInterval, threadList, threadLoading, threadPrev, threadRunning, showResult} from './state'
 import { createPollingList } from './createPollingList'
+import { saveCfg } from './useConfig'
 
 import { toast } from './useUi'
 import { runTask } from './useTask'
@@ -114,16 +115,54 @@ async function fetchThreads(silent = false) {
   finally { if (!silent) threadLoading.value = false }
 }
 
+function normalizeActivityQueryMode(v) {
+  let m = Number(v)
+  if (!Number.isFinite(m)) m = 0
+  return Math.max(0, Math.min(2, Math.floor(m)))
+}
+
 async function fetchActivities(silent = false) {
   if (!selectedSerial.value) return
   if (!silent) activityLoading.value = true
+  const mode = normalizeActivityQueryMode(cfg.value.activityQueryMode)
   try {
-    const r = await api.invoke('adb:activities', { serial: selectedSerial.value })
-    if (r.code !== 0) { showResult(t('info.foreground'), t('toast.activityFailed') + (r.err || r.code), false, { dedupe: 'fetchActivities' }); activityList.value = []; return }
-    activityResumed.value = r.resumed || ''
-    activityList.value = (r.list || []).map((a) => ({ name: a, foreground: a === activityResumed.value }))
-  } catch (e) { activityList.value = []; showResult(t('info.foreground'), t('toast.activityError') + e.message, false, { dedupe: 'fetchActivities' }) }
+    if (mode === 0) {
+      const r = await api.invoke('adb:activities', { serial: selectedSerial.value })
+      if (r.code !== 0) { showResult(t('info.foreground'), t('toast.activityFailed') + (r.err || r.code), false, { dedupe: 'fetchActivities' }); activityList.value = []; return }
+      activityResumed.value = r.resumed || ''
+      activityList.value = (r.list || []).map((a) => ({ name: a, foreground: a === activityResumed.value }))
+      activityRawOut.value = ''
+    } else {
+      const r = await api.invoke('adb:windowWindows', { serial: selectedSerial.value })
+      if (r.code !== 0) { showResult(t('info.foreground'), t('toast.activityFailed') + (r.err || r.code), false, { dedupe: 'fetchActivities' }); activityRawOut.value = ''; return }
+      const out = String(r.out || '')
+      // 模式 1 等价 `dumpsys window windows | grep "Window #"`：在渲染侧按行匹配，
+      // 避免设备端 shell 对 # 的注释解析和引号转义差异。
+      activityRawOut.value = mode === 1 ? out.split(/\r?\n/).filter((ln) => ln.includes('Window #')).join('\n') : out + (r.err || '')
+      activityList.value = []
+    }
+  } catch (e) { activityList.value = []; activityRawOut.value = ''; showResult(t('info.foreground'), t('toast.activityError') + e.message, false, { dedupe: 'fetchActivities' }) }
   finally { if (!silent) activityLoading.value = false }
+}
+
+// 下拉框值变更：归一化并落盘，立即刷新一次查询结果（未开始检测时自动启动，确保结果可见）
+function onActivityQueryModeChange(v) {
+  cfg.value.activityQueryMode = normalizeActivityQueryMode(v)
+  saveCfg()
+  if (!selectedSerial.value) { toast(t('err.selectDevice')); return }
+  if (activityRunning.value) lists.activity.refresh()
+  else { lists.activity.start(); syncAutoTimers() }
+}
+
+// 复制当前展示内容：模式 0 为解析出的组件名逐行文本，模式 1/2 为原始 dumpsys 输出
+async function copyActivityResult() {
+  const mode = normalizeActivityQueryMode(cfg.value.activityQueryMode)
+  const text = mode === 0
+    ? (activityListFiltered.value || []).map((a) => a.name).join('\n')
+    : (activityRawOutFiltered.value || '')
+  if (!text) { toast(t('common.none')); return }
+  try { await api.invoke('clipboard:write', { text }); toast(t('toast.copiedOutput')) }
+  catch { toast(t('toast.copyFailed')) }
 }
 
 async function fetchGetprop(silent = false) {
@@ -332,6 +371,6 @@ watch(selectedSerial, () => {
 watch([serviceAuto, serviceInterval, processAuto, processInterval, threadAuto, threadInterval, activityAuto, activityInterval, activeMainTab, selectedSerial], syncAutoTimers)
 onBeforeUnmount(() => { for (const l of Object.values(lists)) l.dispose() })
 
-  return { addExtra, closeActModal, copyActCmd, exportDeviceInfo, exportGetprop, fetchActivities, fetchDeviceInfo, fetchGetprop, fetchProcesses, fetchServices, fetchThreads, loadActCfg, manualRefresh, openActModal, removeExtra, runActActivity, runActBroadcast, runActService, runBugreport, runDumpsys, saveActCfg, syncAutoTimers, toggleDetect }
+  return { addExtra, closeActModal, copyActCmd, copyActivityResult, exportDeviceInfo, exportGetprop, fetchActivities, fetchDeviceInfo, fetchGetprop, fetchProcesses, fetchServices, fetchThreads, loadActCfg, manualRefresh, onActivityQueryModeChange, openActModal, removeExtra, runActActivity, runActBroadcast, runActService, runBugreport, runDumpsys, saveActCfg, syncAutoTimers, toggleDetect }
 }
-export { addExtra, closeActModal, copyActCmd, exportDeviceInfo, exportGetprop, fetchActivities, fetchDeviceInfo, fetchGetprop, fetchProcesses, fetchServices, fetchThreads, loadActCfg, manualRefresh, openActModal, removeExtra, runActActivity, runActBroadcast, runActService, runBugreport, runDumpsys, saveActCfg, syncAutoTimers, toggleDetect }
+export { addExtra, closeActModal, copyActCmd, copyActivityResult, exportDeviceInfo, exportGetprop, fetchActivities, fetchDeviceInfo, fetchGetprop, fetchProcesses, fetchServices, fetchThreads, loadActCfg, manualRefresh, onActivityQueryModeChange, openActModal, removeExtra, runActActivity, runActBroadcast, runActService, runBugreport, runDumpsys, saveActCfg, syncAutoTimers, toggleDetect }

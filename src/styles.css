@@ -637,7 +637,10 @@ button.danger:disabled:hover,
 .list-toolbar .auto-chk input[type="checkbox"] { width: 15px; height: 15px; }
 .list-toolbar .auto-int { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--fg); white-space: nowrap; }
 .list-toolbar .auto-int-input { width: 56px; padding: 4px 6px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; color: var(--fg); background: var(--surface); }
+.list-toolbar .query-select { flex: 0 0 auto; width: 320px; max-width: 100%; }
 .dumpsys-out { margin: 8px 0 0; font-family: monospace; font-size: 12px; white-space: pre-wrap; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 4px; padding: 8px; max-height: 280px; overflow: auto; }
+/* 前台 Activity 下拉原文模式：占满 .svc-list 剩余高度，不套用 dumpsys-out 的 280px 上限 */
+.listarea .activity-raw-out { flex: 1 1 auto; width: 100%; box-sizing: border-box; margin: 0; max-height: none; min-height: 0; }
 
 /* 组件调试 / 权限 / 文件 弹窗内的小部件 */
 .modal.act-modal { width: 600px; }
